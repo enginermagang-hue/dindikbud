@@ -1,4 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
@@ -28,12 +29,6 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  tailwindcss: {
-    cssPath: '~/assets/css/main.css',
-    configPath: 'tailwind.config.ts',
-    exposeConfig: false,
-  },
-
   i18n: {
     locales: [
       { code: 'id', language: 'id-ID', name: 'Bahasa Indonesia', file: 'id.json' },
@@ -58,6 +53,10 @@ export default defineNuxtConfig({
     tursoAuthToken: process.env.TURSO_AUTH_TOKEN || '',
     googleServiceAccountJson: process.env.GOOGLE_SERVICE_ACCOUNT_JSON || '',
     driveFolderId: process.env.DRIVE_FOLDER_ID || '',
+    googleOauthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
+    googleOauthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || '',
+    googleOauthRefreshToken: process.env.GOOGLE_OAUTH_REFRESH_TOKEN || '',
+    googleOauthRedirectUri: process.env.GOOGLE_OAUTH_REDIRECT_URI || '',
     instagramAccessToken: process.env.INSTAGRAM_ACCESS_TOKEN || '',
     instagramUserId: process.env.INSTAGRAM_USER_ID || '',
     youtubeApiKey: process.env.YOUTUBE_API_KEY || '',

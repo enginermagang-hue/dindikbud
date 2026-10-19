@@ -28,7 +28,23 @@ drizzle/        # migrations
 ```
 
 ## Skema Database (Turso)
-`users`, `berita`, `pengumuman`, `layanan`, `pengaduan`, `galeri_albums`, `galeri_fotos`, `agenda`, `downloads`, `faq`, `profil`, `settings`, `audit_log`
+
+Tabel:
+
+- `users`: id PK autoincrement, email unique not null, password_hash not null, name not null, role not null default 'editor' (superadmin|admin|editor), created_at, updated_at.
+- `kategori`: id PK autoincrement, name_id not null, name_en, slug unique not null, created_at, updated_at. (kategori berita)
+- `berita`: id PK, slug unique not null, title_id not null, title_en, excerpt_id, excerpt_en, content_id not null, content_en, cover_image_id, category_id FK→kategori.id (nullable), status not null default 'draft', author_id FK→users.id, published_at, created_at, updated_at.
+- `pengumuman`: id PK, title_id not null, title_en, content_id not null, content_en, status default 'draft', published_at, created_at, updated_at.
+- `layanan`: id PK, slug unique not null, title_id not null, title_en, description_id, description_en, content_id, content_en, icon, "order" default 0, created_at, updated_at.
+- `pengaduan`: id PK, ticket_no unique not null, name not null, email not null, phone, subject not null, message not null, status default 'baru' (baru|diproses|selesai|ditolak), response, created_at, updated_at.
+- `galeri_albums`: id PK, title_id not null, title_en, description_id, cover_image_id, created_at.
+- `galeri_fotos`: id PK, album_id FK→galeri_albums.id, drive_file_id not null, caption_id, caption_en, created_at.
+- `agenda`: id PK, title_id not null, title_en, description_id, description_en, location, start_at not null, end_at, created_at, updated_at.
+- `downloads`: id PK, title_id not null, title_en, category, drive_file_id not null, file_name, mime_type, size, created_at.
+- `faq`: id PK, question_id not null, question_en, answer_id not null, answer_en, "order" default 0, created_at.
+- `profil`: id PK, key unique not null (visi,misi,sejarah,struktur,tugas_fungsi), value_id, value_en, updated_at.
+- `settings`: id PK, key unique not null, value, updated_at.
+- `audit_log`: direncanakan, belum diimplementasi.
 
 ## Integrasi Preline UI
 - Install `preline` + tailwind.

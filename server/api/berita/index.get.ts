@@ -1,5 +1,5 @@
 import { useDb } from '../../utils/db'
-import { berita, users } from '../../db/schema'
+import { berita, users, kategori } from '../../db/schema'
 import { eq, desc } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -16,15 +16,17 @@ export default defineEventHandler(async (event) => {
       titleEn: berita.titleEn,
       excerptId: berita.excerptId,
       excerptEn: berita.excerptEn,
-      coverImageId: berita.coverImageId,
-      category: berita.category,
-      status: berita.status,
+  coverImageId: berita.coverImageId,
+  categoryId: berita.categoryId,
+  categoryName: kategori.nameId,
+  status: berita.status,
       publishedAt: berita.publishedAt,
       createdAt: berita.createdAt,
       authorName: users.name,
     })
     .from(berita)
     .leftJoin(users, eq(berita.authorId, users.id))
+    .leftJoin(kategori, eq(berita.categoryId, kategori.id))
     .orderBy(desc(berita.publishedAt))
     .limit(limit)
     .offset(offset)

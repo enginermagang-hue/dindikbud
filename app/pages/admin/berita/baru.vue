@@ -20,7 +20,10 @@
       </div>
       <div>
         <label class="block text-sm font-medium mb-1">Kategori</label>
-        <input v-model="form.category" class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600" />
+        <select v-model="form.categoryId" class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600">
+          <option :value="null">-- Pilih --</option>
+          <option v-for="k in kategoris" :key="k.id" :value="k.id">{{ k.nameId }}</option>
+        </select>
       </div>
       <div>
         <label class="block text-sm font-medium mb-1">Status</label>
@@ -42,8 +45,10 @@
 
 <script setup lang="ts">
 definePageMeta({ layout: 'admin', middleware: 'auth' })
+const { data: kategoriData } = await useFetch('/api/kategori')
+const kategoris = computed(() => (kategoriData.value as any[]) || [])
 const form = reactive({
-  titleId: '', titleEn: '', excerptId: '', contentId: '', category: '', status: 'draft',
+  titleId: '', titleEn: '', excerptId: '', contentId: '', categoryId: null as number | null, status: 'draft',
 })
 const loading = ref(false)
 const error = ref('')

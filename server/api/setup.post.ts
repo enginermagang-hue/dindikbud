@@ -10,8 +10,8 @@ export default defineEventHandler(async (event) => {
     return { ok: false, message: 'Already initialized' }
   }
   const body = await readBody<{ email?: string; password?: string; name?: string }>(event)
-  const email = body?.email || 'admin@dinaspendidikan.go.id'
-  const password = body?.password || 'Admin123!'
+  const email = body?.email || 'admin@mail.com'
+  const password = body?.password || 'admin123'
   const name = body?.name || 'Administrator'
   const passwordHash = await bcrypt.hash(password, 10)
   const [user] = await db.insert(users).values({ email, passwordHash, name, role: 'superadmin' }).returning()

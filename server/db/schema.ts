@@ -11,6 +11,15 @@ export const users = sqliteTable('users', {
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
+export const kategori = sqliteTable('kategori', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nameId: text('name_id').notNull(),
+  nameEn: text('name_en'),
+  slug: text('slug').notNull().unique(),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
 export const berita = sqliteTable('berita', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
@@ -21,7 +30,7 @@ export const berita = sqliteTable('berita', {
   contentId: text('content_id').notNull(),
   contentEn: text('content_en'),
   coverImageId: text('cover_image_id'), // google drive file id
-  category: text('category'),
+  categoryId: integer('category_id').references(() => kategori.id),
   status: text('status').notNull().default('draft'), // draft | published
   authorId: integer('author_id').references(() => users.id),
   publishedAt: text('published_at'),

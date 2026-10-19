@@ -21,9 +21,9 @@ export default defineEventHandler(async (event) => {
       excerptEn: body.excerptEn,
       contentId: body.contentId,
       contentEn: body.contentEn,
-      coverImageId: body.coverImageId,
-      category: body.category,
-      status: body.status || 'draft',
+  coverImageId: body.coverImageId,
+  categoryId: body.categoryId || null,
+  status: body.status || 'draft',
       authorId: session.user.id,
       publishedAt: body.status === 'published' ? new Date().toISOString() : null,
     })

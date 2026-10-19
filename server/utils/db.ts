@@ -10,6 +10,6 @@ export function useDb() {
   const url = (config.tursoDatabaseUrl as string) || process.env.TURSO_DATABASE_URL || 'file:./local.db'
   const authToken = (config.tursoAuthToken as string) || process.env.TURSO_AUTH_TOKEN
   const client = createClient({ url, authToken })
-  _db = drizzle(client, { schema })
+  _db = drizzle({ client, schema })
   return _db
 }

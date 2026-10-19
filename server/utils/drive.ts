@@ -1,4 +1,13 @@
 import { google } from 'googleapis'
+import { Readable } from 'node:stream'
+
+function getRuntimeConfigSafe() {
+  try {
+    return useRuntimeConfig()
+  } catch {
+    return {} as any
+  }
+}
 
 function getServiceAccount() {
   const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
@@ -8,6 +17,18 @@ function getServiceAccount() {
 }
 
 export function getDriveClient() {
+  const config = getRuntimeConfigSafe()
+  const clientId = (config.googleOauthClientId as string) || process.env.GOOGLE_OAUTH_CLIENT_ID
+  const clientSecret = (config.googleOauthClientSecret as string) || process.env.GOOGLE_OAUTH_CLIENT_SECRET
+  const refreshToken = (config.googleOauthRefreshToken as string) || process.env.GOOGLE_OAUTH_REFRESH_TOKEN
+  const redirectUri = (config.googleOauthRedirectUri as string) || process.env.GOOGLE_OAUTH_REDIRECT_URI
+
+  if (clientId && clientSecret && refreshToken) {
+    const auth = new google.auth.OAuth2(clientId, clientSecret, redirectUri)
+    auth.setCredentials({ refresh_token: refreshToken })
+    return google.drive({ version: 'v3', auth })
+  }
+
   const sa = getServiceAccount()
   const auth = new google.auth.JWT({
     email: sa.client_email,
@@ -25,7 +46,7 @@ export async function uploadToDrive(fileBuffer: Buffer, fileName: string, mimeTy
       name: fileName,
       parents: folder ? [folder] : undefined,
     },
-    media: { mimeType, body: Buffer.isBuffer(fileBuffer) ? (fileBuffer as any) : fileBuffer },
+    media: { mimeType, body: Readable.from(Buffer.isBuffer(fileBuffer) ? fileBuffer : Buffer.from(fileBuffer as any)) },
     fields: 'id, name, mimeType, webViewLink, webContentLink',
   })
   // make publicly readable
