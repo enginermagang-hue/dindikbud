@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Dinas Pendidikan",
+    "tagline": "Mewujudkan Pendidikan Berkualitas untuk Semua"
+  },
+  "nav": {
+    "home": "Beranda",
+    "profile": "Profil",
+    "news": "Berita",
+    "announcements": "Pengumuman",
+    "services": "Layanan Publik",
+    "gallery": "Galeri",
+    "agenda": "Agenda",
+    "downloads": "Unduhan",
+    "faq": "FAQ",
+    "contact": "Kontak",
+    "complaint": "Pengaduan"
+  },
+  "home": {
+    "heroTitle": "Selamat Datang di Dinas Pendidikan",
+    "heroSubtitle": "Informasi, layanan, dan program pendidikan untuk masyarakat.",
+    "latestNews": "Berita Terbaru",
+    "upcomingAgenda": "Agenda Mendatang",
+    "socialMedia": "Media Sosial"
+  },
+  "footer": {
+    "address": "Alamat",
+    "phone": "Telepon",
+    "email": "Email",
+    "rights": "Hak cipta dilindungi."
+  },
+  "common": {
+    "readMore": "Baca Selengkapnya",
+    "search": "Cari",
+    "loading": "Memuat...",
+    "noData": "Tidak ada data"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "site": {
+    "name": "Department of Education",
+    "tagline": "Quality Education for All"
+  },
+  "nav": {
+    "home": "Home",
+    "profile": "Profile",
+    "news": "News",
+    "announcements": "Announcements",
+    "services": "Public Services",
+    "gallery": "Gallery",
+    "agenda": "Agenda",
+    "downloads": "Downloads",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "complaint": "Complaint"
+  },
+  "home": {
+    "heroTitle": "Welcome to the Department of Education",
+    "heroSubtitle": "Information, services, and education programs for the public.",
+    "latestNews": "Latest News",
+    "upcomingAgenda": "Upcoming Agenda",
+    "socialMedia": "Social Media"
+  },
+  "footer": {
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "rights": "All rights reserved."
+  },
+  "common": {
+    "readMore": "Read More",
+    "search": "Search",
+    "loading": "Loading...",
+    "noData": "No data"
+  }
+}

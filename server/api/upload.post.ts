@@ -1,0 +1,27 @@
+import { uploadToDrive } from '../utils/drive'
+
+export default defineEventHandler(async (event) => {
+  const parts = await readMultipartFormData(event)
+  if (!parts || parts.length === 0) {
+    throw createError({ statusCode: 400, statusMessage: 'No file uploaded' })
+  }
+  const filePart = parts.find((p) => p.name === 'file' && p.filename)
+  if (!filePart || !filePart.data) {
+    throw createError({ statusCode: 400, statusMessage: 'File field missing' })
+  }
+  const folder = parts.find((p) => p.name === 'folder')?.data?.toString()
+  const result = await uploadToDrive(
+    filePart.data,
+    filePart.filename!,
+    filePart.type || 'application/octet-stream',
+    folder,
+  )
+  return {
+    id: result.id,
+    name: result.name,
+    mimeType: result.mimeType,
+    thumbnail: `https://drive.google.com/thumbnail?id=${result.id}&sz=w800`,
+    viewLink: result.webViewLink,
+    downloadLink: `https://drive.google.com/uc?export=download&id=${result.id}`,
+  }
+})
