@@ -17,6 +17,23 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      // Pre-bundle CKEditor plugin packages so Vite handles their
+      // ESM/CJS interop correctly in dev.
+      include: [
+        '@ckeditor/ckeditor5-editor-classic',
+        '@ckeditor/ckeditor5-essentials',
+        '@ckeditor/ckeditor5-image',
+        '@ckeditor/ckeditor5-table',
+        '@ckeditor/ckeditor5-link',
+        '@ckeditor/ckeditor5-list',
+        '@ckeditor/ckeditor5-font',
+        '@ckeditor/ckeditor5-utils',
+        '@ckeditor/ckeditor5-core',
+        '@ckeditor/ckeditor5-engine',
+        '@ckeditor/ckeditor5-ui',
+      ],
+    },
   },
 
   // Nuxt 4 app dir
@@ -78,7 +95,12 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Dinas Pendidikan',
-      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+      link: [
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap' },
+      ],
     },
   },
 })

@@ -1,4 +1,4 @@
-import { uploadToDrive } from '../utils/drive'
+import { uploadToDrive, driveImageUrl } from '../utils/drive'
 
 export default defineEventHandler(async (event) => {
   const parts = await readMultipartFormData(event)
@@ -21,7 +21,11 @@ export default defineEventHandler(async (event) => {
     name: result.name,
     mimeType: result.mimeType,
     thumbnail: `https://drive.google.com/thumbnail?id=${result.id}&sz=w800`,
+    // URL internal (proxy + cache) agar browser tidak kena rate limit Google
+    imageLink: `/api/media/${result.id}`,
+    driveImageLink: driveImageUrl(result.id!),
     viewLink: result.webViewLink,
+    contentLink: result.webContentLink || `https://drive.google.com/uc?export=view&id=${result.id}`,
     downloadLink: `https://drive.google.com/uc?export=download&id=${result.id}`,
   }
 })

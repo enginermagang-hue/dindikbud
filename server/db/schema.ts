@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 
 export const users = sqliteTable('users', {
@@ -34,9 +34,28 @@ export const berita = sqliteTable('berita', {
   status: text('status').notNull().default('draft'), // draft | published
   authorId: integer('author_id').references(() => users.id),
   publishedAt: text('published_at'),
+  tags: text('tags'), // comma separated
+  isHeadline: integer('is_headline', { mode: 'boolean' }).notNull().default(false),
+  allowComments: integer('allow_comments', { mode: 'boolean' }).notNull().default(true),
+  visibility: text('visibility').notNull().default('public'), // public | private | password
+  template: text('template').notNull().default('default'), // default | full-width | no-sidebar
+  attachmentId: text('attachment_id'), // google drive file id (pdf)
+  source: text('source'),
+  seoTitle: text('seo_title'),
+  seoDescription: text('seo_description'),
+  focusKeyword: text('focus_keyword'),
+  scheduledAt: text('scheduled_at'),
+  breakingNews: integer('breaking_news', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
+
+export const beritaKategori = sqliteTable('berita_kategori', {
+  beritaId: integer('berita_id').notNull().references(() => berita.id, { onDelete: 'cascade' }),
+  kategoriId: integer('kategori_id').notNull().references(() => kategori.id, { onDelete: 'cascade' }),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.beritaId, t.kategoriId] }),
+}))
 
 export const pengumuman = sqliteTable('pengumuman', {
   id: integer('id').primaryKey({ autoIncrement: true }),

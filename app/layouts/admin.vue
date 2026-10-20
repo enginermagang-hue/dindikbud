@@ -1,184 +1,184 @@
 <template>
-  <div class="min-h-screen bg-background">
-    <!-- Header -->
-    <header class="sticky top-0 inset-x-0 flex flex-wrap md:justify-start md:flex-nowrap z-48 w-full bg-navbar border-b border-navbar-line text-sm py-2.5" :class="sidebarOpen ? 'lg:ps-65' : 'lg:ps-0'">
-      <nav class="px-4 sm:px-6 flex basis-full items-center w-full mx-auto">
-        <div class="me-5 lg:me-0 lg:hidden flex items-center">
-          <NuxtLink to="/admin" class="flex-none rounded-md text-xl inline-block font-semibold focus:outline-hidden focus:opacity-80 text-foreground" aria-label="Admin CMS">
-            Admin CMS
-          </NuxtLink>
+  <div class="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased overflow-x-clip">
+    <!-- Mobile backdrop -->
+    <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm lg:hidden" @click="sidebarOpen = false"></div>
+
+    <!-- Sidebar -->
+    <aside
+      class="fixed top-0 left-0 z-50 h-screen w-[280px] bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:translate-x-0"
+      :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+    >
+      <!-- Logo -->
+      <div class="h-[64px] flex items-center gap-3 px-6 border-b border-white/5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
+          <svg class="w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[15px] font-semibold tracking-tight text-white leading-none">Dindikbud</div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5 tracking-wide">Admin CMS</div>
+        </div>
+        <button type="button" class="lg:hidden ml-auto w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-400 hover:text-white" @click="sidebarOpen = false" aria-label="Close sidebar">
+          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Nav -->
+      <div class="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+        <div>
+          <div class="px-3 mb-3 text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Menu</div>
+          <nav class="space-y-1">
+            <NuxtLink
+              to="/admin"
+              class="w-full group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all"
+              :class="isActive('/admin') ? 'bg-white text-slate-900 shadow-sm shadow-white/10' : 'text-[var(--sidebar-text)] hover:bg-white/[0.06] hover:text-white'"
+            >
+              <svg class="w-[18px] h-[18px]" :class="isActive('/admin') ? 'text-slate-900' : 'text-slate-400 group-hover:text-white'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              <span class="flex-1 text-left">Dashboard</span>
+            </NuxtLink>
+          </nav>
         </div>
 
-        <div class="w-full flex items-center justify-end ms-auto md:justify-between gap-x-1 md:gap-x-3">
-          <button type="button" class="hidden lg:inline-flex size-9.5 relative justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-foreground hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus disabled:opacity-50 disabled:pointer-events-none" @click="toggleSidebar" aria-label="Toggle sidebar">
-            <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <path d="M15 3v18" />
-              <path d="m8 9 3 3-3 3" />
+        <div v-for="(group, gi) in groups" :key="group.title">
+          <div class="px-3 mb-3 text-[11px] font-semibold tracking-widest text-slate-500 uppercase">{{ group.title }}</div>
+          <nav class="space-y-1">
+            <NuxtLink
+              v-for="item in group.items"
+              :key="item.to"
+              :to="item.to"
+              class="w-full group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all"
+              :class="isActive(item.to) ? 'bg-white text-slate-900 shadow-sm shadow-white/10' : 'text-[var(--sidebar-text)] hover:bg-white/[0.06] hover:text-white'"
+            >
+              <svg class="w-[18px] h-[18px]" :class="isActive(item.to) ? 'text-slate-900' : 'text-slate-400 group-hover:text-white'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
+              <span class="flex-1 text-left">{{ item.label }}</span>
+            </NuxtLink>
+          </nav>
+        </div>
+      </div>
+
+      <!-- User card -->
+      <div class="p-3 border-t border-white/5">
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white text-[13px] font-semibold">
+            {{ (user?.name || 'A').charAt(0).toUpperCase() }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[13px] font-medium text-white truncate">{{ user?.name || 'Admin' }}</div>
+            <div class="text-[11px] text-slate-400 truncate">{{ user?.email || 'admin' }}</div>
+          </div>
+          <button type="button" class="text-slate-400 hover:text-white" @click="logout" title="Logout">
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 0-2-2V5a2 2 0 0 0 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" x2="9" y1="12" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="lg:pl-[280px] min-h-screen flex flex-col">
+      <header class="sticky z-30 top-0 backdrop-blur-xl bg-[var(--surface)]/80 border-b border-[var(--border)]">
+        <div class="h-[64px] px-4 lg:px-8 flex items-center gap-3">
+          <button type="button" class="lg:hidden w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center hover:bg-[var(--surface-2)]" @click="sidebarOpen = true" aria-label="Toggle navigation">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
 
-          <div class="hidden md:block">
-            <div class="relative">
-              <div class="absolute inset-y-0 inset-s-0 flex items-center pointer-events-none z-20 ps-3.5">
-                <svg class="shrink-0 size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-              </div>
-              <input type="text" class="py-2 ps-10 pe-16 block w-full bg-layer border-layer-line rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-primary-focus focus:ring-primary-focus disabled:opacity-50 disabled:pointer-events-none" placeholder="Search">
-              <div class="absolute inset-y-0 inset-e-0 flex items-center pointer-events-none z-20 pe-3 text-muted-foreground-1">
-                <span class="text-xs border border-layer-line rounded px-1.5 py-0.5">⌘K</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-row items-center justify-end gap-1">
-            <button type="button" class="md:hidden size-9.5 relative inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-foreground hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus disabled:opacity-50 disabled:pointer-events-none">
-              <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="relative flex-1 max-w-[420px]">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+              <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <span class="sr-only">Search</span>
-            </button>
+            </div>
+            <input
+              type="text"
+              placeholder="Cari proyek, pengguna, berita..."
+              class="w-full h-10 pl-10 pr-4 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13.5px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-[var(--surface)] transition-all"
+            />
+          </div>
 
-            <button type="button" class="size-9.5 relative inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-foreground hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus disabled:opacity-50 disabled:pointer-events-none">
-              <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="flex items-center gap-1.5 ml-auto">
+            <button type="button" class="w-10 h-10 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors relative" aria-label="Notifications">
+              <svg class="w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
-              <span class="sr-only">Notifications</span>
+              <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center border-2 border-[var(--surface)]">3</span>
             </button>
 
-            <button type="button" class="size-9.5 relative inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-foreground hover:bg-muted-hover focus:outline-hidden focus:bg-muted-focus disabled:opacity-50 disabled:pointer-events-none">
-              <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-              </svg>
-              <span class="sr-only">Activity</span>
-            </button>
-
-            <div class="hs-dropdown [--placement:bottom-right] relative inline-flex">
-              <button id="hs-dropdown-account" type="button" class="size-9.5 inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-foreground focus:outline-hidden disabled:opacity-50 disabled:pointer-events-none" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
-                <span class="inline-flex items-center justify-center size-9.5 rounded-full bg-primary text-primary-foreground text-sm font-medium">
+            <div class="relative">
+              <button
+                type="button"
+                class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] hover:bg-[var(--surface)] transition-colors"
+                @click="accountOpen = !accountOpen"
+              >
+                <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-[12px] font-semibold">
                   {{ (user?.name || 'A').charAt(0).toUpperCase() }}
-                </span>
+                </div>
+                <div class="hidden sm:block text-left mr-1">
+                  <div class="text-[12.5px] font-semibold leading-none">{{ user?.name || 'Admin' }}</div>
+                  <div class="text-[11px] text-[var(--text-muted)] leading-none mt-1">Admin</div>
+                </div>
+                <svg class="w-4 h-4 text-[var(--text-muted)] transition-transform" :class="accountOpen ? 'rotate-180' : ''" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
 
-              <div class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 opacity-0 hidden min-w-60 bg-dropdown border border-dropdown-line shadow-md rounded-lg mt-2" role="menu" aria-orientation="vertical" aria-labelledby="hs-dropdown-account">
-                <div class="py-3 px-5 bg-surface rounded-t-lg">
-                  <p class="text-sm text-muted-foreground-1">Signed in as</p>
-                  <p class="text-sm font-medium text-foreground">{{ user?.email || 'admin' }}</p>
+              <div v-if="accountOpen" class="absolute right-0 mt-2 w-64 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)] overflow-hidden z-50">
+                <div class="p-4 flex gap-3 border-b border-[var(--border)]">
+                  <div class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-semibold">
+                    {{ (user?.name || 'A').charAt(0).toUpperCase() }}
+                  </div>
+                  <div>
+                    <div class="text-[13.5px] font-semibold">{{ user?.name || 'Admin' }}</div>
+                    <div class="text-[12px] text-[var(--text-muted)]">{{ user?.email || 'admin' }}</div>
+                  </div>
                 </div>
-                <div class="p-1.5 space-y-0.5">
-                  <button type="button" class="w-full flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-dropdown-item-foreground hover:bg-dropdown-item-hover focus:outline-hidden focus:bg-dropdown-item-focus" @click="logout">
-                    <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="p-2 space-y-0.5">
+                  <NuxtLink to="/admin/profil" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium hover:bg-[var(--surface-2)] text-left" @click="accountOpen = false">
+                    <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    Profil Saya
+                  </NuxtLink>
+                  <button type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium hover:bg-[var(--surface-2)] text-left" @click="accountOpen = false">
+                    <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    Pengaturan
+                  </button>
+                  <div class="h-px bg-[var(--border)] my-1"></div>
+                  <button type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 text-left" @click="logout">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M9 21H5a2 2 0 0 0-2-2V5a2 2 0 0 0 2-2h4" />
                       <polyline points="16 17 21 12 16 7" />
                       <line x1="21" x2="9" y1="12" y2="12" />
                     </svg>
-                    Logout
+                    Keluar
                   </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </nav>
-    </header>
+      </header>
 
-    <!-- Mobile breadcrumb bar -->
-    <div class="sticky top-0 inset-x-0 z-20 bg-navbar border-y border-navbar-line px-4 sm:px-6 lg:px-8 lg:hidden">
-      <div class="flex items-center py-2">
-        <button type="button" class="size-8 flex justify-center items-center gap-x-2 bg-layer border border-layer-line text-layer-foreground hover:text-layer-foreground-hover rounded-lg focus:outline-hidden focus:text-layer-foreground-focus disabled:opacity-50 disabled:pointer-events-none" aria-haspopup="dialog" aria-expanded="false" aria-controls="hs-application-sidebar" aria-label="Toggle navigation" data-hs-overlay="#hs-application-sidebar">
-          <span class="sr-only">Toggle Navigation</span>
-          <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="18" x="3" y="3" rx="2" />
-            <path d="M15 3v18" />
-            <path d="m8 9 3 3-3 3" />
-          </svg>
-        </button>
-        <ol class="ms-3 flex items-center whitespace-nowrap">
-          <li class="flex items-center text-sm text-foreground">
-            Admin
-            <svg class="shrink-0 mx-3 overflow-visible size-2.5 text-muted-foreground" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 1L10.6869 7.16086C10.8637 7.35239 10.8637 7.64761 10.6869 7.83914L5 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </li>
-          <li class="text-sm font-semibold text-foreground truncate" aria-current="page">
-            Dashboard
-          </li>
-        </ol>
-      </div>
-    </div>
-
-    <!-- Sidebar -->
-    <div id="hs-application-sidebar" class="hs-overlay [--auto-close:lg] hs-overlay-open:translate-x-0 -translate-x-full transition-all duration-300 transform w-65 h-full hidden fixed inset-y-0 inset-s-0 z-60 bg-sidebar border-e border-sidebar-line lg:inset-e-auto lg:bottom-0" :class="sidebarOpen ? 'lg:block lg:translate-x-0' : 'lg:hidden'" role="dialog" tabindex="-1" aria-label="Sidebar">
-      <div class="relative flex flex-col h-full max-h-full">
-        <div class="px-6 pt-4 flex items-center">
-          <NuxtLink to="/admin" class="flex-none rounded-xl text-xl inline-block font-semibold focus:outline-hidden focus:opacity-80 text-foreground" aria-label="Admin CMS">
-            Admin CMS
-          </NuxtLink>
-        </div>
-
-        <div class="h-full overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-none [&::-webkit-scrollbar-track]:bg-scrollbar-track [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb">
-          <nav class="hs-accordion-group p-3 w-full flex flex-col flex-wrap" data-hs-accordion-always-open>
-            <ul class="flex flex-col space-y-1">
-              <li>
-                <NuxtLink to="/admin" class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg focus:outline-hidden" :class="isActive('/admin') ? 'bg-sidebar-nav-active text-sidebar-nav-foreground' : 'text-sidebar-nav-foreground hover:bg-sidebar-nav-hover focus:bg-sidebar-nav-focus'">
-                  <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                  </svg>
-                  Dashboard
-                </NuxtLink>
-              </li>
-
-              <li v-for="(group, gi) in groups" :key="group.title" class="hs-accordion" :id="`group-${gi}`">
-                <button type="button" class="hs-accordion-toggle w-full text-start flex items-center gap-x-3.5 py-2 px-2.5 text-sm text-sidebar-nav-foreground rounded-lg hover:bg-sidebar-nav-hover focus:outline-hidden focus:bg-sidebar-nav-focus" aria-expanded="true" :aria-controls="`group-${gi}-child`">
-                  <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="group.icon" />
-                  {{ group.title }}
-
-                  <svg class="hs-accordion-active:block ms-auto hidden size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m18 15-6-6-6 6" />
-                  </svg>
-                  <svg class="hs-accordion-active:hidden ms-auto block size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </button>
-
-                <div :id="`group-${gi}-child`" class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 hidden" role="region" :aria-labelledby="`group-${gi}`">
-                  <ul class="ps-8 pt-1 space-y-1">
-                    <li v-for="item in group.items" :key="item.to">
-                      <NuxtLink :to="item.to" class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm text-sidebar-nav-foreground rounded-lg hover:bg-sidebar-nav-hover focus:outline-hidden focus:bg-sidebar-nav-focus" :class="isActive(item.to) ? 'bg-sidebar-nav-active' : ''">
-                        <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
-                        {{ item.label }}
-                      </NuxtLink>
-                    </li>
-                  </ul>
-                </div>
-              </li>
-
-              <li>
-                <button type="button" class="w-full flex items-center gap-x-3.5 py-2 px-2.5 text-sm text-red-600 rounded-lg hover:bg-sidebar-nav-hover focus:outline-hidden focus:bg-sidebar-nav-focus" @click="logout">
-                  <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 0-2-2V5a2 2 0 0 0 2-2h4" />
-                    <polyline points="16 17 21 12 16 7" />
-                    <line x1="21" x2="9" y1="12" y2="12" />
-                  </svg>
-                  Logout
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </div>
-
-    <!-- Content -->
-    <div class="w-full" :class="sidebarOpen ? 'lg:ps-64' : 'lg:ps-0'">
-      <div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
+      <main class="flex-1 px-4 lg:px-8 py-6">
         <slot />
-      </div>
+      </main>
     </div>
   </div>
 </template>
@@ -188,22 +188,17 @@ const { data } = await useFetch('/api/auth/me')
 const user = computed(() => (data.value as any)?.user)
 const route = useRoute()
 
-const sidebarOpen = ref(true)
-function toggleSidebar() {
-  sidebarOpen.value = !sidebarOpen.value
+const sidebarOpen = ref(false)
+const accountOpen = ref(false)
+
+function isActive(path: string) {
+  if (path === '/admin') return route.path === '/admin'
+  return route.path === path || route.path.startsWith(path + '/')
 }
-onMounted(() => {
-  const saved = localStorage.getItem('admin-sidebar-open')
-  if (saved !== null) sidebarOpen.value = saved === 'true'
-})
-watch(sidebarOpen, (v) => {
-  localStorage.setItem('admin-sidebar-open', String(v))
-})
 
 const groups = [
   {
     title: 'Konten',
-    icon: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
     items: [
       { to: '/admin/berita', label: 'Berita', icon: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>' },
       { to: '/admin/kategori', label: 'Kategori', icon: '<path d="M4 4h16v4H4z"/><path d="M4 10h16v4H4z"/><path d="M4 16h16v4H4z"/>' },
@@ -217,23 +212,17 @@ const groups = [
   },
   {
     title: 'Interaksi',
-    icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     items: [
       { to: '/admin/pengaduan', label: 'Pengaduan', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
     ],
   },
   {
     title: 'Pengaturan',
-    icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     items: [
       { to: '/admin/profil', label: 'Profil', icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
     ],
   },
 ]
-
-function isActive(path: string) {
-  return route.path === path
-}
 
 async function logout() {
   await $fetch('/api/auth/logout', { method: 'POST' })

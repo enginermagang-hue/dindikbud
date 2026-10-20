@@ -61,6 +61,11 @@ export function driveThumbnailUrl(fileId: string, size = 800) {
   return `https://drive.google.com/thumbnail?id=${fileId}&sz=w${size}`
 }
 
+// Direct image URL that can be rendered in <img> tags
+export function driveImageUrl(fileId: string) {
+  return `https://lh3.googleusercontent.com/d/${fileId}`
+}
+
 export function driveDownloadUrl(fileId: string) {
   return `https://drive.google.com/uc?export=download&id=${fileId}`
 }

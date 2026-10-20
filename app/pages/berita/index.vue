@@ -4,7 +4,7 @@
     <div v-if="pending" class="text-gray-500">{{ $t('common.loading') }}</div>
     <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <article v-for="row in items" :key="row.id" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-800 dark:border-gray-700">
-        <NuxtImg v-if="row.coverImageId" :src="`https://drive.google.com/thumbnail?id=${row.coverImageId}&sz=w600`" class="h-40 w-full object-cover" />
+        <NuxtImg v-if="row.coverImageId" :src="`/api/media/${row.coverImageId}`" class="h-40 w-full object-cover" />
         <div v-else class="h-40 bg-gray-200 dark:bg-gray-700"></div>
         <div class="p-5">
           <span class="text-xs text-gray-500">{{ row.publishedAt }}</span>

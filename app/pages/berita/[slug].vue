@@ -5,7 +5,7 @@
     <div v-else-if="item">
       <h1 class="text-3xl font-bold mb-2">{{ locale === 'en' && item.titleEn ? item.titleEn : item.titleId }}</h1>
       <p class="text-sm text-gray-500 mb-6">{{ item.publishedAt }} · {{ item.authorName }}</p>
-      <NuxtImg v-if="item.coverImageId" :src="`https://drive.google.com/thumbnail?id=${item.coverImageId}&sz=w1200`" class="w-full rounded-xl mb-6" />
+      <NuxtImg v-if="item.coverImageId" :src="`/api/media/${item.coverImageId}`" class="w-full rounded-xl mb-6" />
       <div class="prose dark:prose-invert max-w-none" v-html="locale === 'en' && item.contentEn ? item.contentEn : item.contentId"></div>
     </div>
     <p v-else class="text-gray-500">{{ $t('common.noData') }}</p>

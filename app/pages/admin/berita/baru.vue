@@ -1,62 +1,62 @@
 <template>
-  <div class="max-w-3xl">
-    <h1 class="text-2xl font-bold mb-6">Berita Baru</h1>
-    <form @submit.prevent="submit" class="space-y-4 bg-white p-6 rounded-xl border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-      <div>
-        <label class="block text-sm font-medium mb-1">Judul (ID)</label>
-        <input v-model="form.titleId" required class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600" />
+  <div>
+    <!-- Sticky action bar -->
+    <div class="sticky top-0 z-30 bg-white border-b border-slate-200/80 backdrop-blur-xl -mx-4 lg:-mx-8 -mt-6 lg:-mt-8 mb-6">
+      <div class="px-4 lg:px-8 h-[64px] flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2 text-[13px]">
+          <span class="text-slate-400">Admin</span>
+          <span class="text-slate-300">/</span>
+          <span class="text-slate-500">Berita &amp; Artikel</span>
+          <span class="text-slate-300">/</span>
+          <span class="text-slate-900 font-semibold">Tulis Berita Baru</span>
+          <span class="hidden md:inline-flex ml-3 items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            {{ statusLabel }}
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" @click="formRef?.submitWith('draft')" :disabled="loading" class="hidden md:inline-flex items-center gap-2 px-4 h-9 rounded-lg border border-slate-200 bg-white text-slate-700 text-[13px] font-medium hover:bg-slate-50 transition disabled:opacity-50">
+            Simpan Draft
+          </button>
+          <button type="button" @click="formRef?.openPreview?.()" class="inline-flex items-center gap-2 px-4 h-9 rounded-lg border border-slate-200 bg-white text-slate-700 text-[13px] font-medium hover:bg-slate-50 transition">
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Pratinjau
+          </button>
+          <button type="button" @click="formRef?.submitWith('published')" :disabled="loading" class="inline-flex items-center gap-2 px-5 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold shadow-sm shadow-blue-200 transition disabled:opacity-50">
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+              <path d="m21.854 2.147-10.94 10.939" />
+            </svg>
+            Terbitkan
+          </button>
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Judul (EN)</label>
-        <input v-model="form.titleEn" class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600" />
-      </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Ringkasan (ID)</label>
-        <textarea v-model="form.excerptId" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600"></textarea>
-      </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Konten (ID) - HTML</label>
-        <textarea v-model="form.contentId" rows="8" required class="w-full px-4 py-2 border border-gray-300 rounded-lg font-mono text-sm dark:bg-gray-900 dark:border-gray-600"></textarea>
-      </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Kategori</label>
-        <select v-model="form.categoryId" class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600">
-          <option :value="null">-- Pilih --</option>
-          <option v-for="k in kategoris" :key="k.id" :value="k.id">{{ k.nameId }}</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-sm font-medium mb-1">Status</label>
-        <select v-model="form.status" class="w-full px-4 py-2 border border-gray-300 rounded-lg dark:bg-gray-900 dark:border-gray-600">
-          <option value="draft">Draft</option>
-          <option value="published">Published</option>
-        </select>
-      </div>
-      <div class="flex gap-3">
-        <button type="submit" :disabled="loading" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 disabled:opacity-50">
-          {{ loading ? 'Menyimpan...' : 'Simpan' }}
-        </button>
-        <NuxtLink to="/admin/berita" class="px-6 py-2 rounded-lg border border-gray-300 hover:bg-gray-50">Batal</NuxtLink>
-      </div>
-      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
-    </form>
+    </div>
+
+    <AdminBeritaForm ref="formRef" :loading="loading" :error="error" @submit="save" />
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-const { data: kategoriData } = await useFetch('/api/kategori')
-const kategoris = computed(() => (kategoriData.value as any[]) || [])
-const form = reactive({
-  titleId: '', titleEn: '', excerptId: '', contentId: '', categoryId: null as number | null, status: 'draft',
-})
+
 const loading = ref(false)
 const error = ref('')
-async function submit() {
+const formRef = ref<any>(null)
+const statusLabel = ref('Draft')
+
+async function save(payload: any) {
+  if (!payload?.contentId || payload.contentId === '<p></p>') {
+    error.value = 'Konten tidak boleh kosong'
+    return
+  }
   loading.value = true
   error.value = ''
   try {
-    await $fetch('/api/berita', { method: 'POST', body: form })
+    await $fetch('/api/berita', { method: 'POST', body: payload })
     await navigateTo('/admin/berita')
   } catch (e: any) {
     error.value = e?.data?.statusMessage || 'Gagal menyimpan'
