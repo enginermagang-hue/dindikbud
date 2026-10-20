@@ -57,7 +57,6 @@
                 />
               </th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Nama (ID)</th>
-              <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Nama (EN)</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Slug</th>
               <th class="px-4 py-3 text-right text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Aksi</th>
             </tr>
@@ -72,8 +71,7 @@
                   @change="toggleRow(row.id)"
                 />
               </td>
-              <td class="px-4 py-3.5 text-[13px] font-medium">{{ row.nameId }}</td>
-              <td class="px-4 py-3.5 text-[13px] whitespace-nowrap">{{ row.nameEn }}</td>
+              <td class="px-4 py-3.5 text-[13px] font-medium">{{ row.name }}</td>
               <td class="px-4 py-3.5 text-[13px] text-[var(--text-secondary)] whitespace-nowrap">{{ row.slug }}</td>
               <td class="px-4 py-3.5 text-right">
                 <div class="hs-dropdown relative inline-flex [--scope:window] [--placement:bottom-right] [--auto-close:inside]">
@@ -205,11 +203,7 @@
           <div class="p-5 space-y-4">
             <div>
               <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Nama (ID)</label>
-              <input v-model="form.nameId" required class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
-            </div>
-            <div>
-              <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Nama (EN)</label>
-              <input v-model="form.nameEn" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+              <input v-model="form.name" required class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
             </div>
             <div>
               <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Slug (opsional)</label>
@@ -251,7 +245,7 @@ function initPreline() {
 const items = computed(() => data.value || [])
 const loading = ref(false)
 const error = ref('')
-const form = reactive({ nameId: '', nameEn: '', slug: '' })
+const form = reactive({ name: '', slug: '' })
 
 // Modal state
 const modalOpen = ref(false)
@@ -308,7 +302,7 @@ const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
   if (!q) return items.value
   return items.value.filter((r: any) =>
-    [r?.nameId, r?.nameEn, r?.slug].some((v) => String(v ?? '').toLowerCase().includes(q))
+    [r?.name, r?.nameEn, r?.slug].some((v) => String(v ?? '').toLowerCase().includes(q))
   )
 })
 
@@ -336,8 +330,7 @@ const pageNumbers = computed(() => {
 
 function openCreate() {
   editingId.value = null
-  form.nameId = ''
-  form.nameEn = ''
+  form.name = ''
   form.slug = ''
   error.value = ''
   // @ts-ignore
@@ -346,8 +339,7 @@ function openCreate() {
 
 function openEdit(row: any) {
   editingId.value = row.id
-  form.nameId = row.nameId || ''
-  form.nameEn = row.nameEn || ''
+  form.name = row.name || ''
   form.slug = row.slug || ''
   error.value = ''
   // @ts-ignore

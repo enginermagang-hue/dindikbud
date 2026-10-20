@@ -13,8 +13,7 @@ export const users = sqliteTable('users', {
 
 export const kategori = sqliteTable('kategori', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  nameId: text('name_id').notNull(),
-  nameEn: text('name_en'),
+  name: text('name').notNull(),
   slug: text('slug').notNull().unique(),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -23,12 +22,9 @@ export const kategori = sqliteTable('kategori', {
 export const berita = sqliteTable('berita', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
-  titleId: text('title_id').notNull(),
-  titleEn: text('title_en'),
-  excerptId: text('excerpt_id'),
-  excerptEn: text('excerpt_en'),
-  contentId: text('content_id').notNull(),
-  contentEn: text('content_en'),
+  title: text('title').notNull(),
+  excerpt: text('excerpt'),
+  content: text('content').notNull(),
   coverImageId: text('cover_image_id'), // google drive file id
   categoryId: integer('category_id').references(() => kategori.id),
   status: text('status').notNull().default('draft'), // draft | published
@@ -50,6 +46,25 @@ export const berita = sqliteTable('berita', {
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
+export const beritaLampiran = sqliteTable('berita_lampiran', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  beritaId: integer('berita_id').notNull().references(() => berita.id, { onDelete: 'cascade' }),
+  fileId: text('file_id').notNull(),
+  name: text('name'),
+  size: integer('size'),
+  mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const beritaGaleri = sqliteTable('berita_galeri', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  beritaId: integer('berita_id').notNull().references(() => berita.id, { onDelete: 'cascade' }),
+  fileId: text('file_id').notNull(),
+  name: text('name'),
+  size: integer('size'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
 export const beritaKategori = sqliteTable('berita_kategori', {
   beritaId: integer('berita_id').notNull().references(() => berita.id, { onDelete: 'cascade' }),
   kategoriId: integer('kategori_id').notNull().references(() => kategori.id, { onDelete: 'cascade' }),
@@ -59,10 +74,8 @@ export const beritaKategori = sqliteTable('berita_kategori', {
 
 export const pengumuman = sqliteTable('pengumuman', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  titleId: text('title_id').notNull(),
-  titleEn: text('title_en'),
-  contentId: text('content_id').notNull(),
-  contentEn: text('content_en'),
+  title: text('title').notNull(),
+  content: text('content').notNull(),
   status: text('status').notNull().default('draft'),
   publishedAt: text('published_at'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -72,12 +85,9 @@ export const pengumuman = sqliteTable('pengumuman', {
 export const layanan = sqliteTable('layanan', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
-  titleId: text('title_id').notNull(),
-  titleEn: text('title_en'),
-  descriptionId: text('description_id'),
-  descriptionEn: text('description_en'),
-  contentId: text('content_id'),
-  contentEn: text('content_en'),
+  title: text('title').notNull(),
+  description: text('description'),
+  content: text('content'),
   icon: text('icon'),
   order: integer('order').default(0),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -100,9 +110,8 @@ export const pengaduan = sqliteTable('pengaduan', {
 
 export const galeriAlbums = sqliteTable('galeri_albums', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  titleId: text('title_id').notNull(),
-  titleEn: text('title_en'),
-  descriptionId: text('description_id'),
+  title: text('title').notNull(),
+  description: text('description'),
   coverImageId: text('cover_image_id'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
@@ -111,17 +120,14 @@ export const galeriFotos = sqliteTable('galeri_fotos', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   albumId: integer('album_id').references(() => galeriAlbums.id),
   driveFileId: text('drive_file_id').notNull(),
-  captionId: text('caption_id'),
-  captionEn: text('caption_en'),
+  caption: text('caption'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
 export const agenda = sqliteTable('agenda', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  titleId: text('title_id').notNull(),
-  titleEn: text('title_en'),
-  descriptionId: text('description_id'),
-  descriptionEn: text('description_en'),
+  title: text('title').notNull(),
+  description: text('description'),
   location: text('location'),
   startAt: text('start_at').notNull(),
   endAt: text('end_at'),
@@ -131,8 +137,7 @@ export const agenda = sqliteTable('agenda', {
 
 export const downloads = sqliteTable('downloads', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  titleId: text('title_id').notNull(),
-  titleEn: text('title_en'),
+  title: text('title').notNull(),
   category: text('category'),
   driveFileId: text('drive_file_id').notNull(),
   fileName: text('file_name'),
@@ -143,10 +148,8 @@ export const downloads = sqliteTable('downloads', {
 
 export const faq = sqliteTable('faq', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  questionId: text('question_id').notNull(),
-  questionEn: text('question_en'),
-  answerId: text('answer_id').notNull(),
-  answerEn: text('answer_en'),
+  question: text('question').notNull(),
+  answer: text('answer').notNull(),
   order: integer('order').default(0),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
@@ -154,8 +157,7 @@ export const faq = sqliteTable('faq', {
 export const profil = sqliteTable('profil', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   key: text('key').notNull().unique(), // visi, misi, sejarah, struktur, tugas_fungsi
-  valueId: text('value_id'),
-  valueEn: text('value_en'),
+  value: text('value'),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 

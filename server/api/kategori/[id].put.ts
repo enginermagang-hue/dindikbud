@@ -9,12 +9,11 @@ export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
   if (!id) throw createError({ statusCode: 400, statusMessage: 'invalid id' })
   const body = await readBody<any>(event)
-  if (!body?.nameId) throw createError({ statusCode: 400, statusMessage: 'nameId required' })
+  if (!body?.name) throw createError({ statusCode: 400, statusMessage: 'name required' })
   const db = useDb()
-  const slug = body.slug || slugify(body.nameId)
+  const slug = body.slug || slugify(body.name)
   const [row] = await db.update(kategori).set({
-    nameId: body.nameId,
-    nameEn: body.nameEn,
+    name: body.name,
     slug,
     updatedAt: new Date().toISOString(),
   }).where(eq(kategori.id, id)).returning()

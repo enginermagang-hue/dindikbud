@@ -69,7 +69,7 @@ export default defineEventHandler(async () => {
 
   // top categories by berita count
   const topCategoriesRows = await db
-    .select({ name: kategori.nameId, count: sql<number>`count(${berita.id})` })
+    .select({ name: kategori.name, count: sql<number>`count(${berita.id})` })
     .from(berita)
     .leftJoin(kategori, eq(berita.categoryId, kategori.id))
     .groupBy(kategori.id)
@@ -82,8 +82,8 @@ export default defineEventHandler(async () => {
   const maxCat = Math.max(1, ...topCategories.map((c) => c.count))
 
   // recent activity
-  const recentBerita = await db.select({ title: berita.titleId, createdAt: berita.createdAt }).from(berita).orderBy(desc(berita.createdAt)).limit(3)
-  const recentPengumuman = await db.select({ title: pengumuman.titleId, createdAt: pengumuman.createdAt }).from(pengumuman).orderBy(desc(pengumuman.createdAt)).limit(3)
+  const recentBerita = await db.select({ title: berita.title, createdAt: berita.createdAt }).from(berita).orderBy(desc(berita.createdAt)).limit(3)
+  const recentPengumuman = await db.select({ title: pengumuman.title, createdAt: pengumuman.createdAt }).from(pengumuman).orderBy(desc(pengumuman.createdAt)).limit(3)
   const recentPengaduanAct = await db.select({ title: pengaduan.subject, createdAt: pengaduan.createdAt }).from(pengaduan).orderBy(desc(pengaduan.createdAt)).limit(3)
 
   const activity = [

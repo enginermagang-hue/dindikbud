@@ -82,7 +82,7 @@
               </td>
               <td class="px-4 py-3.5 text-[13px] font-medium max-w-[320px]">
                 <div class="flex items-center gap-2">
-                  <span class="truncate">{{ row.titleId }}</span>
+                  <span class="truncate">{{ row.title }}</span>
                   <span v-if="row.isHeadline" class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Headline</span>
                   <span v-if="row.visibility === 'private'" class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Private</span>
                 </div>
@@ -226,7 +226,7 @@ const filtered = computed(() => {
   return items.value.filter((r: any) => {
     if (statusFilter.value && r.status !== statusFilter.value) return false
     if (!q) return true
-    return [r?.titleId, r?.titleEn, r?.slug, r?.status].some((v) => String(v ?? '').toLowerCase().includes(q))
+    return [r?.title, r?.slug, r?.status].some((v) => String(v ?? '').toLowerCase().includes(q))
   })
 })
 

@@ -1,7 +1,8 @@
 import { useDb } from '../../utils/db'
-import { berita, beritaKategori } from '../../db/schema'
+import { berita, beritaKategori, beritaLampiran, beritaGaleri } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 import { slugify } from '../../utils/slug'
+import { excerptFromHtml } from '#shared/utils/excerpt'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -9,22 +10,19 @@ export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
   if (!id) throw createError({ statusCode: 400, statusMessage: 'Invalid id' })
   const body = await readBody<any>(event)
-  if (!body?.titleId || !body?.contentId) {
+  if (!body?.title || !body?.content) {
     throw createError({ statusCode: 400, statusMessage: 'Title and content required' })
   }
   const db = useDb()
-  const slug = body.slug || slugify(body.titleId)
+  const slug = body.slug || slugify(body.title)
   const status = body.status || 'draft'
   const [row] = await db
     .update(berita)
     .set({
       slug,
-      titleId: body.titleId,
-      titleEn: body.titleEn,
-      excerptId: body.excerptId,
-      excerptEn: body.excerptEn,
-      contentId: body.contentId,
-      contentEn: body.contentEn,
+      title: body.title,
+      excerpt: body.excerpt?.trim() || excerptFromHtml(body.content || '') || null,
+      content: body.content,
       coverImageId: body.coverImageId,
       categoryId: body.categoryId || null,
       status,
@@ -34,7 +32,6 @@ export default defineEventHandler(async (event) => {
       allowComments: body.allowComments === undefined ? true : !!body.allowComments,
       visibility: body.visibility || 'public',
       template: body.template || 'default',
-      attachmentId: body.attachmentId || null,
       source: body.source || null,
       seoTitle: body.seoTitle || null,
       seoDescription: body.seoDescription || null,
@@ -53,6 +50,37 @@ export default defineEventHandler(async (event) => {
     if (body.categoryIds.length) {
       await db.insert(beritaKategori).values(
         body.categoryIds.map((kategoriId: number) => ({ beritaId: id, kategoriId }))
+      )
+    }
+  }
+
+  // sync lampiran
+  if (Array.isArray(body.attachments)) {
+    await db.delete(beritaLampiran).where(eq(beritaLampiran.beritaId, id))
+    if (body.attachments.length) {
+      await db.insert(beritaLampiran).values(
+        body.attachments.map((a: any) => ({
+          beritaId: id,
+          fileId: a.fileId,
+          name: a.name || null,
+          size: a.size ? Number(a.size) : null,
+          mimeType: a.mimeType || null,
+        }))
+      )
+    }
+  }
+
+  // sync galeri foto
+  if (Array.isArray(body.gallery)) {
+    await db.delete(beritaGaleri).where(eq(beritaGaleri.beritaId, id))
+    if (body.gallery.length) {
+      await db.insert(beritaGaleri).values(
+        body.gallery.map((g: any) => ({
+          beritaId: id,
+          fileId: g.fileId,
+          name: g.name || null,
+          size: g.size ? Number(g.size) : null,
+        }))
       )
     }
   }

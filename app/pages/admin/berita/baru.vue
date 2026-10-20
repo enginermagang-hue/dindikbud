@@ -49,7 +49,7 @@ const formRef = ref<any>(null)
 const statusLabel = ref('Draft')
 
 async function save(payload: any) {
-  if (!payload?.contentId || payload.contentId === '<p></p>') {
+  if (!payload?.content || payload.contentId === '<p></p>') {
     error.value = 'Konten tidak boleh kosong'
     return
   }

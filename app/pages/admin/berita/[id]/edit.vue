@@ -64,7 +64,7 @@ const statusClass = computed(() => (statusLabel.value === 'Published'
 const statusDot = computed(() => (statusLabel.value === 'Published' ? 'bg-emerald-500' : 'bg-amber-500'))
 
 async function save(payload: any) {
-  if (!payload?.contentId || payload.contentId === '<p></p>') {
+  if (!payload?.content || payload.contentId === '<p></p>') {
     error.value = 'Konten tidak boleh kosong'
     return
   }

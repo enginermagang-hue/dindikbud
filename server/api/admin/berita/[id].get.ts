@@ -1,5 +1,5 @@
 import { useDb } from '../../../utils/db'
-import { berita, beritaKategori } from '../../../db/schema'
+import { berita, beritaKategori, beritaLampiran, beritaGaleri } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -14,5 +14,24 @@ export default defineEventHandler(async (event) => {
     .select({ kategoriId: beritaKategori.kategoriId })
     .from(beritaKategori)
     .where(eq(beritaKategori.beritaId, id))
-  return { ...row, categoryIds: detail.map(d => d.kategoriId) }
+  const lampiran = await db
+    .select({
+      id: beritaLampiran.id,
+      fileId: beritaLampiran.fileId,
+      name: beritaLampiran.name,
+      size: beritaLampiran.size,
+      mimeType: beritaLampiran.mimeType,
+    })
+    .from(beritaLampiran)
+    .where(eq(beritaLampiran.beritaId, id))
+  const galeri = await db
+    .select({
+      id: beritaGaleri.id,
+      fileId: beritaGaleri.fileId,
+      name: beritaGaleri.name,
+      size: beritaGaleri.size,
+    })
+    .from(beritaGaleri)
+    .where(eq(beritaGaleri.beritaId, id))
+  return { ...row, categoryIds: detail.map(d => d.kategoriId), attachments: lampiran, gallery: galeri }
 })

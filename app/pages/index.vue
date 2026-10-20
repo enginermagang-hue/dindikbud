@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <section>
     <!-- Hero -->
     <div class="bg-gradient-to-r from-primary-600 to-primary-800 text-white">
@@ -17,11 +17,11 @@
         <h2 class="text-2xl font-bold mb-6">{{ $t('home.latestNews') }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <article v-for="row in latestNews" :key="row.id" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden dark:bg-gray-800 dark:border-gray-700">
-            <NuxtImg v-if="row.coverImageId" :src="`/api/media/${row.coverImageId}`" class="h-40 w-full object-cover" />
+            <img v-if="row.coverImageId" :src="`/api/media/${row.coverImageId}`" alt="" class="h-40 w-full object-cover" />
             <div v-else class="h-40 bg-gray-200 dark:bg-gray-700"></div>
             <div class="p-5">
-              <h3 class="font-semibold mb-2">{{ locale === 'en' && row.titleEn ? row.titleEn : row.titleId }}</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400">{{ locale === 'en' && row.excerptEn ? row.excerptEn : row.excerptId }}</p>
+              <h3 class="font-semibold mb-2">{{ row.title }}</h3>
+              <p class="text-sm text-gray-600 dark:text-gray-400">{{ row.excerpt }}</p>
               <NuxtLink :to="localePath('/berita/' + row.slug)" class="inline-block mt-3 text-primary-600 text-sm font-medium">{{ $t('common.readMore') }} →</NuxtLink>
             </div>
           </article>
@@ -86,7 +86,6 @@
 </template>
 
 <script setup lang="ts">
-const { locale } = useI18n()
 const localePath = useLocalePath()
 const { data: newsData } = await useFetch<any[]>('/api/berita?limit=3')
 const latestNews = computed(() => newsData.value || [])
