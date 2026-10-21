@@ -13,5 +13,6 @@ export default defineEventHandler(async (event) => {
     .insert(pengaduan)
     .values({ ticketNo, name, email, phone: body?.phone, subject, message })
     .returning()
+  if (!row) throw createError({ statusCode: 500, statusMessage: 'Failed to create pengaduan' })
   return { ticketNo: row.ticketNo, id: row.id }
 })

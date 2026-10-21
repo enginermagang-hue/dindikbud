@@ -133,7 +133,7 @@
                 </div>
               </div>
             </div>
-            <div class="cursor-pointer p-10 flex justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl" data-hs-file-upload-trigger>
+            <div class="cursor-pointer p-10 flex justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
               <div class="text-center">
                 <svg class="shrink-0 w-12 h-12 text-slate-400 mx-auto" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
                 <div class="mt-3 text-sm text-slate-600">
@@ -258,7 +258,7 @@
                   </div>
                 </div>
               </div>
-              <div class="cursor-pointer p-8 flex justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl" data-hs-file-upload-trigger>
+              <div class="cursor-pointer p-8 flex justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
                 <div class="text-center">
                   <svg class="shrink-0 w-9 h-9 text-slate-400 mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
                   <div class="mt-2 text-sm text-slate-600">
@@ -518,7 +518,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="cursor-pointer h-11 flex justify-center items-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg text-[12px] text-slate-600" data-hs-file-upload-trigger>
+                <div class="cursor-pointer h-11 flex justify-center items-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg text-[12px] text-slate-600" data-hs-file-upload-trigger data-allow-mismatch="class">
                   Upload PDF (max 5MB)
                 </div>
                 <div class="mt-2 space-y-2 empty:mt-0" data-hs-file-upload-previews></div>
@@ -680,7 +680,7 @@ onMounted(async () => {
         'removeFormat', 'codeBlock', 'sourceEditing', '|',
         'findAndReplace', 'specialCharacters', '|',
         'fontFamily', 'fontSize', '|',
-        'showBlocks', 'wordCount',
+        'showBlocks',
       ],
     },
     fontSize: { options: [ 10, 12, 'default', 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 40 ], supportAllValues: true },
