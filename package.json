@@ -37,7 +37,7 @@
     "@ckeditor/ckeditor5-vue": "^9.0.0",
     "@ckeditor/ckeditor5-widget": "^49.0.0",
     "@libsql/client": "^0.18.0",
-    "@nuxt/image": "^2.1.0",
+    "@nuxt/image": "^2.2.0",
     "@nuxtjs/i18n": "^10.6.0",
     "@nuxtjs/seo": "^6.0.1",
     "@nuxtjs/tailwindcss": "^6.14.0",
@@ -52,10 +52,8 @@
     "bcryptjs": "^3.0.3",
     "ckeditor5": "^49.0.0",
     "date-fns": "^4.4.0",
-    "drizzle-orm": "^1.0.0-rc.5-ab785fc",
-    "dropzone": "^6.3.5",
-    "googleapis": "^186.0.0",
-    "lodash": "^4.18.1",
+    "drizzle-orm": "^0.45.4",
+    "googleapis": "^187.0.0",
     "nuxt": "^4.6.2",
     "nuxt-auth-utils": "^0.5.32",
     "pinia": "^4.1.0",
@@ -67,11 +65,10 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@types/bcryptjs": "^2.4.6",
-    "@types/lodash": "^4.17.26",
     "@types/node": "^26.6.5",
-    "drizzle-kit": "^1.0.0-rc.5-5935859",
+    "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.3",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vue-tsc": "^3.3.13"
   }
 }
