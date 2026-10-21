@@ -139,7 +139,7 @@
                 <div class="mt-3 text-sm text-slate-600">
                   <span class="font-medium text-blue-600">Seret gambar ke sini</span> atau klik untuk upload
                 </div>
-                <p class="mt-1 text-xs text-slate-400">Rekomendasi: 1200×630px, JPG/PNG max 2MB, rasio 16:9</p>
+                <p class="mt-1 text-xs text-slate-400">Rekomendasi: 1200ï¿½630px, JPG/PNG max 2MB, rasio 16:9</p>
               </div>
             </div>
             <div class="mt-3 space-y-2 empty:mt-0" data-hs-file-upload-previews></div>
@@ -155,7 +155,7 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
             <h3 class="text-[14px] font-semibold text-slate-700">Konten Berita</h3>
-            <span class="text-[12px] text-slate-500">{{ wordCount }} kata · {{ readTime }} menit baca</span>
+            <span class="text-[12px] text-slate-500">{{ wordCount }} kata ï¿½ {{ readTime }} menit baca</span>
           </div>
           <div class="p-5 min-h-[320px] ck-editor-host">
             <ClientOnly>
@@ -205,7 +205,7 @@
             placeholder="Ringkasan singkat (akan tampil di daftar berita dan share sosmed)"
             class="w-full px-3 py-2 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50 resize-none"
           ></textarea>
-          <p class="mt-2 text-[11.5px] text-slate-400">Ideal 120–160 karakter. Tampilkan manfaat utama berita untuk pembaca. Bila kosong, diambil otomatis dari paragraf awal berita.</p>
+          <p class="mt-2 text-[11.5px] text-slate-400">Ideal 120ï¿½160 karakter. Tampilkan manfaat utama berita untuk pembaca. Bila kosong, diambil otomatis dari paragraf awal berita.</p>
         </div>
 
         <!-- Galeri (Opsional) -->
@@ -480,7 +480,7 @@
               </select>
             </div>
             <div>
-              <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Lampiran Dokumen (PDF Edaran) — maks. 5 file, 5MB/file</label>
+              <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Lampiran Dokumen (PDF Edaran) ï¿½ maks. 5 file, 5MB/file</label>
               <!-- lampiran yang sudah tersimpan (mode edit) -->
               <div v-if="persistedAttachments.length" class="mt-2 space-y-2">
                 <div v-for="a in persistedAttachments.filter(a => !removedAttachmentIds.has(a.id ?? -1))" :key="a.id || a.fileId" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[12.5px]">
@@ -550,7 +550,7 @@
               Tips Menulis Berita Pemerintah
             </h3>
             <ul class="space-y-1.5 text-[12.5px]">
-              <li class="flex gap-2"><span class="text-emerald-400">?</span> Gunakan judul aktif &amp; jelas — hindari jargon birokrasi</li>
+              <li class="flex gap-2"><span class="text-emerald-400">?</span> Gunakan judul aktif &amp; jelas ï¿½ hindari jargon birokrasi</li>
               <li class="flex gap-2"><span class="text-emerald-400">?</span> Lead 1 paragraf harus menjawab 5W+1H</li>
               <li class="flex gap-2"><span class="text-emerald-400">?</span> Sertakan data &amp; kutipan pejabat terkait</li>
               <li class="flex gap-2"><span class="text-emerald-400">?</span> Gambar harus berizin &amp; beresolusi tinggi</li>
@@ -578,8 +578,8 @@
           <h1 class="text-[26px] font-bold leading-tight tracking-tight">{{ form.title || 'Judul berita belum diisi' }}</h1>
           <p v-if="form.excerpt" class="mt-3 text-[14.5px] text-slate-600 leading-relaxed">{{ form.excerpt }}</p>
           <div class="mt-4 text-[12.5px] text-slate-400 border-b border-slate-100 pb-4">
-            {{ authorName }} · {{ todayLabel }}
-            <span v-if="tags.length" class="ml-2">· <span v-for="t in tags" :key="t" class="mr-1">#{{ t }}</span></span>
+            {{ authorName }} ï¿½ {{ todayLabel }}
+            <span v-if="tags.length" class="ml-2">ï¿½ <span v-for="t in tags" :key="t" class="mr-1">#{{ t }}</span></span>
           </div>
           <div class="mt-5 prose-preview" v-html="form.content || '<p class=\'text-slate-400\'>Konten belum diisi.</p>'"></div>
         </div>
@@ -645,57 +645,29 @@ function onEditorReady(editor: any) {
 
 // Muat CKEditor 5 Classic + plugin standar hanya di browser (hindari SSR)
 onMounted(async () => {
-  const [classic, essentials, paragraph, heading, basicStyles, link, list, blockQuote,
-    image, table, indent, alignment, codeBlock, removeFormat, specialChars, undo, font,
-    mediaEmbed, horizontalLine, findReplace, highlight, showBlocks, sourceEditing,
-    wordCount, htmlSupport, autoformat] = await Promise.all([
-      import('@ckeditor/ckeditor5-editor-classic'),
-      import('@ckeditor/ckeditor5-essentials'),
-      import('@ckeditor/ckeditor5-paragraph'),
-      import('@ckeditor/ckeditor5-heading'),
-      import('@ckeditor/ckeditor5-basic-styles'),
-      import('@ckeditor/ckeditor5-link'),
-      import('@ckeditor/ckeditor5-list'),
-      import('@ckeditor/ckeditor5-block-quote'),
-      import('@ckeditor/ckeditor5-image'),
-      import('@ckeditor/ckeditor5-table'),
-      import('@ckeditor/ckeditor5-indent'),
-      import('@ckeditor/ckeditor5-alignment'),
-      import('@ckeditor/ckeditor5-code-block'),
-      import('@ckeditor/ckeditor5-remove-format'),
-      import('@ckeditor/ckeditor5-special-characters'),
-      import('@ckeditor/ckeditor5-undo'),
-      import('@ckeditor/ckeditor5-font'),
-      import('@ckeditor/ckeditor5-media-embed'),
-      import('@ckeditor/ckeditor5-horizontal-line'),
-      import('@ckeditor/ckeditor5-find-and-replace'),
-      import('@ckeditor/ckeditor5-highlight'),
-      import('@ckeditor/ckeditor5-show-blocks'),
-      import('@ckeditor/ckeditor5-source-editing'),
-      import('@ckeditor/ckeditor5-word-count'),
-      import('@ckeditor/ckeditor5-html-support'),
-      import('@ckeditor/ckeditor5-autoformat'),
-    ])
+  // Satu barrel import (`ckeditor5` v49) agar Vite hanya mengoptimasi satu
+  // dep graph. Impor per-paket memicu re-optimize di tengah sesi -> 504
+  // "Outdated Optimize Dep" saat halaman editor dibuka.
+  const ck = await import('ckeditor5')
 
-  ClassicEditor.value = (classic as any).ClassicEditor
+  ClassicEditor.value = ck.ClassicEditor
   editorConfig.value = {
     licenseKey: 'GPL',
     // Plugin & toolbar standar CKEditor 5 (Classic build)
     plugins: [
-      (essentials as any).Essentials, (paragraph as any).Paragraph, (heading as any).Heading,
-      (basicStyles as any).Bold, (basicStyles as any).Italic, (basicStyles as any).Underline,
-      (basicStyles as any).Strikethrough, (basicStyles as any).Code,
-      (link as any).Link, (list as any).List, (blockQuote as any).BlockQuote,
-      (image as any).Image, (image as any).ImageCaption, (image as any).ImageUpload,
-      (table as any).Table, (table as any).TableToolbar, (indent as any).Indent,
-      (alignment as any).Alignment, (codeBlock as any).CodeBlock, (removeFormat as any).RemoveFormat,
-      (specialChars as any).SpecialCharacters, (undo as any).Undo,
-      (font as any).Font, (font as any).FontFamily, (font as any).FontSize,
-      (mediaEmbed as any).MediaEmbed, (horizontalLine as any).HorizontalLine,
-      (findReplace as any).FindAndReplace, (highlight as any).Highlight,
-      (autoformat as any).Autoformat, (wordCount as any).WordCount,
-      (htmlSupport as any).GeneralHtmlSupport, (sourceEditing as any).SourceEditing,
-      (showBlocks as any).ShowBlocks,
+      ck.Essentials, ck.Paragraph, ck.Heading,
+      ck.Bold, ck.Italic, ck.Underline, ck.Strikethrough, ck.Code,
+      ck.Link, ck.List, ck.BlockQuote,
+      ck.Image, ck.ImageCaption, ck.ImageUpload,
+      ck.Table, ck.TableToolbar, ck.Indent,
+      ck.Alignment, ck.CodeBlock, ck.RemoveFormat,
+      ck.SpecialCharacters, ck.Undo,
+      ck.Font, ck.FontFamily, ck.FontSize,
+      ck.MediaEmbed, ck.HorizontalLine,
+      ck.FindAndReplace, ck.Highlight,
+      ck.Autoformat, ck.WordCount,
+      ck.GeneralHtmlSupport, ck.SourceEditing,
+      ck.ShowBlocks,
     ],
     toolbar: {
       items: [
@@ -725,7 +697,7 @@ onMounted(async () => {
 
 // Tanpa top-level await: useFetch tetap ikut SSR via Suspense, tapi setup
 // tetap sinkron agar template ref menangkap public instance yang sudah
-// ter-expose (defineExpose) — mencegah race ref pada async setup.
+// ter-expose (defineExpose) ï¿½ mencegah race ref pada async setup.
 const { data: kategoriData } = useFetch('/api/kategori')
 const { data: meData } = useFetch('/api/auth/me')
 const { data: beritaData } = useFetch<any[]>('/api/berita?status=all&limit=500')

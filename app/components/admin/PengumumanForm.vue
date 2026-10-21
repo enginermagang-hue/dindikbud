@@ -103,29 +103,20 @@ function onEditorReady(editor: any) {
 }
 
 onMounted(async () => {
-  const [classic, essentials, paragraph, heading, basicStyles, link, list, blockQuote, image, undo, autoformat, htmlSupport] = await Promise.all([
-    import('@ckeditor/ckeditor5-editor-classic'),
-    import('@ckeditor/ckeditor5-essentials'),
-    import('@ckeditor/ckeditor5-paragraph'),
-    import('@ckeditor/ckeditor5-heading'),
-    import('@ckeditor/ckeditor5-basic-styles'),
-    import('@ckeditor/ckeditor5-link'),
-    import('@ckeditor/ckeditor5-list'),
-    import('@ckeditor/ckeditor5-block-quote'),
-    import('@ckeditor/ckeditor5-image'),
-    import('@ckeditor/ckeditor5-undo'),
-    import('@ckeditor/ckeditor5-autoformat'),
-    import('@ckeditor/ckeditor5-html-support'),
-  ])
-  ClassicEditor.value = (classic as any).ClassicEditor
+  // Satu barrel import (`ckeditor5` v49) agar Vite hanya mengoptimasi satu
+  // dep graph. Impor per-paket memicu re-optimize di tengah sesi -> 504
+  // "Outdated Optimize Dep" saat halaman editor dibuka.
+  const ck = await import('ckeditor5')
+
+  ClassicEditor.value = ck.ClassicEditor
   editorConfig.value = {
     licenseKey: 'GPL',
     plugins: [
-      (essentials as any).Essentials, (paragraph as any).Paragraph, (heading as any).Heading,
-      (basicStyles as any).Bold, (basicStyles as any).Italic, (basicStyles as any).Underline,
-      (link as any).Link, (list as any).List, (blockQuote as any).BlockQuote,
-      (image as any).Image, (image as any).ImageCaption, (image as any).ImageUpload,
-      (undo as any).Undo, (autoformat as any).Autoformat, (htmlSupport as any).GeneralHtmlSupport,
+      ck.Essentials, ck.Paragraph, ck.Heading,
+      ck.Bold, ck.Italic, ck.Underline,
+      ck.Link, ck.List, ck.BlockQuote,
+      ck.Image, ck.ImageCaption, ck.ImageUpload,
+      ck.Undo, ck.Autoformat, ck.GeneralHtmlSupport,
     ],
     toolbar: {
       items: ['undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'underline', '|', 'link', 'uploadImage', 'blockQuote', '|', 'bulletedList', 'numberedList'],
