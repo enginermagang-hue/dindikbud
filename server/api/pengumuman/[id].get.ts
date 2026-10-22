@@ -1,5 +1,5 @@
 import { useDb } from '../../utils/db'
-import { pengumuman } from '../../db/schema'
+import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -12,5 +12,15 @@ export default defineEventHandler(async (event) => {
     const session = await getUserSession(event)
     if (!session?.user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
-  return row
+  const attachments = await db
+    .select({
+      id: pengumumanLampiran.id,
+      fileId: pengumumanLampiran.fileId,
+      name: pengumumanLampiran.name,
+      size: pengumumanLampiran.size,
+      mimeType: pengumumanLampiran.mimeType,
+    })
+    .from(pengumumanLampiran)
+    .where(eq(pengumumanLampiran.pengumumanId, id))
+  return { ...row, attachments }
 })

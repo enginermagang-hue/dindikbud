@@ -63,6 +63,13 @@ export default defineNuxtConfig({
   site: {
     url: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
     name: 'Dinas Pendidikan',
+    description: 'Informasi, layanan publik, dan program pendidikan Dinas Pendidikan.',
+  },
+
+  // unhead 3 menandai twitter:card sebagai deprecated; biarkan nuxt-seo-utils
+  // memakai Open Graph saja agar tidak ada tag/warning twitter yang usang.
+  seo: {
+    automaticTwitterTags: false,
   },
 
   css: ['~/assets/css/main.css'],
@@ -112,6 +119,12 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Dinas Pendidikan',
+      meta: [
+        {
+          name: 'description',
+          content: 'Informasi, layanan publik, dan program pendidikan Dinas Pendidikan.',
+        },
+      ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

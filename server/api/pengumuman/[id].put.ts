@@ -1,5 +1,5 @@
 import { useDb } from '../../utils/db'
-import { pengumuman } from '../../db/schema'
+import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -25,5 +25,22 @@ export default defineEventHandler(async (event) => {
     .where(eq(pengumuman.id, id))
     .returning()
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Pengumuman not found' })
+
+  // sync lampiran
+  if (Array.isArray(body.attachments)) {
+    await db.delete(pengumumanLampiran).where(eq(pengumumanLampiran.pengumumanId, id))
+    if (body.attachments.length) {
+      await db.insert(pengumumanLampiran).values(
+        body.attachments.map((a: any) => ({
+          pengumumanId: id,
+          fileId: a.fileId,
+          name: a.name || null,
+          size: a.size ? Number(a.size) : null,
+          mimeType: a.mimeType || null,
+        }))
+      )
+    }
+  }
+
   return row
 })

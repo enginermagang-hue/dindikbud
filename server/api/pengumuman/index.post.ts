@@ -1,5 +1,5 @@
 import { useDb } from '../../utils/db'
-import { pengumuman } from '../../db/schema'
+import { pengumuman, pengumumanLampiran } from '../../db/schema'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -16,8 +16,23 @@ export default defineEventHandler(async (event) => {
       title: body.title,
       content: body.content,
       status,
-      publishedAt: status === 'published' ? new Date().toISOString() : null,
+      publishedAt: status === 'published' ? (body.publishedAt || new Date().toISOString()) : null,
     })
     .returning()
+  if (!row) throw createError({ statusCode: 500, statusMessage: 'Failed to create pengumuman' })
+
+  const attachments: any[] = Array.isArray(body.attachments) ? body.attachments : []
+  if (attachments.length) {
+    await db.insert(pengumumanLampiran).values(
+      attachments.map((a) => ({
+        pengumumanId: row.id,
+        fileId: a.fileId,
+        name: a.name || null,
+        size: a.size ? Number(a.size) : null,
+        mimeType: a.mimeType || null,
+      }))
+    )
+  }
+
   return row
 })

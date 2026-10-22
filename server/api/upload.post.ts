@@ -1,6 +1,9 @@
 import { uploadToDrive, driveImageUrl } from '../utils/drive'
 
 export default defineEventHandler(async (event) => {
+  const session = await getUserSession(event)
+  if (!session?.user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+
   const parts = await readMultipartFormData(event)
   if (!parts || parts.length === 0) {
     throw createError({ statusCode: 400, statusMessage: 'No file uploaded' })

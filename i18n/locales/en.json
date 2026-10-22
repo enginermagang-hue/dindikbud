@@ -23,6 +23,30 @@
     "upcomingAgenda": "Upcoming Agenda",
     "socialMedia": "Social Media"
   },
+  "galeri": {
+    "subtitle": "Documentation of activities and important moments of the Department of Education.",
+    "allPhotos": "All Photos",
+    "photos": "photos",
+    "empty": "No photos in this gallery yet.",
+    "close": "Close",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "layanan": {
+    "subtitle": "Public service information, requirements, and procedures.",
+    "searchPlaceholder": "Search services...",
+    "empty": "No services yet.",
+    "noResult": "No services match your search.",
+    "back": "Back to services",
+    "requirements": "Requirements",
+    "procedure": "Procedure",
+    "attachments": "Forms & Attachments",
+    "download": "Download",
+    "serviceTime": "Processing time",
+    "cost": "Cost",
+    "contact": "Contact",
+    "ask": "Ask about this service"
+  },
   "footer": {
     "address": "Address",
     "phone": "Phone",

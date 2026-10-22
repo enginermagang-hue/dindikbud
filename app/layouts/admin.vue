@@ -184,6 +184,7 @@
 </template>
 
 <script setup lang="ts">
+useSeoMeta({ robots: 'noindex, nofollow' })
 const { data } = await useFetch('/api/auth/me')
 const user = computed(() => (data.value as any)?.user)
 const route = useRoute()

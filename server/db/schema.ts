@@ -82,16 +82,43 @@ export const pengumuman = sqliteTable('pengumuman', {
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
+export const pengumumanLampiran = sqliteTable('pengumuman_lampiran', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  pengumumanId: integer('pengumuman_id').notNull().references(() => pengumuman.id, { onDelete: 'cascade' }),
+  fileId: text('file_id').notNull(),
+  name: text('name'),
+  size: integer('size'),
+  mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
 export const layanan = sqliteTable('layanan', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
   title: text('title').notNull(),
   description: text('description'),
   content: text('content'),
-  icon: text('icon'),
+  icon: text('icon'), // nama ikon dari set kurasi
+  iconImageId: text('icon_image_id'), // google drive file id (gambar)
+  status: text('status').notNull().default('draft'), // draft | published
+  requirements: text('requirements'), // satu baris = satu poin
+  procedure: text('procedure'), // JSON string [{ title, description }]
+  serviceTime: text('service_time'),
+  cost: text('cost'),
+  contact: text('contact'),
   order: integer('order').default(0),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const layananLampiran = sqliteTable('layanan_lampiran', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  layananId: integer('layanan_id').notNull().references(() => layanan.id, { onDelete: 'cascade' }),
+  fileId: text('file_id').notNull(),
+  name: text('name'),
+  size: integer('size'),
+  mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
 export const pengaduan = sqliteTable('pengaduan', {

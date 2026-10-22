@@ -23,6 +23,30 @@
     "upcomingAgenda": "Agenda Mendatang",
     "socialMedia": "Media Sosial"
   },
+  "galeri": {
+    "subtitle": "Dokumentasi kegiatan dan momen penting Dinas Pendidikan.",
+    "allPhotos": "Semua Foto",
+    "photos": "foto",
+    "empty": "Belum ada foto pada galeri ini.",
+    "close": "Tutup",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya"
+  },
+  "layanan": {
+    "subtitle": "Informasi layanan publik, persyaratan, dan prosedur pengajuan.",
+    "searchPlaceholder": "Cari layanan...",
+    "empty": "Belum ada layanan.",
+    "noResult": "Tidak ada layanan yang cocok.",
+    "back": "Kembali ke layanan",
+    "requirements": "Persyaratan",
+    "procedure": "Prosedur",
+    "attachments": "Formulir & Lampiran",
+    "download": "Unduh",
+    "serviceTime": "Waktu layanan",
+    "cost": "Biaya",
+    "contact": "Kontak",
+    "ask": "Tanyakan layanan ini"
+  },
   "footer": {
     "address": "Alamat",
     "phone": "Telepon",

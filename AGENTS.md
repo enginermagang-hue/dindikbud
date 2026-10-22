@@ -9,6 +9,7 @@
 - DB schema push: `npx drizzle-kit push` (uses `.env` Turso URL). For local-only: `$env:TURSO_DATABASE_URL='file:./local.db'; npx drizzle-kit push`
 - DB studio: `npx drizzle-kit studio`
 - First admin seed: `POST /api/setup` (only when `users` is empty; defaults `admin@mail.com` / `admin123` — change after)
+- Layanan demo seed: `POST /api/admin/seed-layanan` (admin/superadmin, idempotent — skips if `layanan` has rows)
 - No test suite or linter is configured; rely on typecheck
 
 ## Architecture
