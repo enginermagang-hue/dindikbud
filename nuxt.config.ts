@@ -75,7 +75,6 @@ export default defineNuxtConfig({
     defaultLocale: 'id',
     strategy: 'prefix_except_default',
     langDir: 'locales',
-    lazy: true,
   },
 
   image: {
