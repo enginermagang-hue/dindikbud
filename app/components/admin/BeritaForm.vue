@@ -139,7 +139,7 @@
                 <div class="mt-3 text-sm text-slate-600">
                   <span class="font-medium text-blue-600">Seret gambar ke sini</span> atau klik untuk upload
                 </div>
-                <p class="mt-1 text-xs text-slate-400">Rekomendasi: 1200�630px, JPG/PNG max 2MB, rasio 16:9</p>
+                <p class="mt-1 text-xs text-slate-400">Rekomendasi: 1200&ndash;630px, JPG/PNG max 2MB, rasio 16:9</p>
               </div>
             </div>
             <div class="mt-3 space-y-2 empty:mt-0" data-hs-file-upload-previews></div>
@@ -155,7 +155,7 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
             <h3 class="text-[14px] font-semibold text-slate-700">Konten Berita</h3>
-            <span class="text-[12px] text-slate-500">{{ wordCount }} kata � {{ readTime }} menit baca</span>
+            <span class="text-[12px] text-slate-500">{{ wordCount }} kata · {{ readTime }} menit baca</span>
           </div>
           <div class="p-5 min-h-[320px] ck-editor-host">
             <ClientOnly>
@@ -205,7 +205,7 @@
             placeholder="Ringkasan singkat (akan tampil di daftar berita dan share sosmed)"
             class="w-full px-3 py-2 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50 resize-none"
           ></textarea>
-          <p class="mt-2 text-[11.5px] text-slate-400">Ideal 120�160 karakter. Tampilkan manfaat utama berita untuk pembaca. Bila kosong, diambil otomatis dari paragraf awal berita.</p>
+          <p class="mt-2 text-[11.5px] text-slate-400">Ideal 120&ndash;160 karakter. Tampilkan manfaat utama berita untuk pembaca. Bila kosong, diambil otomatis dari paragraf awal berita.</p>
         </div>
 
         <!-- Galeri (Opsional) -->
@@ -282,7 +282,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button v-if="canDelete" type="button" @click="emit('delete')" class="h-9 px-4 rounded-lg text-red-600 hover:bg-red-50 text-[13px] font-medium">Hapus Draft</button>
-            <button type="button" @click="submitWith('draft')" :disabled="loading" class="h-9 px-4 rounded-lg border border-slate-200 text-[13px] font-medium hover:bg-slate-50 disabled:opacity-50">Simpan Draft</button>
+            <button type="button" @click="submitWith('draft')" :disabled="loading || uploading" class="h-9 px-4 rounded-lg border border-slate-200 text-[13px] font-medium hover:bg-slate-50 disabled:opacity-50">Simpan Draft</button>
             <button type="button" @click="openPreview" class="h-9 px-4 rounded-lg border border-slate-200 text-[13px] font-medium hover:bg-slate-50 inline-flex items-center gap-1.5">
               <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
@@ -290,13 +290,20 @@
               </svg>
               Pratinjau
             </button>
-            <button type="button" @click="submitWith('published')" :disabled="loading" class="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
-              <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
-                <path d="m21.854 2.147-10.94 10.939" />
+            <button type="button" @click="submitWith('published')" :disabled="loading || uploading" class="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+              <svg v-if="loading" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
               </svg>
-              Terbitkan
+              {{ publishLabel }}
             </button>
+            <span v-if="uploading" class="text-[12px] text-blue-600 flex items-center gap-1.5">
+              <svg class="w-3 h-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
+              </svg>
+              Mengunggah gambar...
+            </span>
           </div>
         </div>
 
@@ -359,12 +366,12 @@
                   Tampilkan di headline / berita utama
                 </label>
               </div>
-              <button type="button" @click="submitWith('published')" :disabled="loading" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[14px] shadow-sm shadow-blue-200 inline-flex items-center justify-center gap-2 disabled:opacity-50">
+              <button type="button" @click="submitWith('published')" :disabled="loading || uploading" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[14px] shadow-sm shadow-blue-200 inline-flex items-center justify-center gap-2 disabled:opacity-50">
                 <svg v-if="loading" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
                 </svg>
-                Terbitkan Sekarang
+                {{ publishLabel }}
               </button>
             </div>
           </div>
@@ -480,7 +487,7 @@
               </select>
             </div>
             <div>
-              <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Lampiran Dokumen (PDF Edaran) � maks. 5 file, 5MB/file</label>
+              <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Lampiran Dokumen (PDF Edaran) &mdash; maks. 5 file, 5MB/file</label>
               <!-- lampiran yang sudah tersimpan (mode edit) -->
               <div v-if="persistedAttachments.length" class="mt-2 space-y-2">
                 <div v-for="a in persistedAttachments.filter(a => !removedAttachmentIds.has(a.id ?? -1))" :key="a.id || a.fileId" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[12.5px]">
@@ -550,7 +557,7 @@
               Tips Menulis Berita Pemerintah
             </h3>
             <ul class="space-y-1.5 text-[12.5px]">
-              <li class="flex gap-2"><span class="text-emerald-400">?</span> Gunakan judul aktif &amp; jelas � hindari jargon birokrasi</li>
+              <li class="flex gap-2"><span class="text-emerald-400">?</span> Gunakan judul aktif &amp; jelas — hindari jargon birokrasi</li>
               <li class="flex gap-2"><span class="text-emerald-400">?</span> Lead 1 paragraf harus menjawab 5W+1H</li>
               <li class="flex gap-2"><span class="text-emerald-400">?</span> Sertakan data &amp; kutipan pejabat terkait</li>
               <li class="flex gap-2"><span class="text-emerald-400">?</span> Gambar harus berizin &amp; beresolusi tinggi</li>
@@ -578,8 +585,10 @@
           <h1 class="text-[26px] font-bold leading-tight tracking-tight">{{ form.title || 'Judul berita belum diisi' }}</h1>
           <p v-if="form.excerpt" class="mt-3 text-[14.5px] text-slate-600 leading-relaxed">{{ form.excerpt }}</p>
           <div class="mt-4 text-[12.5px] text-slate-400 border-b border-slate-100 pb-4">
-            {{ authorName }} � {{ todayLabel }}
-            <span v-if="tags.length" class="ml-2">� <span v-for="t in tags" :key="t" class="mr-1">#{{ t }}</span></span>
+            {{ authorName }} · {{ todayLabel }}
+            <span v-if="tags.length" class="ml-2">
+              <svg class="inline-block w-3.5 h-3.5 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10a2 2 0 0 1 2 2v12.17l7.59-7.59a1 1 0 0 1 0 1.42z" /></svg>
+              <span v-for="t in tags" :key="t" class="mr-1">#{{ t }}</span></span>
           </div>
           <div class="mt-5 prose-preview" v-html="form.content || '<p class=\'text-slate-400\'>Konten belum diisi.</p>'"></div>
         </div>
@@ -619,17 +628,48 @@ let editorInstance: any = null
 // Konfigurasi editor (plugin & toolbar standar CKEditor 5 Classic build)
 const editorConfig = ref<any>(null)
 
+// Melacak apakah ada upload gambar CKEditor yang sedang berlangsung
+const uploading = ref(false)
+let uploadCounter = 0
+
+function startUpload() {
+  uploadCounter++
+  uploading.value = true
+}
+
+function finishUpload() {
+  uploadCounter--
+  if (uploadCounter <= 0) {
+    uploadCounter = 0
+    uploading.value = false
+  }
+}
+
 class CustomUploadAdapter {
   loader: any
   constructor(loader: any) { this.loader = loader }
   async upload() {
+    startUpload()
     const file = await this.loader.file
     const fd = new FormData()
     fd.append('file', file)
-    const res: any = await $fetch('/api/upload', { method: 'POST', body: fd })
-    return { default: res.imageLink || res.thumbnail || res.viewLink }
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: fd,
+        credentials: 'include',
+      })
+      if (!res.ok) throw new Error(`Upload gagal (${res.status})`)
+      const data = await res.json()
+      return { default: data.imageLink || data.thumbnail || data.driveImageLink }
+    } catch (e: any) {
+      console.error('[CustomUploadAdapter] Upload error:', e)
+      return { error: e?.message || 'Upload gagal' }
+    } finally {
+      finishUpload()
+    }
   }
-  abort() {}
+  abort() { finishUpload() }
 }
 
 function onEditorReady(editor: any) {
@@ -697,7 +737,7 @@ onMounted(async () => {
 
 // Tanpa top-level await: useFetch tetap ikut SSR via Suspense, tapi setup
 // tetap sinkron agar template ref menangkap public instance yang sudah
-// ter-expose (defineExpose) � mencegah race ref pada async setup.
+// ter-expose (defineExpose) - mencegah race ref pada async setup.
 const { data: kategoriData } = useFetch('/api/kategori')
 const { data: meData } = useFetch('/api/auth/me')
 const { data: beritaData } = useFetch<any[]>('/api/berita?status=all&limit=500')
@@ -758,6 +798,13 @@ const seoScore = computed(() => {
   if (primaryCategoryId.value) score += 25
   if (form.excerpt.trim()) score += 25
   return score
+})
+
+const publishLabel = computed(() => {
+  if (props.initial?.id && props.initial?.status === 'published') {
+    return 'Update'
+  }
+  return 'Terbitkan Sekarang'
 })
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -1124,7 +1171,7 @@ function openPreview() {
   previewOpen.value = true
 }
 
-defineExpose({ submitWith, openPreview })
+defineExpose({ submitWith, openPreview, uploading })
 </script>
 
 <style scoped>

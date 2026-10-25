@@ -1,6 +1,6 @@
 import { getDriveClient } from '../../utils/drive'
 
-export default defineCachedEventHandler(async (event) => {
+export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
   if (!id) throw createError({ statusCode: 400, statusMessage: 'File id required' })
   const download = getQuery(event).download === '1'
@@ -42,8 +42,4 @@ export default defineCachedEventHandler(async (event) => {
   }
   setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
   return buffer
-}, {
-  maxAge: 60 * 60 * 24 * 30,
-  name: 'drive-media',
-  getKey: (event) => `${getRouterParam(event, 'id') || ''}:${getQuery(event).download || '0'}`,
 })

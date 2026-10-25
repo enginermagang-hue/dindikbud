@@ -3,9 +3,18 @@
     <NuxtLink :to="localePath('/pengumuman')" class="text-primary-600 text-sm mb-4 inline-block">← Kembali</NuxtLink>
     <div v-if="pending" class="text-gray-500">{{ $t('common.loading') }}</div>
     <div v-else-if="item">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span v-if="item.prioritas !== 'BIASA'" class="text-[10px] font-bold px-2 py-0.5 rounded-full border" :class="item.prioritas === 'MENDESAK' ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-400' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400'">{{ item.prioritas }}</span>
+        <span v-if="item.jenis" class="text-[10px] px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-100 dark:bg-primary-500/10 dark:text-primary-400">{{ item.jenis }}</span>
+      </div>
       <h1 class="text-3xl font-bold mb-2">{{ item.title }}</h1>
-      <p class="text-sm text-gray-500 mb-6">{{ item.publishedAt || item.createdAt }}</p>
+      <p v-if="item.nomor" class="text-sm text-gray-500 mb-1">Nomor: {{ item.nomor }}</p>
+      <p class="text-sm text-gray-500 mb-6">{{ formatDate(item.publishedAt || item.createdAt) }}</p>
       <div class="prose-content" v-html="item.content"></div>
+
+      <p v-if="item.penandatangan" class="mt-8 text-sm text-gray-600 dark:text-gray-400 text-right">
+        <span class="font-medium">{{ item.penandatangan }}</span><template v-if="item.jabatan"><br />{{ item.jabatan }}</template>
+      </p>
 
       <!-- Lampiran dokumen -->
       <section v-if="item.attachments && item.attachments.length" class="mt-8 pt-6 border-t border-gray-200 dark:border-neutral-800">
@@ -58,10 +67,20 @@ const route = useRoute()
 const localePath = useLocalePath()
 const { data: item, pending } = await useFetch<any>(() => `/api/pengumuman/${route.params.id}`)
 
+function formatDate(input: any) {
+  if (!input) return ''
+  const d = new Date(input)
+  if (Number.isNaN(d.getTime())) return input
+  return d.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+}
 function formatSize(bytes: number) {
   if (!bytes) return ''
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
+
+onMounted(() => {
+  if (route.params.id) $fetch(`/api/pengumuman/${route.params.id}/view`, { method: 'POST' }).catch(() => {})
+})
 </script>

@@ -12,6 +12,14 @@
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+      <!-- Pengumuman penting -->
+      <div v-if="importantPengumuman.length">
+        <div v-for="row in importantPengumuman" :key="row.id" class="mb-3 p-4 rounded-xl border flex items-start gap-3" :class="row.prioritas === 'MENDESAK' ? 'bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/20' : 'bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20'">
+          <span class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full" :class="row.prioritas === 'MENDESAK' ? 'bg-red-600 text-white' : 'bg-amber-600 text-white'">{{ row.prioritas }}</span>
+          <NuxtLink :to="localePath('/pengumuman/' + row.id)" class="text-sm font-semibold hover:underline leading-snug">{{ row.title }}</NuxtLink>
+        </div>
+      </div>
+
       <!-- Latest news -->
       <div>
         <h2 class="text-2xl font-bold mb-6">{{ $t('home.latestNews') }}</h2>
@@ -33,17 +41,18 @@
       <div>
         <h2 class="text-2xl font-bold mb-6">{{ $t('home.upcomingAgenda') }}</h2>
         <ul class="space-y-3">
-          <li v-for="i in 3" :key="i" class="flex items-center gap-4 p-4 bg-white rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-            <div class="w-14 h-14 rounded-lg bg-primary-100 text-primary-700 flex flex-col items-center justify-center font-bold">
-              <span class="text-xs">Okt</span>
-              <span class="text-lg">{{ 10 + i }}</span>
+          <li v-for="row in upcomingAgenda.slice(0, 3)" :key="row.id" class="flex items-center gap-4 p-4 bg-white rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+            <div class="w-14 h-14 rounded-lg bg-primary-100 text-primary-700 flex flex-col items-center justify-center font-bold shrink-0">
+              <span class="text-xs">{{ monthLabel(row.startAt) }}</span>
+              <span class="text-lg">{{ dayOf(row.startAt) }}</span>
             </div>
-            <div>
-              <h3 class="font-semibold">Kegiatan {{ i }}</h3>
-              <p class="text-sm text-gray-500">Lokasi kegiatan</p>
+            <div class="min-w-0">
+              <h3 class="font-semibold truncate">{{ row.title }}</h3>
+              <p class="text-sm text-gray-500 truncate">{{ row.location || formatDateTime(row.startAt) }}</p>
             </div>
           </li>
         </ul>
+        <NuxtLink :to="localePath('/agenda')" class="inline-block mt-3 text-primary-600 text-sm font-medium">{{ $t('common.readMore') }} →</NuxtLink>
       </div>
 
       <!-- Social media -->
@@ -89,6 +98,25 @@
 const localePath = useLocalePath()
 const { data: newsData } = await useFetch<any[]>('/api/berita?limit=3')
 const latestNews = computed(() => newsData.value || [])
+const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=Aktif&limit=50')
+const importantPengumuman = computed(() =>
+  (pengumumanData.value || []).filter((r: any) => (r.prioritas === 'PENTING' || r.prioritas === 'MENDESAK') && r.tampilHomepage).slice(0, 3)
+)
+const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&limit=5')
+const upcomingAgenda = computed(() => agendaData.value || [])
+const monthLabel = (input: any) => {
+  const d = new Date(input)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleString('id-ID', { month: 'short' }).replace('.', '')
+}
+const dayOf = (input: any) => {
+  const d = new Date(input)
+  return Number.isNaN(d.getTime()) ? '' : String(d.getDate())
+}
+const formatDateTime = (input: any) => {
+  const d = new Date(input)
+  return Number.isNaN(d.getTime()) ? (input || '') : d.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
 
 const { data: igData } = await useFetch<any>('/api/social/instagram')
 const { data: ytData } = await useFetch<any>('/api/social/youtube')

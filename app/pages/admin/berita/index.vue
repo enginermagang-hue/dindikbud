@@ -64,8 +64,9 @@
                   @change="toggleAll"
                 />
               </th>
-              <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Judul</th>
-              <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Status</th>
+               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Judul</th>
+               <th class="px-4 py-3 text-center text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Komentar</th>
+               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Status</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Tanggal</th>
               <th class="px-4 py-3 text-right text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Aksi</th>
             </tr>
@@ -80,12 +81,26 @@
                   @change="toggleRow(row.id)"
                 />
               </td>
-              <td class="px-4 py-3.5 text-[13px] font-medium max-w-[320px]">
+               <td class="px-4 py-3.5 text-[13px] font-medium max-w-[320px]">
                 <div class="flex items-center gap-2">
                   <span class="truncate">{{ row.title }}</span>
                   <span v-if="row.isHeadline" class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Headline</span>
                   <span v-if="row.visibility === 'private'" class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Private</span>
                 </div>
+              </td>
+              <td class="px-4 py-3.5">
+                <button
+                  v-if="(row.komentarCount || 0) > 0"
+                  type="button"
+                  @click="navigateToComments(row)"
+                  class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[12px] font-medium hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 transition-colors"
+                >
+                  {{ row.komentarCount || 0 }} komentar
+                </button>
+                <span
+                  v-else
+                  class="text-[12px] text-[var(--text-muted)]"
+                >0</span>
               </td>
               <td class="px-4 py-3.5">
                 <span class="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border" :class="statusClass(row.status)">
@@ -111,17 +126,35 @@
                     class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 opacity-0 hidden z-20 mt-2 min-w-40 bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)] overflow-hidden"
                     role="menu"
                   >
-                    <NuxtLink
+                     <NuxtLink
                       :to="`/admin/berita/${row.id}/edit`"
                       class="hs-dropdown-close w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium hover:bg-[var(--surface-2)] text-left transition-colors"
                     >
-                      <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 20h9" />
                         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
                       </svg>
                       Edit
                     </NuxtLink>
                     <div class="h-px bg-[var(--border)]"></div>
+                    <button
+                      type="button"
+                      @click="toggleComments(row)"
+                      class="hs-dropdown-close w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium hover:bg-[var(--surface-2)] text-left transition-colors"
+                    >
+                      <svg v-if="row.allowComments" class="w-4 h-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5a2 2 0 0 1-.8-.4l-.9-1.2A2 2 0 0 0 15 3h-2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
+                        <path d="M2 8v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9" />
+                        <path d="M5 19l7-7 7 7" />
+                      </svg>
+                      <svg v-else class="w-4 h-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5a2 2 0 0 1-.8-.4l-.9-1.2A2 2 0 0 0 15 3h-2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
+                        <path d="M2 8v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9" />
+                        <line x1="12" y1="12" x2="12" y2="19" />
+                      </svg>
+                      {{ row.allowComments ? 'Block Komentar' : 'Allow Komentar' }}
+                    </button>
+
                     <button
                       type="button"
                       class="hs-dropdown-close w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 text-left transition-colors"
@@ -285,9 +318,25 @@ const confirmMessage = computed(() => {
   return 'Hapus berita ini? Tindakan ini tidak dapat dibatalkan.'
 })
 
-function remove(id: number) {
+function navigateToComments(row: any) {
+  navigateTo(`/admin/komentar?beritaId=${row.id}`)
+}
+
+async function remove(id: number) {
   confirmIds.value = [id]
   confirmOpen.value = true
+}
+
+async function toggleComments(row: any) {
+  try {
+    await $fetch(`/api/berita/${row.id}`, {
+      method: 'PUT',
+      body: { allowComments: !row.allowComments },
+    })
+    row.allowComments = !row.allowComments
+  } catch (e: any) {
+    error.value = e?.data?.statusMessage || 'Gagal memperbarui'
+  }
 }
 
 function removeSelected() {

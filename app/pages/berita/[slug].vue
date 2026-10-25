@@ -71,8 +71,16 @@
             <img :src="`/api/media/${g.fileId}`" :alt="g.name || 'Foto kegiatan'" class="w-full h-36 sm:h-44 object-cover" loading="lazy" />
           </a>
         </div>
-      </section>
+       </section>
     </div>
+
+    <!-- Komentar -->
+    <BeritaKomentar
+      v-if="item"
+      :berita-id="item.id"
+      :allow-comments="item.allowComments"
+      :slug="route.params.slug as string"
+    />
     <p v-else class="text-gray-500">{{ $t('common.noData') }}</p>
   </article>
 </template>

@@ -13,7 +13,7 @@
             <span class="text-[12.5px] text-slate-400">/layanan/</span>
             <input v-model="form.slug" type="text" placeholder="otomatis-dari-judul" class="flex-1 h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
           </div>
-          <p class="mt-1 text-[11px] text-slate-400">Kosongkan untuk dibuat otomatis dari judul.</p>
+          <p class="mt-1 text-[11px] text-slate-400">Terisi otomatis dari judul; bisa diubah manual.</p>
         </div>
         <div>
           <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Status</label>
@@ -409,6 +409,20 @@ function syncAttachments() {
   const stillThere = attachments.value.filter((a) => dz.files.some((f: any) => f.name === a.name))
   attachments.value = [...stillThere, ...add]
 }
+
+function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 80)
+}
+
+watch(() => form.title, (title) => {
+  form.slug = slugify(title)
+})
 
 watch(() => props.initial, (v) => {
   if (v && Object.keys(v).length) {

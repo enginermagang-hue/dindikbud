@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
+import { pengumumanStatus } from '../../utils/pengumuman-status'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
@@ -8,10 +9,14 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const [row] = await db.select().from(pengumuman).where(eq(pengumuman.id, id)).limit(1)
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Pengumuman not found' })
-  if (row.status !== 'published') {
+
+  const effStatus = pengumumanStatus(row)
+  const publicOnly = effStatus === 'Aktif'
+  if (!publicOnly) {
     const session = await getUserSession(event)
     if (!session?.user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
+
   const attachments = await db
     .select({
       id: pengumumanLampiran.id,
@@ -22,5 +27,5 @@ export default defineEventHandler(async (event) => {
     })
     .from(pengumumanLampiran)
     .where(eq(pengumumanLampiran.pengumumanId, id))
-  return { ...row, attachments }
+  return { ...row, effStatus, attachments }
 })

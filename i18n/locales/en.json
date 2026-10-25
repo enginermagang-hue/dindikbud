@@ -58,5 +58,30 @@
     "search": "Search",
     "loading": "Loading...",
     "noData": "No data"
+  },
+  "comments": {
+    "title": "Comments",
+    "disabled": "Comments are disabled for this news.",
+    "total": "{count} comments",
+    "noComments": "No comments yet. Be the first to share your thoughts!",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "comment": "Comment",
+      "submit": "Submit Comment",
+      "reply": "Reply",
+      "saveInfo": "Save name & email in browser"
+    },
+    "admin": {
+      "title": "Moderate Comments",
+      "allComments": "All Comments",
+      "filter": "Filter",
+      "pending": "Pending",
+      "approved": "Approved",
+      "spam": "Spam",
+      "noComments": "No comments yet",
+      "delete": "Delete",
+      "approve": "Approve"
+    }
   }
 }

@@ -74,9 +74,24 @@ export const beritaKategori = sqliteTable('berita_kategori', {
 
 export const pengumuman = sqliteTable('pengumuman', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  slug: text('slug'),
   title: text('title').notNull(),
   content: text('content').notNull(),
-  status: text('status').notNull().default('draft'),
+  status: text('status').notNull().default('Draft'), // Draft | Aktif | Scheduled | Kadaluarsa | Diarsipkan
+  jenis: text('jenis').notNull().default('Informasi Publik'), // Edaran Resmi | Jadwal Kegiatan | Libur & Cuti | Lomba & Seleksi | Bantuan Dana | Informasi PPID | Siaran Pers | Informasi Publik
+  prioritas: text('prioritas').notNull().default('BIASA'), // BIASA | PENTING | MENDESAK
+  nomor: text('nomor'),
+  masaDari: text('masa_dari'),
+  masaSampai: text('masa_sampai'),
+  permanen: integer('permanen', { mode: 'boolean' }).notNull().default(false),
+  countdown: integer('countdown', { mode: 'boolean' }).notNull().default(false),
+  pinned: integer('pinned', { mode: 'boolean' }).notNull().default(false),
+  penandatangan: text('penandatangan'),
+  jabatan: text('jabatan'),
+  tampilHomepage: integer('tampil_homepage', { mode: 'boolean' }).notNull().default(true),
+  tampilHalaman: integer('tampil_halaman', { mode: 'boolean' }).notNull().default(true),
+  kirimEmail: integer('kirim_email', { mode: 'boolean' }).notNull().default(false),
+  views: integer('views').notNull().default(0),
   publishedAt: text('published_at'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -185,6 +200,20 @@ export const profil = sqliteTable('profil', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   key: text('key').notNull().unique(), // visi, misi, sejarah, struktur, tugas_fungsi
   value: text('value'),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const komentar = sqliteTable('komentar', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  beritaId: integer('berita_id').notNull().references(() => berita.id, { onDelete: 'cascade' }),
+  parentId: integer('parent_id'),
+  authorName: text('author_name').notNull(),
+  authorEmail: text('author_email'),
+  content: text('content').notNull(),
+  status: text('status').notNull().default('approved'),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 

@@ -3,14 +3,14 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
-          <h3 class="font-bold text-lg mb-3">{{ $t('site.name') }}</h3>
+          <h3 class="font-bold text-lg mb-3">{{ info.nama_dinas || $t('site.name') }}</h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('site.tagline') }}</p>
         </div>
         <div>
           <h4 class="font-semibold mb-3">{{ $t('footer.address') }}</h4>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Jl. Contoh No. 1, Kota, Provinsi</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('footer.phone') }}: (021) 1234567</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('footer.email') }}: info@dinaspendidikan.go.id</p>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ info.alamat || 'Jl. Contoh No. 1, Kota, Provinsi' }}</p>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('footer.phone') }}: {{ info.telepon || '(021) 1234567' }}</p>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('footer.email') }}: {{ info.email || 'info@dinaspendidikan.go.id' }}</p>
         </div>
         <div>
           <h4 class="font-semibold mb-3">Links</h4>
@@ -29,4 +29,6 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const { data: settingsData } = await useFetch<any>('/api/settings')
+const info = computed(() => settingsData.value || {})
 </script>

@@ -53,10 +53,35 @@
     "email": "Email",
     "rights": "Hak cipta dilindungi."
   },
-  "common": {
+   "common": {
     "readMore": "Baca Selengkapnya",
     "search": "Cari",
     "loading": "Memuat...",
     "noData": "Tidak ada data"
+  },
+  "comments": {
+    "title": "Komentar",
+    "disabled": "Komentar dinonaktifkan untuk berita ini.",
+    "total": "{count} komentar",
+    "noComments": "Belum ada komentar. Jadilah yang pertama...",
+    "form": {
+      "name": "Nama",
+      "email": "Email",
+      "comment": "Komentar",
+      "submit": "Kirim Komentar",
+      "reply": "Balas",
+      "saveInfo": "Simpan nama & email di browser"
+    },
+    "admin": {
+      "title": "Moderasi Komentar",
+      "allComments": "Semua Komentar",
+      "filter": "Filter",
+      "pending": "Menunggu Persetujuan",
+      "approved": "Disetujui",
+      "spam": "Spam",
+      "noComments": "Belum ada komentar",
+      "delete": "Hapus",
+      "approve": "Setujui"
+    }
   }
 }

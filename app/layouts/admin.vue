@@ -214,7 +214,8 @@ const groups = [
   {
     title: 'Interaksi',
     items: [
-      { to: '/admin/pengaduan', label: 'Pengaduan', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+       { to: '/admin/pengaduan', label: 'Pengaduan', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+      { to: '/admin/komentar', label: 'Komentar', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="12" cy="8" r="3"/><path d="M12 11v4"/><path d="M10 14h4"/>' },
     ],
   },
   {

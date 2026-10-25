@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
+import { normalizePengumumanBody } from '../../utils/pengumuman'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -9,24 +10,20 @@ export default defineEventHandler(async (event) => {
   if (!id) throw createError({ statusCode: 400, statusMessage: 'Invalid id' })
   const body = await readBody<any>(event)
   if (!body?.title || !body?.content) {
-    throw createError({ statusCode: 400, statusMessage: 'Title and content required' })
+    throw createError({ statusCode: 400, statusMessage: 'Judul dan konten wajib diisi' })
   }
   const db = useDb()
-  const status = body.status || 'draft'
+  const [existing] = await db.select().from(pengumuman).where(eq(pengumuman.id, id)).limit(1)
+  if (!existing) throw createError({ statusCode: 404, statusMessage: 'Pengumuman not found' })
+
+  const data = normalizePengumumanBody(body, existing)
   const [row] = await db
     .update(pengumuman)
-    .set({
-      title: body.title,
-      content: body.content,
-      status,
-      publishedAt: status === 'published' ? (body.publishedAt || new Date().toISOString()) : null,
-      updatedAt: new Date().toISOString(),
-    })
+    .set({ ...data, updatedAt: new Date().toISOString() })
     .where(eq(pengumuman.id, id))
     .returning()
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Pengumuman not found' })
 
-  // sync lampiran
   if (Array.isArray(body.attachments)) {
     await db.delete(pengumumanLampiran).where(eq(pengumumanLampiran.pengumumanId, id))
     if (body.attachments.length) {

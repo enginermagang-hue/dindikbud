@@ -13,6 +13,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'File field missing' })
   }
   const folder = parts.find((p) => p.name === 'folder')?.data?.toString()
+  const maxMB = Number(parts.find((p) => p.name === 'maxMB')?.data?.toString() || 0)
+  if (maxMB > 0 && filePart.data.length > maxMB * 1024 * 1024) {
+    throw createError({ statusCode: 400, statusMessage: `File melebihi batas ${maxMB}MB` })
+  }
   const result = await uploadToDrive(
     filePart.data,
     filePart.filename!,
