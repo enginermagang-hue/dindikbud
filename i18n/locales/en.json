@@ -57,7 +57,9 @@
     "readMore": "Read More",
     "search": "Search",
     "loading": "Loading...",
-    "noData": "No data"
+    "noData": "No data",
+    "save": "Save",
+    "preview": "Preview"
   },
   "comments": {
     "title": "Comments",
@@ -82,6 +84,42 @@
       "noComments": "No comments yet",
       "delete": "Delete",
       "approve": "Approve"
+    }
+  },
+  "profil": {
+    "tabs": {
+      "umum": "General Profile",
+      "visi": "Vision & Mission",
+      "sejarah": "History",
+      "struktur": "Organization Structure",
+      "tugas": "Duties & Functions",
+      "kontak": "Contact & Address"
+    },
+    "labels": {
+      "nama_dinas": "Department Name",
+      "tagline": "Tagline",
+      "deskripsi_pendek": "Short Description",
+      "logo": "Department Logo",
+      "visi": "Vision",
+      "misi": "Mission",
+      "alamat": "Address",
+      "telepon": "Phone",
+      "whatsapp": "WhatsApp",
+      "jam_operasional": "Operating Hours",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "maps_embed": "Google Maps Embed URL",
+      "add_item": "+ Add item",
+      "save_all": "Save All"
+    },
+    "public": {
+      "hero_subtitle": "Complete information about the organization and its services.",
+      "visi_title": "Vision",
+      "misi_title": "Mission",
+      "sejarah_title": "History",
+      "struktur_title": "Organization Structure",
+      "tugas_title": "Duties & Functions",
+      "kontak_title": "Contact & Location"
     }
   }
 }

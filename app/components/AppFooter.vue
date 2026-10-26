@@ -3,8 +3,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
-          <h3 class="font-bold text-lg mb-3">{{ info.nama_dinas || $t('site.name') }}</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('site.tagline') }}</p>
+          <h3 class="font-bold text-lg mb-1">{{ info.nama_resmi || info.nama_dinas || $t('site.name') }}</h3>
+          <p v-if="info.singkatan" class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{{ info.singkatan }}</p>
+          <p class="text-sm text-gray-600 dark:text-gray-400">{{ info.tagline || $t('site.tagline') }}</p>
         </div>
         <div>
           <h4 class="font-semibold mb-3">{{ $t('footer.address') }}</h4>
@@ -21,7 +22,7 @@
         </div>
       </div>
       <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700 text-center text-sm text-gray-500">
-        © {{ new Date().getFullYear() }} {{ $t('site.name') }}. {{ $t('footer.rights') }}
+        © {{ new Date().getFullYear() }} {{ info.nama_resmi || info.nama_dinas || $t('site.name') }}. {{ $t('footer.rights') }}
       </div>
     </div>
   </footer>

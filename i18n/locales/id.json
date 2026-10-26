@@ -53,11 +53,13 @@
     "email": "Email",
     "rights": "Hak cipta dilindungi."
   },
-   "common": {
+  "common": {
     "readMore": "Baca Selengkapnya",
     "search": "Cari",
     "loading": "Memuat...",
-    "noData": "Tidak ada data"
+    "noData": "Tidak ada data",
+    "save": "Simpan",
+    "preview": "Pratinjau"
   },
   "comments": {
     "title": "Komentar",
@@ -82,6 +84,42 @@
       "noComments": "Belum ada komentar",
       "delete": "Hapus",
       "approve": "Setujui"
+    }
+  },
+  "profil": {
+    "tabs": {
+      "umum": "Profil Umum",
+      "visi": "Visi & Misi",
+      "sejarah": "Sejarah",
+      "struktur": "Struktur Organisasi",
+      "tugas": "Tugas & Fungsi",
+      "kontak": "Kontak & Alamat"
+    },
+    "labels": {
+      "nama_dinas": "Nama Dinas",
+      "tagline": "Tagline / Slogan",
+      "deskripsi_pendek": "Deskripsi Singkat",
+      "logo": "Logo Dinas",
+      "visi": "Visi",
+      "misi": "Misi",
+      "alamat": "Alamat",
+      "telepon": "Telepon",
+      "whatsapp": "WhatsApp",
+      "jam_operasional": "Jam Operasional",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "maps_embed": "Google Maps Embed URL",
+      "add_item": "+ Tambah poin",
+      "save_all": "Simpan Semua"
+    },
+    "public": {
+      "hero_subtitle": "Informasi lengkap tentang organisasi dan layanan dinas kami.",
+      "visi_title": "Visi",
+      "misi_title": "Misi",
+      "sejarah_title": "Sejarah Singkat",
+      "struktur_title": "Struktur Organisasi",
+      "tugas_title": "Tugas & Fungsi",
+      "kontak_title": "Kontak & Lokasi"
     }
   }
 }

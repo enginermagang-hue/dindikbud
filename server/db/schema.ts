@@ -223,3 +223,12 @@ export const settings = sqliteTable('settings', {
   value: text('value'),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
+
+export const profilHistory = sqliteTable('profil_history', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').references(() => users.id),
+  userName: text('user_name').notNull(),
+  userInitials: text('user_initials').notNull(),
+  action: text('action').notNull(),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})

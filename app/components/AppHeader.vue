@@ -2,8 +2,15 @@
   <header class="bg-white border-b border-gray-200 dark:bg-gray-900 dark:border-gray-700 sticky top-0 z-50">
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
-        <NuxtLink :to="localePath('/')" class="flex items-center gap-2 font-bold text-primary-600">
-          <span class="text-xl">{{ $t('site.name') }}</span>
+        <NuxtLink :to="localePath('/')" class="flex items-center gap-2.5 font-bold text-primary-600">
+          <div class="w-9 h-9 rounded-lg bg-transparent flex items-center justify-center shrink-0 overflow-hidden">
+            <img v-if="info.logo_url" :src="info.logo_url" alt="Logo" class="w-full h-full object-contain" />
+            <span v-else class="text-[var(--text-muted)] text-[11px] font-bold">NTT</span>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-[15px] font-semibold text-gray-900 dark:text-white">{{ info.singkatan || info.nama_dinas || $t('site.name') }}</span>
+            <span v-if="info.tagline" class="text-[10.5px] font-normal text-gray-500 dark:text-gray-400 truncate max-w-[180px]">{{ info.tagline }}</span>
+          </div>
         </NuxtLink>
 
         <!-- Desktop nav -->
@@ -59,6 +66,9 @@
 const { locale, locales } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
+
+const { data: settingsData } = await useFetch<any>('/api/settings')
+const info = computed(() => settingsData.value || {})
 
 const mobileOpen = ref(false)
 
