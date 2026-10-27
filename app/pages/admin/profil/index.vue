@@ -1545,7 +1545,7 @@ async function saveAll() {
 }
 
 function openPreview() {
-  window.open('/profil', '_blank')
+  window.open('/visi-misi', '_blank')
 }
 
 function resetChanges() {

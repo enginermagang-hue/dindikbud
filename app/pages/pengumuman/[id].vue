@@ -1,5 +1,5 @@
 <template>
-  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <NuxtLink :to="localePath('/pengumuman')" class="text-primary-600 text-sm mb-4 inline-block">← Kembali</NuxtLink>
     <div v-if="pending" class="text-gray-500">{{ $t('common.loading') }}</div>
     <div v-else-if="item">

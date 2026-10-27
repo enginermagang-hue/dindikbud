@@ -333,7 +333,6 @@ async function onIconFile(e: Event) {
   try {
     const fd = new FormData()
     fd.append('file', file)
-    fd.append('folder', 'layanan')
     const res: any = await $fetch('/api/upload', { method: 'POST', body: fd })
     if (res?.id) form.iconImageId = res.id
   } catch (err: any) {

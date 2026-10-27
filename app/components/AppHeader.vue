@@ -15,13 +15,37 @@
 
         <!-- Desktop nav -->
         <div class="hidden md:flex items-center gap-6">
-          <NuxtLink v-for="item in navItems" :key="item.to" :to="localePath(item.to)" class="text-sm font-medium text-gray-700 hover:text-primary-600 dark:text-gray-300">
-            {{ $t(item.label) }}
-          </NuxtLink>
+          <div v-for="item in navItems" :key="item.to" class="relative group">
+            <template v-if="item.children && item.children.length">
+              <div class="flex items-center gap-1">
+                <NuxtLink :to="localePath(item.to)" class="text-sm font-medium text-gray-700 hover:text-primary-600 dark:text-gray-300">
+                  {{ $t(item.label) }}
+                </NuxtLink>
+                <button type="button" class="text-gray-500 hover:text-primary-600 dark:text-gray-400" aria-label="Buka submenu">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+              </div>
+              <div class="absolute left-0 mt-2 hidden group-hover:block group-focus-within:block bg-white border border-gray-200 rounded-lg shadow-lg dark:bg-gray-800 dark:border-gray-700 py-2 min-w-[13rem] z-50">
+                <NuxtLink
+                  v-for="child in item.children"
+                  :key="child.to"
+                  :to="localePath(child.to)"
+                  class="block px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-primary-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                >
+                  {{ $t(child.label) }}
+                </NuxtLink>
+              </div>
+            </template>
+            <template v-else>
+              <NuxtLink :to="localePath(item.to)" class="text-sm font-medium text-gray-700 hover:text-primary-600 dark:text-gray-300">
+                {{ $t(item.label) }}
+              </NuxtLink>
+            </template>
+          </div>
         </div>
 
         <div class="flex items-center gap-3">
-          <!-- Language switcher (native details, robust tanpa JS state) -->
+          <!-- Language switcher -->
           <details class="relative group">
             <summary class="list-none cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800">
               {{ locale.toUpperCase() }}
@@ -50,12 +74,36 @@
         </div>
       </div>
 
-      <!-- Mobile menu (Vue-based) -->
+      <!-- Mobile menu -->
       <div v-show="mobileOpen" class="md:hidden pb-4">
-        <div class="flex flex-col gap-2">
-          <NuxtLink v-for="item in navItems" :key="item.to" :to="localePath(item.to)" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" @click="mobileOpen = false">
-            {{ $t(item.label) }}
-          </NuxtLink>
+        <div class="flex flex-col gap-1">
+          <div v-for="item in navItems" :key="item.to" class="flex flex-col">
+            <div class="flex items-center justify-between">
+              <NuxtLink :to="localePath(item.to)" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" @click="mobileOpen = false">
+                {{ $t(item.label) }}
+              </NuxtLink>
+              <button
+                v-if="item.children && item.children.length"
+                type="button"
+                class="px-3 py-2 text-gray-500 dark:text-gray-400"
+                @click="toggleMobileSub(item.to)"
+                aria-label="Buka submenu"
+              >
+                <svg class="w-4 h-4 transition-transform" :class="mobileSub === item.to ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+              </button>
+            </div>
+            <div v-if="item.children && item.children.length && mobileSub === item.to" class="pl-4 flex flex-col gap-1 mt-1">
+              <NuxtLink
+                v-for="child in item.children"
+                :key="child.to"
+                :to="localePath(child.to)"
+                class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                @click="mobileOpen = false"
+              >
+                {{ $t(child.label) }}
+              </NuxtLink>
+            </div>
+          </div>
         </div>
       </div>
     </nav>
@@ -63,6 +111,16 @@
 </template>
 
 <script setup lang="ts">
+interface NavChild {
+  to: string
+  label: string
+}
+interface NavItem {
+  to: string
+  label: string
+  children?: NavChild[]
+}
+
 const { locale, locales } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
@@ -71,12 +129,26 @@ const { data: settingsData } = await useFetch<any>('/api/settings')
 const info = computed(() => settingsData.value || {})
 
 const mobileOpen = ref(false)
+const mobileSub = ref<string | null>(null)
+
+function toggleMobileSub(to: string) {
+  mobileSub.value = mobileSub.value === to ? null : to
+}
 
 const availableLocales = computed(() => (locales.value as any[]).map((l) => ({ code: l.code, name: l.name })))
 
-const navItems = [
+const navItems: NavItem[] = [
   { to: '/', label: 'nav.home' },
-  { to: '/profil', label: 'nav.profile' },
+  {
+    to: '/visi-misi',
+    label: 'nav.profile',
+    children: [
+      { to: '/visi-misi', label: 'nav.visiMisi' },
+      { to: '/struktur-organisasi', label: 'nav.structure' },
+      { to: '/sejarah', label: 'nav.history' },
+      { to: '/tugas-fungsi', label: 'nav.duties' },
+    ],
+  },
   { to: '/berita', label: 'nav.news' },
   { to: '/pengumuman', label: 'nav.announcements' },
   { to: '/layanan', label: 'nav.services' },

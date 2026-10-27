@@ -6,6 +6,10 @@
   "nav": {
     "home": "Home",
     "profile": "Profile",
+    "structure": "Organization Structure",
+    "visiMisi": "Vision & Mission",
+    "history": "History",
+    "duties": "Duties and Functions",
     "news": "News",
     "announcements": "Announcements",
     "services": "Public Services",

@@ -6,6 +6,10 @@
   "nav": {
     "home": "Beranda",
     "profile": "Profil",
+    "structure": "Struktur Organisasi",
+    "visiMisi": "Visi & Misi",
+    "history": "Sejarah",
+    "duties": "Tugas dan Fungsi",
     "news": "Berita",
     "announcements": "Pengumuman",
     "services": "Layanan Publik",

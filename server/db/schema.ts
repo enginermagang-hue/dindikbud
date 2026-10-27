@@ -224,6 +224,29 @@ export const settings = sqliteTable('settings', {
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
+export const slider = sqliteTable('slider', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  description: text('description'),
+  imageId: text('image_id').notNull(),
+  altText: text('alt_text'),
+  overlay: integer('overlay').notNull().default(40), // 0..70
+  animationType: text('animation_type').notNull().default('fade'), // fade | slide | zoom | none
+  animationDuration: integer('animation_duration').notNull().default(600), // ms
+  textPosition: text('text_position').notNull().default('left'), // left | center | right
+  linkUrl: text('link_url'),
+  linkNewTab: integer('link_new_tab', { mode: 'boolean' }).notNull().default(false),
+  buttonText: text('button_text').notNull().default('Lihat Selengkapnya'),
+  order: integer('order').notNull().default(0),
+  active: integer('active', { mode: 'boolean' }).notNull().default(true),
+  clicks: integer('clicks').notNull().default(0),
+  scheduleAlways: integer('schedule_always', { mode: 'boolean' }).notNull().default(true),
+  scheduleStart: text('schedule_start'),
+  scheduleEnd: text('schedule_end'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
 export const profilHistory = sqliteTable('profil_history', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   userId: integer('user_id').references(() => users.id),

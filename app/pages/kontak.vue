@@ -4,10 +4,13 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
       <div>
         <h2 class="font-semibold mb-3">Alamat</h2>
-        <p class="text-gray-600 dark:text-gray-400">Jl. Contoh No. 1, Kota, Provinsi</p>
-        <p class="text-gray-600 dark:text-gray-400 mt-2">Telepon: (021) 1234567</p>
-        <p class="text-gray-600 dark:text-gray-400">Email: info@dinaspendidikan.go.id</p>
-        <div class="mt-6 h-64 bg-gray-200 rounded-xl dark:bg-gray-700 flex items-center justify-center text-gray-500">
+        <p class="text-gray-600 dark:text-gray-400">{{ info.alamat || 'Jl. Contoh No. 1, Kota, Provinsi' }}</p>
+        <p v-if="info.telepon" class="text-gray-600 dark:text-gray-400 mt-2">Telepon: {{ info.telepon }}</p>
+        <p v-if="info.whatsapp" class="text-gray-600 dark:text-gray-400 mt-2">WhatsApp: {{ info.whatsapp }}</p>
+        <p v-if="info.email" class="text-gray-600 dark:text-gray-400 mt-2">Email: {{ info.email }}</p>
+
+        <div v-if="info.maps_embed_url" class="mt-6 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 h-64" v-html="info.maps_embed_url"></div>
+        <div v-else class="mt-6 h-64 bg-gray-200 rounded-xl dark:bg-gray-700 flex items-center justify-center text-gray-500">
           Google Maps embed
         </div>
       </div>
@@ -29,3 +32,8 @@
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+const { data: settingsData } = await useFetch<any>('/api/settings')
+const info = computed(() => settingsData.value || {})
+</script>

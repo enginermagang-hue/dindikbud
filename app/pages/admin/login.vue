@@ -1,8 +1,7 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-gray-200 dark:from-gray-900 dark:to-slate-900 px-4 py-8">
-    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl shadow-2xl overflow-hidden bg-white dark:bg-gray-800">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
       <!-- Panel Kiri: Gambar -->
-      <div class="relative hidden lg:flex items-center justify-center bg-gradient-to-b from-emerald-700 to-teal-900 overflow-hidden">
+      <div class="relative hidden lg:flex items-center justify-center bg-gradient-to-b from-blue-700 to-blue-900 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1200&auto=format&fit=crop"
           alt="Dindikbud NTT"
@@ -10,9 +9,9 @@
         />
         <div class="relative z-10 text-center px-8">
           <h2 class="text-4xl font-extrabold text-white mb-4 drop-shadow-lg">Dindikbud NTT</h2>
-          <p class="text-emerald-100 text-lg">Dinas Pendidikan dan Kebudayaan<br>Provinsi Nusa Tenggara Timur</p>
+          <p class="text-blue-100 text-lg">Dinas Pendidikan dan Kebudayaan<br>Provinsi Nusa Tenggara Timur</p>
           <div class="mt-8 inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-5 py-2 text-white text-sm font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-blue-300 animate-pulse"></span>
             Portal Admin Resmi
           </div>
         </div>
@@ -20,6 +19,7 @@
 
       <!-- Panel Kanan: Form Login -->
       <div class="flex flex-col justify-center p-10 lg:p-16 bg-white dark:bg-gray-800">
+        <div class="w-full max-w-md mx-auto">
         <div class="mb-8">
           <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-2">Masuk</h1>
           <p class="text-gray-500 dark:text-gray-400">Akses panel admin untuk mengelola layanan.</p>
@@ -39,7 +39,7 @@
                 type="email"
                 required
                 placeholder="nama@contoh.com"
-                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition shadow-sm"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm"
               />
             </div>
           </div>
@@ -48,7 +48,7 @@
           <div class="relative">
             <div class="flex items-center justify-between mb-1.5">
               <label for="password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Password</label>
-              <a href="#" @click.prevent="showResetHint = true" class="text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline">Lupa password?</a>
+              <a href="#" @click.prevent="showResetHint = true" class="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline">Lupa password?</a>
             </div>
             <div class="relative">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
@@ -60,7 +60,7 @@
                 :type="showPassword ? 'text' : 'password'"
                 required
                 placeholder="Masukkan password"
-                class="w-full pl-10 pr-11 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition shadow-sm"
+                class="w-full pl-10 pr-11 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm"
               />
               <button
                 type="button"
@@ -86,7 +86,7 @@
               id="remember"
               v-model="remember"
               type="checkbox"
-              class="w-4.5 h-4.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-900"
+              class="w-4.5 h-4.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900"
             />
             <label for="remember" class="text-sm text-gray-600 dark:text-gray-300 select-none">Ingat saya di perangkat ini</label>
           </div>
@@ -98,7 +98,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="w-full bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-semibold py-3.5 rounded-xl hover:from-emerald-700 hover:to-teal-800 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-lg shadow-emerald-200 dark:shadow-none hover:shadow-xl hover:-translate-y-0.5"
+            class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold py-3.5 rounded-xl hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-lg shadow-blue-200 dark:shadow-none hover:shadow-xl hover:-translate-y-0.5"
           >
             <span class="flex items-center justify-center gap-2">
               <svg v-if="loading" class="animate-spin" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.679-8.726"/></svg>
@@ -110,15 +110,16 @@
         <!-- Saran tambahan -->
         <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
           <p class="text-xs text-gray-400 dark:text-gray-500 text-center">
-            Belum punya akses? <a href="#" @click.prevent="showResetHint = true" class="text-emerald-600 hover:underline font-medium">Hubungi admin</a>
+            Belum punya akses? <a href="#" @click.prevent="showResetHint = true" class="text-blue-600 hover:underline font-medium">Hubungi admin</a>
           </p>
         </div>
       </div>
-    </div>
+      </div>
   </div>
 </template>
 
 <script setup lang="ts">
+definePageMeta({ layout: 'login' })
 const email = ref('')
 const password = ref('')
 const error = ref('')

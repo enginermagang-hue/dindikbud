@@ -4,7 +4,7 @@
     "nuxt-ui": {
       "type": "remote",
       "url": "https://ui.nuxt.com/mcp",
-      "enabled": true
+      "enabled": false
     },
     "chrome-devtools": {
       "type": "local",
@@ -12,12 +12,17 @@
     },
     "vuetify-mcp": {
       "type": "remote",
-      "url": "https://mcp.vuetifyjs.com/mcp"
+      "url": "https://mcp.vuetifyjs.com/mcp",
+      "enabled": false
     },
-"vue-docs": {
-"type": "remote",
-"url": "https://mcp.vue-mcp.org/mcp"
-}
+    "vue-docs": {
+      "type": "remote",
+      "url": "https://mcp.vue-mcp.org/mcp"
+    },
+    "nuxt-mcp": {
+      "type": "remote",
+      "url": "https://nuxt.com/mcp"
+    }
   },
 "permission": {
     "bash": {
