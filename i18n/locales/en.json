@@ -65,6 +65,12 @@
     "save": "Save",
     "preview": "Preview"
   },
+  "error": {
+    "title": "Page Not Found",
+    "message": "The page you are looking for does not exist or has been moved.",
+    "home": "Back to Home",
+    "back": "Go back"
+  },
   "comments": {
     "title": "Comments",
     "disabled": "Comments are disabled for this news.",

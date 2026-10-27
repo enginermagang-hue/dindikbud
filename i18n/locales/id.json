@@ -65,6 +65,12 @@
     "save": "Simpan",
     "preview": "Pratinjau"
   },
+  "error": {
+    "title": "Halaman Tidak Ditemukan",
+    "message": "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
+    "home": "Kembali ke Beranda",
+    "back": "Kembali"
+  },
   "comments": {
     "title": "Komentar",
     "disabled": "Komentar dinonaktifkan untuk berita ini.",
