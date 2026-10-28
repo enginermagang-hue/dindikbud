@@ -69,3 +69,9 @@ export function driveImageUrl(fileId: string) {
 export function driveDownloadUrl(fileId: string) {
   return `https://drive.google.com/uc?export=download&id=${fileId}`
 }
+
+export async function getDriveStorageQuota() {
+  const drive = getDriveClient()
+  const res = await drive.about.get({ fields: 'storageQuota' })
+  return res.data?.storageQuota || null
+}

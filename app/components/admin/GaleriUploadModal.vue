@@ -20,8 +20,42 @@
               </select>
             </div>
             <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Judul (untuk semua foto)</label>
+              <input v-model="title" type="text" placeholder="Opsional" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
               <label class="block text-[12.5px] font-medium mb-1.5">Caption (untuk semua foto)</label>
               <input v-model="caption" type="text" placeholder="Opsional" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Alt Text (SEO)</label>
+              <input v-model="altText" type="text" placeholder="Opsional" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Fotografer</label>
+              <input v-model="photographer" type="text" placeholder="Opsional" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Tanggal Foto</label>
+              <input v-model="photoDate" type="date" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Tags</label>
+              <div class="min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1.5 flex flex-wrap gap-1 items-center">
+                <span v-for="(t, i) in tags" :key="i" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-medium">{{ t }} <button type="button" @click="tags.splice(i, 1)" class="text-white/70">×</button></span>
+                <input v-model="tagInput" type="text" @keydown.enter.prevent="addTagUpload" placeholder="tag" class="flex-1 min-w-[80px] h-6 outline-none text-[12px] px-1 bg-transparent" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Status</label>
+              <select v-model="status" class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                <option value="aktif">Aktif</option>
+                <option value="arsip">Arsip</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-4">
+              <label class="flex items-center gap-2 text-[12.5px]"><input type="checkbox" v-model="showInGallery" class="w-3.5 h-3.5 accent-blue-600" /> Galeri Publik</label>
+              <label class="flex items-center gap-2 text-[12.5px]"><input type="checkbox" v-model="showInSlider" class="w-3.5 h-3.5 accent-blue-600" /> Slider Homepage</label>
             </div>
           </div>
 
@@ -89,8 +123,17 @@ const uploaderConfig = JSON.stringify({
 })
 
 const albumId = ref<number | null>(null)
+const title = ref('')
 const caption = ref('')
-const uploaded = ref<Array<{ driveFileId: string; name?: string }>>([])
+const altText = ref('')
+const photographer = ref('')
+const photoDate = ref('')
+const tags = ref<string[]>([])
+const tagInput = ref('')
+const status = ref('aktif')
+const showInGallery = ref(true)
+const showInSlider = ref(false)
+const uploaded = ref<Array<{ driveFileId: string; name?: string; size?: number; mimeType?: string }>>([])
 const error = ref('')
 const saving = ref(false)
 let pollTimer: ReturnType<typeof setInterval> | null = null
@@ -105,13 +148,13 @@ function syncUploads() {
   const inst = getInstance()
   const dz = inst?.dropzone
   if (!dz) return
-  const current: Array<{ driveFileId: string; name?: string }> = []
+  const current: Array<{ driveFileId: string; name?: string; size?: number; mimeType?: string }> = []
   for (const f of dz.files) {
     if (f.status === 'success' && f.xhr && f.xhr.status === 200) {
       try {
         const res = f.xhr.response
         const r = typeof res === 'string' ? JSON.parse(res) : res
-        if (r?.id) current.push({ driveFileId: r.id, name: r.name })
+        if (r?.id) current.push({ driveFileId: r.id, name: r.name, size: f.size, mimeType: f.type })
       } catch {}
     }
     if (f.status === 'error') {
@@ -121,9 +164,24 @@ function syncUploads() {
   uploaded.value = current
 }
 
+function addTagUpload() {
+  const v = tagInput.value.trim()
+  if (!v) return
+  if (!tags.value.includes(v)) tags.value.push(v)
+  tagInput.value = ''
+}
 function reset() {
   albumId.value = null
+  title.value = ''
   caption.value = ''
+  altText.value = ''
+  photographer.value = ''
+  photoDate.value = ''
+  tags.value = []
+  tagInput.value = ''
+  status.value = 'aktif'
+  showInGallery.value = true
+  showInSlider.value = false
   uploaded.value = []
   error.value = ''
   const inst = getInstance()
@@ -143,7 +201,17 @@ async function save() {
         photos: uploaded.value.map((u) => ({
           driveFileId: u.driveFileId,
           albumId: albumId.value,
-          caption: caption.value,
+          title: title.value.trim() || null,
+          caption: caption.value.trim() || null,
+          altText: altText.value.trim() || null,
+          photographer: photographer.value.trim() || null,
+          photoDate: photoDate.value || null,
+          tags: tags.value,
+          status: status.value,
+          showInGallery: showInGallery.value,
+          showInSlider: showInSlider.value,
+          size: u.size || null,
+          mimeType: u.mimeType || null,
         })),
       },
     })

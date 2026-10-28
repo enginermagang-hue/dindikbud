@@ -16,6 +16,8 @@ export default defineEventHandler(async (event) => {
       title,
       description: body.description ? String(body.description).trim() : null,
       coverImageId: body.coverImageId ? String(body.coverImageId) : null,
+      status: body.status || 'aktif',
+      updatedAt: new Date().toISOString(),
     })
     .returning()
 

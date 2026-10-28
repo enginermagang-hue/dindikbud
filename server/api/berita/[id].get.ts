@@ -1,6 +1,6 @@
 import { useDb } from '../../utils/db'
-import { berita, users, kategori, beritaLampiran, beritaGaleri } from '../../db/schema'
-import { eq } from 'drizzle-orm'
+import { berita, users, kategori, beritaLampiran, beritaGaleri, beritaViewLog } from '../../db/schema'
+import { eq, sql } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   // Catatan: nama parameter rute disamakan dengan [id].put.ts / [id].delete.ts
@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
       categoryId: berita.categoryId,
       categoryName: kategori.name,
       publishedAt: berita.publishedAt,
+      views: berita.views,
       authorName: users.name,
     })
     .from(berita)
@@ -28,6 +29,13 @@ export default defineEventHandler(async (event) => {
     .where(eq(berita.slug, slug))
     .limit(1)
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+
+  // Increment views + log (fire-and-forget, best-effort)
+  try {
+    await db.update(berita).set({ views: sql`${berita.views} + 1`, updatedAt: berita.updatedAt }).where(eq(berita.id, row.id))
+    await db.insert(beritaViewLog).values({ beritaId: row.id })
+  } catch {}
+
   const lampiran = await db
     .select({
       id: beritaLampiran.id,
@@ -47,5 +55,5 @@ export default defineEventHandler(async (event) => {
     })
     .from(beritaGaleri)
     .where(eq(beritaGaleri.beritaId, row.id))
-  return { ...row, attachments: lampiran, gallery: galeri }
+  return { ...row, views: (row.views || 0) + 1, attachments: lampiran, gallery: galeri }
 })

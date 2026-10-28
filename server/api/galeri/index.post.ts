@@ -32,7 +32,22 @@ export default defineEventHandler(async (event) => {
     values.push({
       albumId,
       driveFileId: String(item.driveFileId || item.fileId),
+      title: item.title ? String(item.title).trim() : null,
       caption: item.caption ? String(item.caption).trim() : null,
+      description: item.description ? String(item.description).trim() : null,
+      altText: item.altText ? String(item.altText).trim() : null,
+      photographer: item.photographer ? String(item.photographer).trim() : null,
+      photoDate: item.photoDate ? String(item.photoDate).trim() : null,
+      tags: Array.isArray(item.tags) ? item.tags.join(',') : (item.tags ? String(item.tags) : null),
+      views: 0,
+      status: item.status || 'aktif',
+      showInGallery: item.showInGallery != null ? !!item.showInGallery : true,
+      showInSlider: !!item.showInSlider,
+      isCover: !!item.isCover,
+      slug: item.slug ? String(item.slug).trim() : null,
+      size: item.size != null ? Number(item.size) : null,
+      mimeType: item.mimeType ? String(item.mimeType) : null,
+      updatedAt: new Date().toISOString(),
     })
   }
 

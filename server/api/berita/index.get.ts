@@ -1,5 +1,5 @@
 import { useDb } from '../../utils/db'
-import { berita, users, kategori, komentar } from '../../db/schema'
+import { berita, users, kategori, komentar, beritaViewLog } from '../../db/schema'
 import { eq, desc, inArray, sql } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
@@ -19,13 +19,16 @@ export default defineEventHandler(async (event) => {
       categoryName: kategori.name,
       status: berita.status,
       publishedAt: berita.publishedAt,
+      scheduledAt: berita.scheduledAt,
       tags: berita.tags,
       isHeadline: berita.isHeadline,
       allowComments: berita.allowComments,
       visibility: berita.visibility,
       source: berita.source,
       createdAt: berita.createdAt,
+      updatedAt: berita.updatedAt,
       authorName: users.name,
+      views: berita.views,
     })
     .from(berita)
     .leftJoin(users, eq(berita.authorId, users.id))
@@ -38,7 +41,8 @@ export default defineEventHandler(async (event) => {
   }
   const rows = await q
 
-  // Batch fetch komentar count per berita (efisien untuk list besar)
+  // Batch fetch komentar count per berita
+  let countMap = new Map<number, number>()
   if (rows.length > 0) {
     const beritaIds = rows.map((r) => r.id)
     const counts = await db
@@ -49,10 +53,36 @@ export default defineEventHandler(async (event) => {
       .from(komentar)
       .where(inArray(komentar.beritaId, beritaIds))
       .groupBy(komentar.beritaId)
-
-    const countMap = new Map(counts.map((c) => [c.beritaId, Number(c.count)]))
-    return rows.map((r) => ({ ...r, komentarCount: countMap.get(r.id) || 0 }))
+    countMap = new Map(counts.map((c) => [c.beritaId, Number(c.count)]))
   }
 
-  return rows
+  // Batch fetch trend per berita dari berita_view_log (last7 vs prev7)
+  const trendMap = new Map<number, number>()
+  if (rows.length > 0) {
+    const beritaIds = rows.map((r) => r.id)
+    const now = new Date()
+    const d7 = new Date(now.getTime() - 7 * 86400000).toISOString()
+    const d14 = new Date(now.getTime() - 14 * 86400000).toISOString()
+    const agg = await db
+      .select({
+        beritaId: beritaViewLog.beritaId,
+        last7: sql<number>`SUM(CASE WHEN ${beritaViewLog.viewedAt} >= ${d7} THEN 1 ELSE 0 END)`,
+        prev7: sql<number>`SUM(CASE WHEN ${beritaViewLog.viewedAt} >= ${d14} AND ${beritaViewLog.viewedAt} < ${d7} THEN 1 ELSE 0 END)`,
+      })
+      .from(beritaViewLog)
+      .where(inArray(beritaViewLog.beritaId, beritaIds))
+      .groupBy(beritaViewLog.beritaId)
+    for (const a of agg) {
+      const last = Number(a.last7) || 0
+      const prev = Number(a.prev7) || 0
+      const t = prev > 0 ? Math.round(((last - prev) / prev) * 100) : (last > 0 ? 100 : 0)
+      trendMap.set(a.beritaId, t)
+    }
+  }
+
+  return rows.map((r) => ({
+    ...r,
+    komentarCount: countMap.get(r.id) || 0,
+    trend: trendMap.get(r.id) || 0,
+  }))
 })

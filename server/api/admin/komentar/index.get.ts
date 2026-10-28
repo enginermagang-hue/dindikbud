@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   if (status !== 'all') {
     whereClause = and(
       whereClause,
-      eq(komentar.status, status as 'pending' | 'approved' | 'spam')
+      eq(komentar.status, status as 'pending' | 'approved' | 'rejected' | 'spam')
     )
   }
   if (beritaId) {

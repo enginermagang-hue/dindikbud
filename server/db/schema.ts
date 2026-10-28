@@ -15,6 +15,12 @@ export const kategori = sqliteTable('kategori', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull(),
   slug: text('slug').notNull().unique(),
+  description: text('description'),
+  color: text('color').default('#2563eb'),
+  icon: text('icon').default('tag'),
+  order: integer('order').default(0),
+  status: text('status').default('Aktif'), // Aktif | Arsip
+  headerImageId: text('header_image_id'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
@@ -41,6 +47,7 @@ export const berita = sqliteTable('berita', {
   seoDescription: text('seo_description'),
   focusKeyword: text('focus_keyword'),
   scheduledAt: text('scheduled_at'),
+  views: integer('views').notNull().default(0),
   breakingNews: integer('breaking_news', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -71,6 +78,27 @@ export const beritaKategori = sqliteTable('berita_kategori', {
 }, (t) => ({
   pk: primaryKey({ columns: [t.beritaId, t.kategoriId] }),
 }))
+
+export const beritaViewLog = sqliteTable('berita_view_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  beritaId: integer('berita_id').notNull().references(() => berita.id, { onDelete: 'cascade' }),
+  viewedAt: text('viewed_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const pageViews = sqliteTable('page_views', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  path: text('path').notNull(),
+  ip: text('ip'),
+  userAgent: text('user_agent'),
+  referrer: text('referrer'),
+  device: text('device'),
+  browser: text('browser'),
+  country: text('country'),
+  city: text('city'),
+  duration: integer('duration'),
+  bounced: integer('bounced', { mode: 'boolean' }),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
 
 export const pengumuman = sqliteTable('pengumuman', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -155,15 +183,32 @@ export const galeriAlbums = sqliteTable('galeri_albums', {
   title: text('title').notNull(),
   description: text('description'),
   coverImageId: text('cover_image_id'),
+  status: text('status').default('aktif'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at'),
 })
 
 export const galeriFotos = sqliteTable('galeri_fotos', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   albumId: integer('album_id').references(() => galeriAlbums.id),
   driveFileId: text('drive_file_id').notNull(),
+  title: text('title'),
   caption: text('caption'),
+  description: text('description'),
+  altText: text('alt_text'),
+  photographer: text('photographer'),
+  photoDate: text('photo_date'),
+  tags: text('tags'),
+  views: integer('views').default(0),
+  status: text('status').default('aktif'),
+  showInGallery: integer('show_in_gallery', { mode: 'boolean' }).default(true),
+  showInSlider: integer('show_in_slider', { mode: 'boolean' }).default(false),
+  isCover: integer('is_cover', { mode: 'boolean' }).default(false),
+  slug: text('slug'),
+  size: integer('size'),
+  mimeType: text('mime_type'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at'),
 })
 
 export const agenda = sqliteTable('agenda', {
@@ -173,6 +218,21 @@ export const agenda = sqliteTable('agenda', {
   location: text('location'),
   startAt: text('start_at').notNull(),
   endAt: text('end_at'),
+  category: text('category'),
+  status: text('status').default('terjadwal'),
+  priority: text('priority').default('biasa'),
+  organizer: text('organizer'),
+  participants: integer('participants'),
+  color: text('color'),
+  reminder: text('reminder'),
+  timezone: text('timezone').default('WITA'),
+  linkOnline: text('link_online'),
+  mapsLink: text('maps_link'),
+  attachmentDriveId: text('attachment_drive_id'),
+  budget: text('budget'),
+  showInSlider: integer('show_in_slider', { mode: 'boolean' }).default(false),
+  showInPublic: integer('show_in_public', { mode: 'boolean' }).default(true),
+  checklist: text('checklist'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
@@ -180,20 +240,34 @@ export const agenda = sqliteTable('agenda', {
 export const downloads = sqliteTable('downloads', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   title: text('title').notNull(),
+  description: text('description'),
   category: text('category'),
+  tags: text('tags'),
   driveFileId: text('drive_file_id').notNull(),
   fileName: text('file_name'),
   mimeType: text('mime_type'),
   size: integer('size'),
+  downloadsCount: integer('downloads_count').default(0),
+  status: text('status').default('aktif'),
+  uploadedBy: text('uploaded_by'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at'),
 })
 
 export const faq = sqliteTable('faq', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   question: text('question').notNull(),
   answer: text('answer').notNull(),
+  category: text('category').default('Umum'),
+  tags: text('tags'), // comma-separated
+  active: integer('active', { mode: 'boolean' }).default(true),
+  views: integer('views').default(0),
+  showHomepage: integer('show_homepage', { mode: 'boolean' }).default(false),
+  link: text('link'),
+  author: text('author'),
   order: integer('order').default(0),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at'),
 })
 
 export const profil = sqliteTable('profil', {

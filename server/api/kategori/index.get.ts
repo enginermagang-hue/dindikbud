@@ -1,8 +1,25 @@
 import { useDb } from '../../utils/db'
-import { kategori } from '../../db/schema'
-import { desc } from 'drizzle-orm'
+import { kategori, berita } from '../../db/schema'
+import { asc, sql, eq } from 'drizzle-orm'
 
 export default defineEventHandler(async () => {
   const db = useDb()
-  return db.select().from(kategori).orderBy(desc(kategori.createdAt))
+  const rows = await db
+    .select({
+      id: kategori.id,
+      name: kategori.name,
+      slug: kategori.slug,
+      description: kategori.description,
+      color: kategori.color,
+      icon: kategori.icon,
+      order: kategori.order,
+      status: kategori.status,
+      headerImageId: kategori.headerImageId,
+      createdAt: kategori.createdAt,
+      updatedAt: kategori.updatedAt,
+      count: sql<number>`(SELECT COUNT(*) FROM berita WHERE berita.category_id = ${kategori.id})`,
+    })
+    .from(kategori)
+    .orderBy(asc(kategori.order), asc(kategori.id))
+  return rows
 })

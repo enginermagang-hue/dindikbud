@@ -14,7 +14,15 @@ export default defineEventHandler(async (event) => {
     .values({
       question: body.question,
       answer: body.answer,
+      category: body.category || 'Umum',
+      tags: Array.isArray(body.tags) ? body.tags.join(',') : (body.tags || ''),
+      active: body.active != null ? !!body.active : true,
+      views: body.views != null ? Number(body.views) : 0,
+      showHomepage: !!body.showHomepage,
+      link: body.link || null,
+      author: body.author || session?.user?.name || null,
       order: body.order != null ? Number(body.order) : 0,
+      updatedAt: new Date().toISOString(),
     })
     .returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat FAQ' })

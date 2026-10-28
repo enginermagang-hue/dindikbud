@@ -19,6 +19,13 @@
             <label class="block text-[12.5px] font-medium mb-1.5">Deskripsi</label>
             <textarea v-model="form.description" rows="3" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"></textarea>
           </div>
+          <div>
+            <label class="block text-[12.5px] font-medium mb-1.5">Status</label>
+            <select v-model="form.status" class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+              <option value="aktif">Aktif</option>
+              <option value="arsip">Arsip</option>
+            </select>
+          </div>
 
           <div>
             <label class="block text-[12.5px] font-medium mb-1.5">Cover Album</label>
@@ -77,7 +84,7 @@ const uploaderConfig = JSON.stringify({
 })
 
 const editId = ref<number | null>(null)
-const form = reactive({ title: '', description: '', coverImageId: '' })
+const form = reactive({ title: '', description: '', coverImageId: '', status: 'aktif' })
 const coverPreview = ref('')
 const error = ref('')
 const saving = ref(false)
@@ -112,6 +119,7 @@ function open(album?: any) {
   form.title = album?.title || ''
   form.description = album?.description || ''
   form.coverImageId = album?.coverImageId || ''
+  form.status = album?.status || 'aktif'
   coverPreview.value = album?.coverImageId ? `/api/media/${album.coverImageId}` : ''
   error.value = ''
   try {
@@ -141,6 +149,7 @@ async function save() {
       title: form.title.trim(),
       description: form.description.trim(),
       coverImageId: form.coverImageId || null,
+      status: form.status,
     }
     if (editId.value) {
       await $fetch(`/api/galeri/albums/${editId.value}`, { method: 'PUT', body: payload })

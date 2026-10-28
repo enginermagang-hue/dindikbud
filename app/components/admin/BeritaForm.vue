@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="max-w-[1440px] mx-auto flex flex-col xl:flex-row gap-6">
+    <div class="mx-auto flex flex-col xl:flex-row gap-6">
       <!-- ============ LEFT COLUMN ============ -->
       <div class="flex-1 xl:w-[70%] min-w-0 space-y-5">
         <!-- Title -->

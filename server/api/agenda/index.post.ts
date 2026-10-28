@@ -17,6 +17,21 @@ export default defineEventHandler(async (event) => {
       location: body.location || null,
       startAt: body.startAt,
       endAt: body.endAt || null,
+      category: body.category || null,
+      status: body.status || 'terjadwal',
+      priority: body.priority || 'biasa',
+      organizer: body.organizer || null,
+      participants: body.participants != null ? Number(body.participants) : null,
+      color: body.color || null,
+      reminder: body.reminder || null,
+      timezone: body.timezone || 'WITA',
+      linkOnline: body.linkOnline || null,
+      mapsLink: body.mapsLink || null,
+      attachmentDriveId: body.attachmentDriveId || null,
+      budget: body.budget || null,
+      showInSlider: !!body.showInSlider,
+      showInPublic: body.showInPublic != null ? !!body.showInPublic : true,
+      checklist: Array.isArray(body.checklist) ? body.checklist.join(',') : (body.checklist || null),
     })
     .returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat agenda' })

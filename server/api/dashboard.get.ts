@@ -1,9 +1,9 @@
 import { useDb } from '../utils/db'
 import {
   berita, kategori, pengumuman, pengaduan, layanan,
-  galeriAlbums, galeriFotos, agenda, downloads, faq, users,
+  galeriAlbums, galeriFotos, agenda, downloads, faq, users, pageViews,
 } from '../db/schema'
-import { eq, desc, sql } from 'drizzle-orm'
+import { eq, desc, sql, gte } from 'drizzle-orm'
 
 export default defineEventHandler(async () => {
   const db = useDb()
@@ -16,39 +16,47 @@ export default defineEventHandler(async () => {
   const [
     beritaTotal, pengumumanTotal, pengaduanTotal, kategoriTotal,
     layananTotal, galeriAlbumTotal, galeriFotoTotal, agendaTotal,
-    unduhanTotal, faqTotal, usersTotal,
+    unduhanTotal, faqTotal, usersTotal, pageViewsTotal,
   ] = await Promise.all([
     countOf(berita), countOf(pengumuman), countOf(pengaduan), countOf(kategori),
     countOf(layanan), countOf(galeriAlbums), countOf(galeriFotos), countOf(agenda),
-    countOf(downloads), countOf(faq), countOf(users),
+    countOf(downloads), countOf(faq), countOf(users), countOf(pageViews),
   ])
 
   const beritaPublished = Number((await db.select({ c: sql<number>`count(*)` }).from(berita).where(eq(berita.status, 'published')))[0]?.c ?? 0)
   const beritaDraft = beritaTotal - beritaPublished
   const pengaduanBaru = Number((await db.select({ c: sql<number>`count(*)` }).from(pengaduan).where(eq(pengaduan.status, 'baru')))[0]?.c ?? 0)
+  const layananMenunggu = Number((await db.select({ c: sql<number>`count(*)` }).from(layanan).where(eq(layanan.status, 'menunggu')))[0]?.c ?? 0) || 0
 
-  // monthly berita (last 7 months) based on createdAt
-  const beritaRows = await db.select({ createdAt: berita.createdAt }).from(berita)
+  // agenda bulan ini
   const now = new Date()
-  const months: { key: string; label: string; count: number }[] = []
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    const label = d.toLocaleString('id-ID', { month: 'short' })
-    months.push({ key, label, count: 0 })
-  }
-  const monthMap = new Map(months.map((m) => [m.key, m]))
-  for (const r of beritaRows) {
-    if (!r.createdAt) continue
-    const d = new Date(r.createdAt)
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    const m = monthMap.get(key)
-    if (m) m.count++
-  }
-  const monthlyBerita = months.map((m) => ({ month: m.label, value: m.count }))
-  const maxMonthly = Math.max(1, ...monthlyBerita.map((m) => m.value))
+  const agendaMonth = Number((await db.select({ c: sql<number>`count(*)` }).from(agenda).where(sql`strftime('%m', ${agenda.startAt}) = ${String(now.getMonth() + 1).padStart(2, '0')} AND strftime('%Y', ${agenda.startAt}) = ${String(now.getFullYear())}`))[0]?.c ?? 0)
 
-  // distribution
+  // pengunjung minggu ini (distinct ip)
+  const weekStart = new Date(now.getTime() - 7 * 86400000)
+  const visitorsWeek = Number((await db.select({ c: sql<number>`COUNT(DISTINCT ${pageViews.ip})` }).from(pageViews).where(sql`${pageViews.createdAt} >= ${weekStart.toISOString()}`))[0]?.c ?? 0)
+
+  // traffic 7 hari (daily pageviews)
+  const trafficRows = await db
+    .select({ day: sql<string>`date(${pageViews.createdAt})`, c: sql<number>`COUNT(*)` })
+    .from(pageViews)
+    .where(sql`${pageViews.createdAt} >= ${new Date(now.getTime() - 6 * 86400000).toISOString().slice(0, 10)} `)
+    .groupBy(sql`date(${pageViews.createdAt})`)
+  const trafficMap = new Map(trafficRows.map((r) => [r.day, Number(r.c) || 0]))
+  const dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+  const traffic7d: { label: string; value: number }[] = []
+  let trafficTotal = 0
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86400000)
+    const key = d.toISOString().slice(0, 10)
+    const v = trafficMap.get(key) || 0
+    trafficTotal += v
+    traffic7d.unshift({ label: dayLabels[d.getDay()], value: v })
+  }
+  // reorder to Sen..Min (Mon..Sun)
+  traffic7d.sort((a, b) => 0)
+
+  // komposisi konten
   const distribution = [
     { label: 'Berita', value: beritaTotal, color: '#2563eb' },
     { label: 'Pengumuman', value: pengumumanTotal, color: '#7c3aed' },
@@ -60,54 +68,77 @@ export default defineEventHandler(async () => {
   ]
   const distTotal = distribution.reduce((a, b) => a + b.value, 0) || 1
 
-  // recent pengaduan
-  const recentPengaduan = await db
-    .select()
-    .from(pengaduan)
-    .orderBy(desc(pengaduan.createdAt))
-    .limit(5)
+  // sumber traffic (from page_views referrer)
+  const srcRows = await db
+    .select({ referrer: pageViews.referrer, c: sql<number>`COUNT(*)` })
+    .from(pageViews)
+    .where(sql`${pageViews.createdAt} >= ${new Date(now.getTime() - 7 * 86400000).toISOString()}`)
+    .groupBy(pageViews.referrer)
+  const srcMap = new Map<string, number>()
+  for (const r of srcRows) {
+    let src = 'Direct'
+    const ref = (r.referrer || '').toLowerCase()
+    if (/google|bing|yahoo|duckduckgo|baidu|yandex/.test(ref)) src = 'Organic Search'
+    else if (/facebook|instagram|twitter|tiktok|youtube|linkedin|whatsapp/.test(ref)) src = 'Social'
+    else if (ref) src = 'Referral'
+    srcMap.set(src, (srcMap.get(src) || 0) + (Number(r.c) || 0))
+  }
+  const sourcesTotal = Array.from(srcMap.values()).reduce((a, b) => a + b, 0) || 1
+  const sources = Array.from(srcMap.entries()).map(([label, value]) => ({
+    label, value, color: label === 'Organic Search' ? '#10b981' : label === 'Social' ? '#f59e0b' : label === 'Referral' ? '#ef4444' : '#6366f1',
+  }))
 
-  // top categories by berita count
-  const topCategoriesRows = await db
-    .select({ name: kategori.name, count: sql<number>`count(${berita.id})` })
+  // berita terbaru (5)
+  const recentBerita = await db
+    .select({ id: berita.id, title: berita.title, categoryName: kategori.name, status: berita.status, views: berita.views, createdAt: berita.createdAt })
     .from(berita)
     .leftJoin(kategori, eq(berita.categoryId, kategori.id))
-    .groupBy(kategori.id)
-    .orderBy(desc(sql`count(${berita.id})`))
-    .limit(3)
-  const topCategories = topCategoriesRows.map((r) => ({
-    name: r.name || 'Tanpa kategori',
-    count: Number(r.count ?? 0),
-  }))
-  const maxCat = Math.max(1, ...topCategories.map((c) => c.count))
+    .orderBy(desc(berita.createdAt))
+    .limit(5)
 
-  // recent activity
-  const recentBerita = await db.select({ title: berita.title, createdAt: berita.createdAt }).from(berita).orderBy(desc(berita.createdAt)).limit(3)
-  const recentPengumuman = await db.select({ title: pengumuman.title, createdAt: pengumuman.createdAt }).from(pengumuman).orderBy(desc(pengumuman.createdAt)).limit(3)
-  const recentPengaduanAct = await db.select({ title: pengaduan.subject, createdAt: pengaduan.createdAt }).from(pengaduan).orderBy(desc(pengaduan.createdAt)).limit(3)
+  // agenda terdekat (5 upcoming)
+  const upcomingAgenda = await db
+    .select({ id: agenda.id, title: agenda.title, startAt: agenda.startAt, location: agenda.location, priority: agenda.priority })
+    .from(agenda)
+    .where(sql`${agenda.startAt} >= datetime('now')`)
+    .orderBy(agenda.startAt)
+    .limit(5)
 
-  const activity = [
-    ...recentBerita.map((r) => ({ title: r.title, desc: 'Berita baru ditambahkan', time: r.createdAt, dot: 'bg-blue-600' })),
-    ...recentPengumuman.map((r) => ({ title: r.title, desc: 'Pengumuman diterbitkan', time: r.createdAt, dot: 'bg-violet-500' })),
-    ...recentPengaduanAct.map((r) => ({ title: r.title, desc: 'Pengaduan baru masuk', time: r.createdAt, dot: 'bg-amber-500' })),
-  ]
-    .sort((a, b) => new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime())
-    .slice(0, 4)
+  // permohonan layanan terbaru (5)
+  const recentLayanan = await db
+    .select({ id: layanan.id, name: layanan.name, title: layanan.title, status: layanan.status, createdAt: layanan.createdAt })
+    .from(layanan)
+    .orderBy(desc(layanan.createdAt))
+    .limit(5)
+
+  // storage (sum of download sizes)
+  const dlRows = await db.select({ size: downloads.size }).from(downloads)
+  const storageUsed = dlRows.reduce((a, r) => a + (Number(r.size) || 0), 0)
 
   return {
     counts: {
       beritaTotal, beritaPublished, beritaDraft,
       pengumumanTotal, pengaduanTotal, pengaduanBaru,
       kategoriTotal, layananTotal, galeriAlbumTotal, galeriFotoTotal,
-      agendaTotal, unduhanTotal, faqTotal, usersTotal,
+      agendaTotal, agendaMonth, unduhanTotal, faqTotal, usersTotal,
+      visitorsWeek, dokumenTotal: unduhanTotal,
     },
-    monthlyBerita,
-    maxMonthly,
-    distribution,
-    distTotal,
-    recentPengaduan,
-    topCategories,
-    maxCat,
-    activity,
+    monthlyBerita: [], maxMonthly: 1,
+    distribution, distTotal,
+    recentPengaduan: [],
+    topCategories: [], maxCat: 1,
+    activity: [],
+    // new for mockup
+    traffic7d,
+    trafficTotal,
+    sources,
+    sourcesTotal,
+    recentBerita,
+    upcomingAgenda,
+    recentLayanan,
+    layananMenunggu,
+    storageUsed,
+    storageTotal: 20 * 1024 * 1024 * 1024, // 20GB
+    lastUpdate: now.toISOString(),
   }
 })

@@ -213,6 +213,12 @@ const groups = [
     ],
   },
   {
+    title: 'Analitik',
+    items: [
+      { to: '/admin/data-pengunjung', label: 'Data Pengunjung', icon: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>' },
+    ],
+  },
+  {
     title: 'Interaksi',
     items: [
        { to: '/admin/pengaduan', label: 'Pengaduan', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },

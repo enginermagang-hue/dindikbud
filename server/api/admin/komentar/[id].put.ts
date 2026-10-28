@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
 const schema = z.object({
-  status: z.enum(['pending', 'approved', 'spam']).optional(),
+  status: z.enum(['pending', 'approved', 'rejected', 'spam']).optional(),
   content: z.string().min(5, 'Komentar minimal 5 karakter').optional(),
 })
 

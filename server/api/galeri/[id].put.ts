@@ -21,10 +21,18 @@ export default defineEventHandler(async (event) => {
   const patch: any = {}
   if (body?.caption !== undefined) patch.caption = body.caption ? String(body.caption).trim() : null
   if (body?.albumId !== undefined) patch.albumId = body.albumId ? Number(body.albumId) : null
-
-  if (!Object.keys(patch).length) {
-    throw createError({ statusCode: 400, statusMessage: 'No fields to update' })
-  }
+  if (body?.title !== undefined) patch.title = body.title ? String(body.title).trim() : null
+  if (body?.description !== undefined) patch.description = body.description ? String(body.description).trim() : null
+  if (body?.altText !== undefined) patch.altText = body.altText ? String(body.altText).trim() : null
+  if (body?.photographer !== undefined) patch.photographer = body.photographer ? String(body.photographer).trim() : null
+  if (body?.photoDate !== undefined) patch.photoDate = body.photoDate ? String(body.photoDate).trim() : null
+  if (body?.tags !== undefined) patch.tags = Array.isArray(body.tags) ? body.tags.join(',') : (body.tags ? String(body.tags) : null)
+  if (body?.status !== undefined) patch.status = body.status || 'aktif'
+  if (body?.showInGallery !== undefined) patch.showInGallery = !!body.showInGallery
+  if (body?.showInSlider !== undefined) patch.showInSlider = !!body.showInSlider
+  if (body?.isCover !== undefined) patch.isCover = !!body.isCover
+  if (body?.slug !== undefined) patch.slug = body.slug ? String(body.slug).trim() : null
+  patch.updatedAt = new Date().toISOString()
 
   const [row] = await db.update(galeriFotos).set(patch).where(eq(galeriFotos.id, id)).returning()
   return row
