@@ -311,6 +311,11 @@ export const slider = sqliteTable('slider', {
   linkUrl: text('link_url'),
   linkNewTab: integer('link_new_tab', { mode: 'boolean' }).notNull().default(false),
   buttonText: text('button_text').notNull().default('Lihat Selengkapnya'),
+  badge: text('badge'),
+  metaDate: text('meta_date'),
+  metaLocation: text('meta_location'),
+  secondaryText: text('secondary_text'),
+  secondaryUrl: text('secondary_url'),
   order: integer('order').notNull().default(0),
   active: integer('active', { mode: 'boolean' }).notNull().default(true),
   clicks: integer('clicks').notNull().default(0),
@@ -319,6 +324,15 @@ export const slider = sqliteTable('slider', {
   scheduleEnd: text('schedule_end'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const newsletterSubscribers = sqliteTable('newsletter_subscribers', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  email: text('email').notNull().unique(),
+  name: text('name'),
+  status: text('status').notNull().default('aktif'), // aktif | berhenti
+  source: text('source').default('website'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 
 export const profilHistory = sqliteTable('profil_history', {

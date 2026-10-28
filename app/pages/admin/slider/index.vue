@@ -285,7 +285,7 @@ async function duplicate(row: any) {
 
 async function removeOne(row: any) {
   if (!confirm('Hapus slider ini?')) return
-  await $fetch(`/api/slider/${row.id}`, { method: 'DELETE' })
+  await $fetch(`/api/slider/${row.id}`, { method: 'DELETE' } as any)
   await load()
 }
 </script>

@@ -83,6 +83,35 @@
             </div>
           </div>
 
+          <!-- Elemen tambahan -->
+          <div class="rounded-xl border border-[var(--border)] p-4 space-y-4">
+            <div class="text-[12px] font-bold">ELEMEN TAMBAHAN</div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-[12px] font-semibold">LABEL / BADGE</label>
+                <input v-model="form.badge" type="text" maxlength="40" placeholder="Contoh: Pendidikan" class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="text-[12px] font-semibold">TANGGAL META</label>
+                <input v-model="form.metaDate" type="text" maxlength="40" placeholder="14 Februari 2026" class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[12px] font-semibold">LOKASI META</label>
+              <input v-model="form.metaLocation" type="text" maxlength="60" placeholder="Kupang, NTT" class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-[12px] font-semibold">TEKS TOMBOL 2</label>
+                <input v-model="form.secondaryText" type="text" maxlength="40" placeholder="Tonton Video" class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="text-[12px] font-semibold">URL TOMBOL 2</label>
+                <input v-model="form.secondaryUrl" type="text" placeholder="https://youtube.com/..." class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+            </div>
+          </div>
+
           <!-- Preview mini -->
           <div class="rounded-xl border border-[var(--border)] overflow-hidden">
             <div class="relative h-32 bg-slate-200">
@@ -205,6 +234,7 @@ const editId = ref<number | null>(null)
 
 const form = ref<any>({
   title: '', description: '', imageId: null, altText: '',
+  badge: '', metaDate: '', metaLocation: '', secondaryText: '', secondaryUrl: '',
   overlay: 40, textPosition: 'left', animationType: 'fade', animationDuration: 600, linkUrl: '', linkNewTab: false,
   buttonText: 'Lihat Selengkapnya', order: 1, active: true,
   scheduleAlways: true, scheduleStart: '', scheduleEnd: '',
@@ -230,6 +260,11 @@ function open(row?: any) {
     description: row?.description || '',
     imageId: row?.imageId || null,
     altText: row?.altText || '',
+    badge: row?.badge || '',
+    metaDate: row?.metaDate || '',
+    metaLocation: row?.metaLocation || '',
+    secondaryText: row?.secondaryText || '',
+    secondaryUrl: row?.secondaryUrl || '',
     overlay: row?.overlay ?? 40,
     textPosition: row?.textPosition || 'left',
     animationType: row?.animationType || 'fade',
@@ -288,6 +323,11 @@ async function save() {
     description: form.value.description?.trim() || null,
     imageId: form.value.imageId,
     altText: form.value.altText?.trim() || null,
+    badge: form.value.badge?.trim() || null,
+    metaDate: form.value.metaDate?.trim() || null,
+    metaLocation: form.value.metaLocation?.trim() || null,
+    secondaryText: form.value.secondaryText?.trim() || null,
+    secondaryUrl: form.value.secondaryUrl?.trim() || null,
     overlay: form.value.overlay,
     textPosition: form.value.textPosition,
     animationType: form.value.animationType,

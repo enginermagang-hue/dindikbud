@@ -20,5 +20,5 @@ export default defineEventHandler(async (event) => {
     action: body.action,
   }).returning()
 
-  return { ok: true, id: row.id }
+  return { ok: true, id: row?.id }
 })

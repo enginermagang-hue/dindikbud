@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap");
 @import "tailwindcss";
 
 /* Preline UI */
@@ -21,6 +21,44 @@
   --color-primary-700: #1d4ed8;
   --color-primary-800: #1e40af;
   --color-primary-900: #1e3a8a;
+
+  --font-display: "Merriweather", Georgia, "Times New Roman", serif;
+
+  --color-brand-50: #eef6fb;
+  --color-brand-100: #d7eaf4;
+  --color-brand-200: #b3d6e9;
+  --color-brand-300: #7fbad8;
+  --color-brand-400: #4a97c1;
+  --color-brand-500: #2a7aa8;
+  --color-brand-600: #1c638d;
+  --color-brand-700: #0f4c75;
+  --color-brand-800: #0d3f61;
+  --color-brand-900: #0b334e;
+  --color-brand-950: #072235;
+
+  --color-accent: #f59e0b;
+  --color-accent-dark: #d97706;
+  --color-ink: #0f172a;
+}
+
+/* Public site typography (admin keeps Inter) */
+.public-site {
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@keyframes slide-down {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Design tokens (mockup) */

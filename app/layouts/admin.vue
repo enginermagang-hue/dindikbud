@@ -223,6 +223,7 @@ const groups = [
     items: [
        { to: '/admin/pengaduan', label: 'Pengaduan', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
       { to: '/admin/komentar', label: 'Komentar', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="12" cy="8" r="3"/><path d="M12 11v4"/><path d="M10 14h4"/>' },
+      { to: '/admin/newsletter', label: 'Newsletter', icon: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>' },
     ],
   },
   {

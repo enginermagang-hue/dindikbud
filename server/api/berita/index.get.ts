@@ -1,10 +1,12 @@
 import { useDb } from '../../utils/db'
 import { berita, users, kategori, komentar, beritaViewLog } from '../../db/schema'
-import { eq, desc, inArray, sql } from 'drizzle-orm'
+import { eq, desc, inArray, sql, like, or, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const status = (query.status as string) || 'published'
+  const kategoriSlug = query.kategori ? String(query.kategori).trim() : ''
+  const search = query.search ? String(query.search).trim() : ''
   const limit = Number(query.limit) || 20
   const offset = Number(query.offset) || 0
   const db = useDb()
@@ -36,8 +38,15 @@ export default defineEventHandler(async (event) => {
     .orderBy(desc(berita.publishedAt))
     .limit(limit)
     .offset(offset)
-  if (status !== 'all') {
-    q = q.where(eq(berita.status, status)) as any
+  const conditions: any[] = []
+  if (status !== 'all') conditions.push(eq(berita.status, status))
+  if (kategoriSlug) conditions.push(eq(kategori.slug, kategoriSlug))
+  if (search) {
+    const p = `%${search}%`
+    conditions.push(or(like(berita.title, p), like(berita.excerpt, p)))
+  }
+  if (conditions.length) {
+    q = q.where(conditions.length === 1 ? conditions[0] : and(...conditions)) as any
   }
   const rows = await q
 

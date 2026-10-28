@@ -51,7 +51,7 @@ export default defineEventHandler(async () => {
     const key = d.toISOString().slice(0, 10)
     const v = trafficMap.get(key) || 0
     trafficTotal += v
-    traffic7d.unshift({ label: dayLabels[d.getDay()], value: v })
+    traffic7d.unshift({ label: dayLabels[d.getDay()] ?? '', value: v })
   }
   // reorder to Sen..Min (Mon..Sun)
   traffic7d.sort((a, b) => 0)
@@ -106,7 +106,7 @@ export default defineEventHandler(async () => {
 
   // permohonan layanan terbaru (5)
   const recentLayanan = await db
-    .select({ id: layanan.id, name: layanan.name, title: layanan.title, status: layanan.status, createdAt: layanan.createdAt })
+    .select({ id: layanan.id, title: layanan.title, status: layanan.status, createdAt: layanan.createdAt })
     .from(layanan)
     .orderBy(desc(layanan.createdAt))
     .limit(5)

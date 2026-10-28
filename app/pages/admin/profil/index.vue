@@ -790,6 +790,126 @@
             </div>
           </div>
         </div>
+
+        <!-- Section 9: Beranda -->
+        <div v-show="activeTab === 'beranda'" class="space-y-6">
+          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-[var(--border)]">
+              <h3 class="text-[14px] font-semibold">Statistik Beranda</h3>
+              <p class="text-[11.5px] text-[var(--text-muted)] mt-1">Ditampilkan di bawah hero. Maksimal 4 item.</p>
+            </div>
+            <div class="p-5 space-y-3">
+              <div v-for="(stat, idx) in beranda.stats" :key="idx" class="flex items-center gap-2">
+                <select v-model="stat.icon" class="w-32 h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none">
+                  <option value="school">Sekolah</option>
+                  <option value="students">Siswa</option>
+                  <option value="teacher">Guru</option>
+                  <option value="map">Wilayah</option>
+                  <option value="building">Gedung</option>
+                  <option value="chart">Lainnya</option>
+                </select>
+                <input v-model="stat.value" type="text" placeholder="5.842" class="w-28 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                <input v-model="stat.label" type="text" placeholder="Satuan Pendidikan" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.stats.splice(idx, 1)">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+              <button v-if="beranda.stats.length < 4" type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.stats.push({ icon: 'school', value: '', label: '' })">
+                + Tambah Statistik
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-[var(--border)]">
+              <h3 class="text-[14px] font-semibold">Sambutan Kepala Dinas</h3>
+              <p class="text-[11.5px] text-[var(--text-muted)] mt-1">Kosongkan untuk menyembunyikan bagian sambutan.</p>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Nama</label>
+                  <input v-model="beranda.sambutan.nama" type="text" placeholder="Nama kepala dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Jabatan</label>
+                  <input v-model="beranda.sambutan.jabatan" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Foto (URL atau ID media)</label>
+                  <input v-model="beranda.sambutan.foto_url" type="text" placeholder="https://... atau 12345" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Badge</label>
+                  <input v-model="beranda.sambutan.badge" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[12.5px] font-medium mb-1.5">Judul Sambutan</label>
+                <input v-model="beranda.sambutan.judul" type="text" placeholder="Membangun Pendidikan yang Berkarakter" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+              </div>
+              <div v-for="n in 3" :key="n">
+                <label class="block text-[12.5px] font-medium mb-1.5">Paragraf {{ n }}</label>
+                <textarea v-model="beranda.sambutan[`paragraf_${n}`]" rows="3" :placeholder="`Paragraf ${n}`" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none resize-y"></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Kota Tanda Tangan</label>
+                  <input v-model="beranda.sambutan.ttd_kota" type="text" placeholder="Kupang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Tanggal Tanda Tangan</label>
+                  <input v-model="beranda.sambutan.ttd_tanggal" type="text" placeholder="1 Januari 2026" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-[var(--border)]">
+              <h3 class="text-[14px] font-semibold">Mitra & Logo</h3>
+            </div>
+            <div class="p-5 space-y-3">
+              <div v-for="(m, idx) in beranda.mitra" :key="idx" class="flex items-center gap-2">
+                <input v-model="m.name" type="text" placeholder="Nama mitra" class="w-40 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                <input v-model="m.url" type="url" placeholder="https://..." class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                <input v-model="m.logo_url" type="text" placeholder="Logo URL / ID media" class="w-48 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.mitra.splice(idx, 1)">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+              <button type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.mitra.push({ name: '', url: '', logo_url: '' })">
+                + Tambah Mitra
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-[var(--border)]">
+              <h3 class="text-[14px] font-semibold">Tautan & Newsletter</h3>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">URL PPID</label>
+                  <input v-model="beranda.ppid_url" type="text" placeholder="/ppid" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">URL Lapor</label>
+                  <input v-model="beranda.lapor_url" type="text" placeholder="https://lapor.go.id" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[12.5px] font-medium mb-1.5">Judul Newsletter</label>
+                <input v-model="beranda.newsletter_title" type="text" placeholder="Dapatkan informasi terbaru" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+              </div>
+              <label class="flex items-center gap-2 text-[12.5px] cursor-pointer">
+                <input v-model="beranda.newsletter_enabled" type="checkbox" class="w-4 h-4" />
+                Aktifkan formulir newsletter di footer
+              </label>
+            </div>
+          </div>
+        </div>
       </main>
 
       <!-- RIGHT: Sidebar widgets -->
@@ -1124,6 +1244,35 @@ const branding = reactive({
 
 const socialMedia = ref<{ platform: string; url: string }[]>([])
 
+const beranda = reactive<{
+  stats: { icon: string; value: string; label: string }[]
+  sambutan: Record<string, any>
+  mitra: { name: string; url: string; logo_url: string }[]
+  ppid_url: string
+  lapor_url: string
+  newsletter_enabled: boolean
+  newsletter_title: string
+}>({
+  stats: [],
+  sambutan: {
+    nama: '',
+    jabatan: '',
+    badge: '',
+    foto_url: '',
+    judul: '',
+    paragraf_1: '',
+    paragraf_2: '',
+    paragraf_3: '',
+    ttd_kota: '',
+    ttd_tanggal: '',
+  },
+  mitra: [],
+  ppid_url: '',
+  lapor_url: '',
+  newsletter_enabled: true,
+  newsletter_title: '',
+})
+
 // --- Navigation ---
 const navItems = [
   { key: 'umum', number: 1, label: 'Informasi Umum', desc: 'Logo, nama & deskripsi' },
@@ -1134,6 +1283,7 @@ const navItems = [
   { key: 'kontak', number: 6, label: 'Kontak & Alamat', desc: 'Alamat, peta & jam' },
   { key: 'branding', number: 7, label: 'Info Website & Branding', desc: 'Domain, warna & SEO' },
   { key: 'sosmed', number: 8, label: 'Media Sosial', desc: 'Sosmed & link penting' },
+  { key: 'beranda', number: 9, label: 'Beranda', desc: 'Statistik, sambutan & mitra' },
 ]
 
 // --- Status ---
@@ -1163,6 +1313,7 @@ function takeSnapshot() {
     jamOperasional: JSON.stringify(jamOperasional.value),
     branding: { ...branding },
     socialMedia: JSON.stringify(socialMedia.value),
+    beranda: JSON.stringify(beranda),
     sejarahNarasi: sejarahNarasi.value,
     fotoSejarah: JSON.stringify(fotoSejarahList.value),
     baganUrl: baganUrl.value,
@@ -1298,6 +1449,29 @@ watch(settingsData, (v) => {
     try { socialMedia.value = JSON.parse(v.social_media_json) } catch { socialMedia.value = [] }
   }
 
+  if (v.home_stats_json) {
+    try {
+      const parsed = JSON.parse(v.home_stats_json)
+      beranda.stats = Array.isArray(parsed) ? parsed : []
+    } catch { beranda.stats = [] }
+  }
+  if (v.home_sambutan_json) {
+    try {
+      const parsed = JSON.parse(v.home_sambutan_json)
+      if (parsed && typeof parsed === 'object') Object.assign(beranda.sambutan, parsed)
+    } catch {}
+  }
+  if (v.home_mitra_json) {
+    try {
+      const parsed = JSON.parse(v.home_mitra_json)
+      beranda.mitra = Array.isArray(parsed) ? parsed : []
+    } catch { beranda.mitra = [] }
+  }
+  beranda.ppid_url = v.ppid_url ?? ''
+  beranda.lapor_url = v.lapor_url ?? ''
+  beranda.newsletter_title = v.newsletter_title ?? ''
+  beranda.newsletter_enabled = (v.newsletter_enabled ?? 'true') !== 'false'
+
   if (v.last_updated != null) lastUpdated.value = v.last_updated
   if (v.updated_by != null) updatedBy.value = v.updated_by
 }, { immediate: true })
@@ -1341,20 +1515,20 @@ function stripHtml(html: string): string {
 function moveMisiUp(idx: number) {
   if (idx <= 0) return
   const item = misiList.value.splice(idx, 1)[0]
-  misiList.value.splice(idx - 1, 0, item)
+  if (item !== undefined) misiList.value.splice(idx - 1, 0, item)
 }
 
 function moveMisiDown(idx: number) {
   if (idx >= misiList.value.length - 1) return
   const item = misiList.value.splice(idx, 1)[0]
-  misiList.value.splice(idx + 1, 0, item)
+  if (item !== undefined) misiList.value.splice(idx + 1, 0, item)
 }
 
 function getInitials(name: string): string {
   if (!name) return '?'
   const parts = name.trim().split(/\s+/)
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
+  if (parts.length === 1) return parts[0]?.charAt(0).toUpperCase() || '?'
+  return ((parts[0]?.charAt(0) || '') + (parts[parts.length - 1]?.charAt(0) || '')).toUpperCase()
 }
 
 // --- Logo Upload ---
@@ -1439,6 +1613,14 @@ async function saveAll() {
 
       social_media_json: JSON.stringify(socialMedia.value),
 
+      home_stats_json: JSON.stringify(beranda.stats),
+      home_sambutan_json: JSON.stringify(beranda.sambutan),
+      home_mitra_json: JSON.stringify(beranda.mitra),
+      ppid_url: beranda.ppid_url,
+      lapor_url: beranda.lapor_url,
+      newsletter_title: beranda.newsletter_title,
+      newsletter_enabled: beranda.newsletter_enabled ? 'true' : 'false',
+
       last_updated: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
     }
     await $fetch('/api/settings', { method: 'PUT', body: settingsBody })
@@ -1513,6 +1695,9 @@ async function saveAll() {
       // Check social media
       if (before.socialMedia !== JSON.stringify(socialMedia.value)) changes.push('Update media sosial')
 
+      // Check beranda
+      if (before.beranda !== JSON.stringify(beranda)) changes.push('Update konten beranda')
+
       // Check jam operasional
       if (before.jamOperasional !== JSON.stringify(jamOperasional.value)) changes.push('Update jam operasional')
     }
@@ -1577,7 +1762,7 @@ onMounted(async () => {
         onEnd: (evt: any) => {
           if (evt.oldIndex === undefined || evt.newIndex === undefined || evt.oldIndex === evt.newIndex) return
           const item = misiList.value.splice(evt.oldIndex, 1)[0]
-          misiList.value.splice(evt.newIndex, 0, item)
+          if (item !== undefined) misiList.value.splice(evt.newIndex, 0, item)
         },
       })
     }
