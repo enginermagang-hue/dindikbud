@@ -58,859 +58,958 @@
     <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
 
     <!-- 3-column layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr_340px] gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
       <!-- LEFT: Navigation sidebar -->
-      <aside class="lg:sticky lg:top-[88px] lg:self-start">
-        <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-          <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-            <span class="text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Navigasi Profil</span>
-            <span class="text-[11px] font-medium text-[var(--text-muted)]">{{ navItems.length }} Bagian</span>
-          </div>
-          <nav class="p-2 space-y-1">
-            <button
-              v-for="item in navItems"
-              :key="item.key"
-              type="button"
+      
+
+      <div>
+        <!-- MIDDLE: Form content -->
+        <!-- Horizontal tabs -->
+        <div class="mb-4 overflow-x-auto">
+          <div class="flex gap-2 whitespace-nowrap" role="tablist">
+            <button v-for="item in navItems" :key="item.key" type="button" role="tab"
+              :aria-selected="activeTab === item.key"
               @click="activeTab = item.key"
-              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors"
-              :class="activeTab === item.key
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-[var(--text)] hover:bg-[var(--surface-2)]'"
-            >
-              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[12px] font-bold shrink-0"
-                :class="activeTab === item.key ? 'bg-white/20 text-white' : 'bg-[var(--surface-2)] text-[var(--text-muted)]'">
-                {{ item.number }}
-              </span>
-              <div class="min-w-0">
-                <div class="text-[13px] font-medium truncate">{{ item.label }}</div>
-                <div class="text-[11px] truncate" :class="activeTab === item.key ? 'text-blue-100' : 'text-[var(--text-muted)]'">{{ item.desc }}</div>
-              </div>
+              class="px-4 py-2 rounded-xl text-[13px] font-medium transition-colors"
+              :class="activeTab === item.key ? 'bg-blue-600 text-white shadow-sm' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-2)]'">
+              {{ item.label }}
             </button>
-          </nav>
-        </div>
-      </aside>
-
-      <!-- MIDDLE: Form content -->
-      <main class="min-w-0">
-        <!-- Section 1: Informasi Umum -->
-        <div v-show="activeTab === 'umum'" class="space-y-6">
-          <!-- Logo Dinas -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <h3 class="text-[14px] font-semibold">Logo Dinas</h3>
-                  <p class="text-[12.5px] text-[var(--text-muted)] mt-0.5">Logo resmi akan tampil di header website, kop surat, dan favicon. Gunakan PNG transparan.</p>
-                </div>
-                <span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
-                  <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  Terverifikasi
-                </span>
-              </div>
-            </div>
-            <div class="p-5">
-              <div class="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6">
-                <!-- Logo preview + variants -->
-                <div class="space-y-4">
-                  <div class="flex items-start gap-4">
-                    <div class="w-24 h-24 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden">
-                      <img v-if="umum.logo_url" :src="umum.logo_url" alt="Logo" class="w-full h-full object-contain p-2" />
-                      <div v-else class="text-[20px] font-bold text-blue-600">NTT</div>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <div class="text-[14px] font-semibold">Logo Utama</div>
-                      <p class="text-[12px] text-[var(--text-muted)] mt-0.5">PNG transparan, max 2MB, 500×500px. Background putih akan otomatis dihapus.</p>
-                      <div class="flex items-center gap-2 mt-3">
-                        <input ref="logoFileInput" type="file" accept="image/*" class="hidden" @change="onLogoFileSelect" />
-                        <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700 disabled:opacity-50" :disabled="uploadingLogo" @click="triggerLogoUpload">
-                          <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                          {{ uploadingLogo ? 'Mengupload...' : 'Upload Logo Baru' }}
-                        </button>
-                        <button type="button" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium hover:bg-[var(--border)]" @click="umum.logo_url = ''">Hapus</button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-3 gap-3 mt-4">
-                    <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 text-center">
-                      <div class="w-10 h-10 rounded-lg bg-[var(--surface)] border border-[var(--border)] mx-auto flex items-center justify-center text-[11px] font-bold text-[var(--text-muted)]">32</div>
-                      <div class="text-[11.5px] font-medium mt-2">Favicon 32×32</div>
-                    </div>
-                    <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 text-center">
-                      <div class="w-10 h-10 rounded-lg bg-slate-900 mx-auto flex items-center justify-center text-[11px] font-bold text-white">putih</div>
-                      <div class="text-[11.5px] font-medium mt-2">Logo Putih (header gelap)</div>
-                    </div>
-                    <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 text-center">
-                      <div class="w-10 h-10 rounded-lg bg-[var(--surface)] border border-[var(--border)] mx-auto flex items-center justify-center text-[11px] font-bold text-[var(--text-muted)]">horiz</div>
-                      <div class="text-[11.5px] font-medium mt-2">Logo Horizontal (kop surat)</div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Persyaratan Logo + Preview di Header -->
-                <div class="space-y-4">
-                  <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-4">
-                    <div class="flex items-center gap-2 mb-2">
-                      <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
-                      <span class="text-[12.5px] font-semibold">Persyaratan Logo</span>
-                    </div>
-                    <ul class="space-y-1.5 text-[12px] text-[var(--text-secondary)]">
-                      <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Format PNG dengan transparansi</li>
-                      <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Resolusi minimal 500×500px</li>
-                      <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Ukuran file maksimal 2MB</li>
-                      <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Rasio 1:1 (kotak)</li>
-                    </ul>
-                  </div>
-                  <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-4">
-                    <div class="text-[12.5px] font-semibold mb-2">Preview di Header</div>
-                    <div class="bg-[var(--surface)] rounded-lg border border-[var(--border)] px-3 py-2 flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-lg bg-transparent flex items-center justify-center text-[var(--text-muted)] text-[10px] font-bold shrink-0 overflow-hidden">
-                        <img v-if="umum.logo_url" :src="umum.logo_url" class="w-full h-full object-contain" />
-                        <span v-else>NTT</span>
-                      </div>
-                      <div class="min-w-0">
-                        <div class="text-[12px] font-semibold truncate">{{ umum.singkatan || 'DISDIKBUD NTT' }}</div>
-                        <div class="text-[10px] text-[var(--text-muted)] truncate">{{ umum.tagline || 'Cerdas Berbudaya' }}</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Logo URL input -->
-              <div class="mt-5">
-                <label class="block text-[12.5px] font-medium mb-1.5">Logo Dinas (URL gambar)</label>
-                <input v-model="umum.logo_url" type="url" placeholder="https://..."
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Identitas Resmi -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Identitas Resmi</h3>
-            </div>
-            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="sm:col-span-2">
-                <label class="block text-[12.5px] font-medium mb-1.5">Nama Resmi Dinas</label>
-                <input v-model="umum.nama_resmi" type="text" placeholder="Dinas Pendidikan dan Kebudayaan Provinsi Nusa Tenggara Timur"
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-                <p class="text-[11px] text-[var(--text-muted)] mt-1">Sesuai Pergub NTT No. 45/2023</p>
-              </div>
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">Singkatan</label>
-                <input v-model="umum.singkatan" type="text" placeholder="Disdikbud NTT"
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-              </div>
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">Tahun Berdiri</label>
-                <input v-model.number="umum.tahun_berdiri" type="number" placeholder="1958"
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[12.5px] font-medium mb-1.5">Slogan / Tagline</label>
-                <input v-model="umum.tagline" type="text" placeholder="Cerdas Berbudaya, NTT Maju Sejahtera"
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-                <div class="text-[11px] text-[var(--text-muted)] mt-1 text-right">{{ (umum.tagline || '').length }} / 80</div>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[12.5px] font-medium mb-1.5">Deskripsi Singkat (untuk footer website)</label>
-                <textarea v-model="umum.deskripsi_pendek" rows="3" placeholder="Deskripsi singkat dinas..."
-                  class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
-                <div class="flex items-center justify-between text-[11px] mt-1">
-                  <span class="text-[var(--text-muted)]">{{ (umum.deskripsi_pendek || '').length }} karakter</span>
-                  <span class="text-[var(--text-muted)]">Ideal 150-200 karakter</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
-        <!-- Section 2: Visi & Misi -->
-        <div v-show="activeTab === 'visi'" class="space-y-6">
-          <!-- Visi Dinas -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Visi Dinas</h3>
-              <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Rumusan visi harus selaras dengan RPJMD Provinsi NTT 2025-2030</p>
-            </div>
-            <div class="p-5 space-y-3">
-              <AdminRichTextEditor v-model="profil.visi" />
-              <div class="flex items-center justify-between text-[11.5px]">
-                <span class="text-[var(--text-muted)]">{{ stripHtml(profil.visi).length }} / 500</span>
-              </div>
-              <p class="text-[11.5px] text-[var(--text-muted)]">
-                <strong>Tips visi yang baik:</strong> Singkat, inspiratif, berorientasi masa depan, mencerminkan jati diri NTT (cerdas & berbudaya), mudah diingat masyarakat.
-              </p>
-            </div>
-          </div>
-
-          <!-- Misi Dinas -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-              <h3 class="text-[14px] font-semibold">Misi Dinas ({{ misiList.length }})</h3>
-              <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                @click="misiList.push('')">
-                + Tambah Misi
-              </button>
-            </div>
-            <div class="p-5 space-y-3" ref="misiListEl">
-              <div v-for="(misi, idx) in misiList" :key="idx" class="flex items-start gap-3 misi-item">
-                <span class="misi-drag-handle w-7 h-7 rounded-full bg-blue-600 text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-1 cursor-grab active:cursor-grabbing">{{ idx + 1 }}</span>
-                <textarea v-model="misiList[idx]" rows="2" placeholder="Tulis misi..."
-                  class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
-                <div class="flex items-center gap-1 shrink-0 mt-1">
-                  <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Naik" @click="moveMisiUp(idx)" :disabled="idx === 0">
-                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-                  </button>
-                  <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Turun" @click="moveMisiDown(idx)" :disabled="idx === misiList.length - 1">
-                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                  </button>
-                  <button type="button" class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="misiList.splice(idx, 1)">
-                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                  </button>
-                </div>
-              </div>
-              <div v-if="!misiList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
-                Belum ada misi. Klik "+ Tambah Misi" untuk menambahkan.
-              </div>
-            </div>
-          </div>
-
-          <!-- Tujuan Strategis -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Tujuan Strategis</h3>
-            </div>
-            <div class="p-5">
-              <textarea v-model="tujuanStrategis" rows="3" placeholder="Meningkatkan kualitas SDM NTT melalui pendidikan bermutu dan kebudayaan yang lestari."
-                class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
-            </div>
-          </div>
-
-          <!-- Sasaran Strategis -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Sasaran Strategis</h3>
-            </div>
-            <div class="p-5">
-              <textarea v-model="sasaranStrategis" rows="3" placeholder="IPM pendidikan meningkat, angka partisipasi kasar naik 5%, 100% sekolah terakreditasi B, dan 50 sanggar budaya aktif."
-                class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 3: Sejarah Dinas -->
-        <div v-show="activeTab === 'sejarah'" class="space-y-6">
-          <!-- Narasi Sejarah Dinas -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Narasi Sejarah Dinas</h3>
-            </div>
-            <div class="p-5">
-              <AdminRichTextEditor v-model="sejarahNarasi" />
-            </div>
-          </div>
-
-          <!-- Timeline Sejarah -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-              <h3 class="text-[14px] font-semibold">Timeline Sejarah</h3>
-              <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                @click="sejarahList.push({ tahun: new Date().getFullYear(), judul: '', deskripsi: '' })">
-                + Tambah Tahun
-              </button>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(item, idx) in sejarahList" :key="idx" class="border border-[var(--border)] rounded-xl p-3">
-                <div class="grid grid-cols-1 sm:grid-cols-[80px_1fr] gap-3">
-                  <input v-model.number="item.tahun" type="number" placeholder="Tahun"
-                    class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  <div class="flex flex-col gap-2">
-                    <input v-model="item.judul" type="text" placeholder="Judul peristiwa"
-                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                    <input v-model="item.deskripsi" type="text" placeholder="Deskripsi singkat"
-                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  </div>
-                </div>
-                <button type="button" class="mt-1.5 w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" @click="sejarahList.splice(idx, 1)">
-                  <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                </button>
-              </div>
-              <div v-if="!sejarahList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
-                Belum ada timeline. Klik "+ Tambah Tahun" untuk menambahkan.
-              </div>
-            </div>
-          </div>
-
-          <!-- Foto Sejarah -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-              <h3 class="text-[14px] font-semibold">Foto Sejarah</h3>
-              <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                @click="triggerFotoSejarahUpload">
-                Upload Foto
-              </button>
-            </div>
-            <div class="p-5">
-              <div class="grid grid-cols-3 gap-3">
-                <div v-for="(foto, idx) in fotoSejarahList" :key="idx" class="relative aspect-square rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-2)]">
-                  <img :src="foto" alt="Foto Sejarah" class="w-full h-full object-cover" />
-                  <button type="button" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-black/60 text-white flex items-center justify-center hover:bg-black/80" @click="fotoSejarahList.splice(idx, 1)">
-                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                  </button>
-                </div>
-                <div v-if="fotoSejarahList.length < 3" class="aspect-square rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center cursor-pointer hover:border-blue-400 transition-colors"
-                  @click="triggerFotoSejarahUpload">
-                  <svg class="w-8 h-8 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                </div>
-              </div>
-              <p v-if="!fotoSejarahList.length" class="text-[12px] text-[var(--text-muted)] mt-2 text-center">Belum ada foto. Klik "Upload Foto" untuk menambahkan.</p>
-              <input ref="fotoSejarahFileInput" type="file" accept="image/*" class="hidden" @change="onFotoSejarahFileSelect" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 4: Struktur Organisasi -->
-        <div v-show="activeTab === 'struktur'" class="space-y-6">
-          <!-- Bagan Struktur Organisasi -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Bagan Struktur Organisasi</h3>
-              <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Bagan Struktur Organisasi Disdikbud NTT</p>
-            </div>
-            <div class="p-5">
-              <div class="flex items-center gap-2 text-[11.5px] text-[var(--text-muted)] mb-3">
-                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                PNG/JPG 2000×1200px • Max 5MB
-              </div>
-              <div :id="baganUploaderId" :data-hs-file-upload="baganUploaderConfig" class="mb-4">
-                <!-- Preview (hidden by default) -->
-                <div data-hs-file-upload-preview class="hidden">
-                  <div class="relative p-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl mb-2">
-                    <img class="w-full h-48 object-cover rounded-lg" src="data:," alt="" data-dz-thumbnail />
-                    <div class="flex items-center justify-between mt-1">
-                      <span class="text-xs text-[var(--text-muted)] truncate"><span data-hs-file-upload-file-name></span></span>
-                      <button type="button" class="text-[var(--text-muted)] hover:text-red-500" data-hs-file-upload-remove aria-label="Hapus">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                      </button>
-                    </div>
-                    <!-- Progress bar -->
-                    <div class="flex w-full h-1.5 bg-[var(--surface-2)] rounded-full overflow-hidden mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-hs-file-upload-progress-bar>
-                      <div class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition-all duration-500 hs-file-upload-complete:bg-emerald-500" style="width: 0" data-hs-file-upload-progress-bar-pane></div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Trigger area -->
-                <div class="cursor-pointer p-6 flex justify-center bg-[var(--surface-2)] border-2 border-dashed border-[var(--border)] rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
-                  <div class="text-center text-sm text-[var(--text-secondary)]">
-                    <svg class="w-8 h-8 mx-auto text-[var(--text-muted)] mb-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                    <span class="font-medium text-blue-600">Pilih file bagan</span> atau drag & drop
-                    <p class="text-[11px] text-[var(--text-muted)] mt-1">PNG/JPG, max 5MB, 2000×1200px</p>
-                  </div>
-                </div>
-                <div class="mt-2 empty:mt-0" data-hs-file-upload-previews></div>
-              </div>
-              <div class="flex items-center gap-2 mb-4">
-                <button v-if="baganUrl" type="button" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-[var(--border)]" @click="zoomBagan = true">
-                  🔍 Zoom
-                </button>
-                <button v-if="baganUrl" type="button" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-[var(--border)]" @click="resetBagan">
-                  ✏️ Ganti Gambar
-                </button>
-              </div>
-              <div v-if="baganUrl" class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-2)]">
-                <img :src="baganUrl" alt="Bagan Struktur Organisasi" class="w-full h-auto object-contain max-h-[400px]" />
-              </div>
-              <div v-else class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-2)] p-8 text-center">
-                <svg class="w-10 h-10 mx-auto text-[var(--text-muted)] mb-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L7 21"/></svg>
-                <p class="text-[12.5px] text-[var(--text-muted)]">Belum ada bagan. Klik "Upload Bagan Baru" untuk menambahkan.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Daftar Pejabat -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-              <h3 class="text-[14px] font-semibold">Daftar Pejabat ({{ strukturList.length }})</h3>
-              <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                @click="openAddPejabat">
-                + Tambah Pejabat
-              </button>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(item, idx) in strukturList" :key="idx" class="border border-[var(--border)] rounded-xl p-4">
-                <div class="flex items-start gap-3">
-                  <!-- Avatar -->
-                  <div class="w-12 h-12 rounded-full bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden">
-                    <img v-if="item.foto_url" :src="item.foto_url" :alt="item.nama" class="w-full h-full object-cover" />
-                    <span v-else class="text-[14px] font-bold text-[var(--text-muted)]">{{ getInitials(item.nama) }}</span>
-                  </div>
-                  <div class="flex-1 min-w-0 space-y-1">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-[13px] font-semibold text-[var(--text)]">{{ item.nama || 'Nama belum diisi' }}</span>
-                      <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ item.status || 'Aktif' }}
-                      </span>
-                      <span class="text-[11px] text-[var(--text-muted)]">Tampil di web</span>
-                    </div>
-                    <div class="text-[12px] text-[var(--text-secondary)]">{{ item.jabatan || 'Jabatan belum diisi' }}</div>
-                    <div class="flex items-center gap-3 text-[11.5px] text-[var(--text-muted)] flex-wrap">
-                      <span v-if="item.nip">NIP: {{ item.nip }}</span>
-                      <span v-if="item.periode">{{ item.periode }}</span>
-                    </div>
-                    <label class="flex items-center gap-2 text-[12px] font-medium cursor-pointer">
-                      <input v-model="item.tampil" type="checkbox" class="w-3.5 h-3.5 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" />
-                      Tampil
-                    </label>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openEditPejabat(item, idx)">
-                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                    </button>
-                    <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="strukturList.splice(idx, 1)">
-                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div v-if="!strukturList.length" class="text-center py-6 text-[12.5px] text-[var(--text-muted)]">
-                Belum ada pejabat. Klik "+ Tambah Pejabat" untuk menambahkan.
-              </div>
-            </div>
-          </div>
-
-          <!-- Modal -->
-          <AdminStrukturPejabatModal ref="pejabatModal" @saved="onPejabatSaved" />
-
-          <!-- Zoom modal for bagan -->
-          <div v-if="zoomBagan" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" @click="zoomBagan = false">
-            <img :src="baganUrl" alt="Bagan Struktur Organisasi" class="max-w-full max-h-full object-contain" />
-          </div>
-        </div>
-
-
-        <!-- Section 5: Tugas & Fungsi -->
-        <div v-show="activeTab === 'tugas'" class="space-y-6">
-          <!-- Tugas Pokok -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Tugas Pokok</h3>
-            </div>
-            <div class="p-5">
-              <textarea v-model="tugasPokok" rows="4" placeholder="Melaksanakan urusan pemerintahan daerah di bidang pendidikan..."
-                class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
-            </div>
-          </div>
-
-          <!-- Fungsi Dinas -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-              <h3 class="text-[14px] font-semibold">Fungsi Dinas ({{ fungsiList.length }})</h3>
-              <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                @click="fungsiList.push('')">
-                + Tambah Fungsi
-              </button>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(fungsi, idx) in fungsiList" :key="idx" class="flex items-start gap-3">
-                <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-1">{{ idx + 1 }}</span>
-                <textarea v-model="fungsiList[idx]" rows="2" placeholder="Tulis fungsi..."
-                  class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
-                <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0 mt-1" @click="fungsiList.splice(idx, 1)">
-                  <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                </button>
-              </div>
-              <div v-if="!fungsiList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
-                Belum ada fungsi. Klik "+ Tambah Fungsi" untuk menambahkan.
-              </div>
-            </div>
-          </div>
-
-          <!-- Dasar Hukum -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-              <h3 class="text-[14px] font-semibold">Dasar Hukum</h3>
-              <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                @click="openAddDasarHukum">
-                + Tambah Peraturan
-              </button>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(item, idx) in dasarHukumList" :key="idx" class="border border-[var(--border)] rounded-xl p-4">
+        <main class="min-w-0">
+          <!-- Section 1: Informasi Umum -->
+          <div v-show="activeTab === 'umum'" class="space-y-6">
+            <!-- Logo Dinas -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
                 <div class="flex items-start justify-between gap-3">
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-[13px] font-semibold text-[var(--text)]">{{ item.nama }}</span>
-                      <span class="text-[12px] text-[var(--text-muted)]">/</span>
-                      <span class="text-[12px] text-[var(--text-muted)]">{{ item.tahun }}</span>
-                    </div>
-                    <p class="text-[12px] text-[var(--text-secondary)] mt-1">{{ item.deskripsi }}</p>
+                  <div>
+                    <h3 class="text-[14px] font-semibold">Logo Dinas</h3>
+                    <p class="text-[12.5px] text-[var(--text-muted)] mt-0.5">Logo resmi akan tampil di header website, kop surat, dan favicon. Gunakan PNG transparan.</p>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openEditDasarHukum(item, idx)">
-                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                    </button>
-                    <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="dasarHukumList.splice(idx, 1)">
-                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                    </button>
-                  </div>
+                  <span class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+                    <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Terverifikasi
+                  </span>
                 </div>
               </div>
-              <div v-if="!dasarHukumList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
-                Belum ada peraturan. Klik "+ Tambah Peraturan" untuk menambahkan.
-              </div>
-            </div>
-          </div>
-
-          <!-- Upload Dokumen Tupoksi -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Upload Dokumen Tupoksi (PDF Pergub)</h3>
-            </div>
-            <div class="p-5 space-y-3">
-              <!-- Upload area -->
-              <div :id="tupoksiUploaderId" :data-hs-file-upload="tupoksiUploaderConfig">
-                <div data-hs-file-upload-preview class="hidden">
-                  <div class="relative p-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl mb-2">
-                    <div class="flex items-center gap-2">
-                      <div class="w-8 h-8 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 1-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <div class="p-5">
+                <div class="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-6">
+                  <!-- Logo preview + variants -->
+                  <div class="space-y-4">
+                    <div class="flex items-start gap-4">
+                      <div class="w-24 h-24 rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden">
+                        <img v-if="umum.logo_url" :src="umum.logo_url" alt="Logo" class="w-full h-full object-contain p-2" />
+                        <div v-else class="text-[20px] font-bold text-blue-600">NTT</div>
                       </div>
                       <div class="flex-1 min-w-0">
-                        <span class="text-[12px] font-medium truncate block"><span data-hs-file-upload-file-name></span></span>
+                        <div class="text-[14px] font-semibold">Logo Utama</div>
+                        <p class="text-[12px] text-[var(--text-muted)] mt-0.5">PNG transparan, max 2MB, 500×500px. Background putih akan otomatis dihapus.</p>
+                        <div class="flex items-center gap-2 mt-3">
+                          <input ref="logoFileInput" type="file" accept="image/*" class="hidden" @change="onLogoFileSelect" />
+                          <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700 disabled:opacity-50" :disabled="uploadingLogo" @click="triggerLogoUpload">
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            {{ uploadingLogo ? 'Mengupload...' : 'Upload Logo Baru' }}
+                          </button>
+                          <button type="button" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium hover:bg-[var(--border)]" @click="umum.logo_url = ''">Hapus</button>
+                        </div>
                       </div>
-                      <button type="button" class="text-[var(--text-muted)] hover:text-red-500" data-hs-file-upload-remove aria-label="Hapus">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                      </button>
                     </div>
-                    <!-- Progress bar -->
-                    <div class="flex w-full h-1.5 bg-[var(--surface-2)] rounded-full overflow-hidden mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-hs-file-upload-progress-bar>
-                      <div class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition-all duration-500 hs-file-upload-complete:bg-emerald-500" style="width: 0" data-hs-file-upload-progress-bar-pane></div>
+                    <div class="grid grid-cols-3 gap-3 mt-4">
+                      <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 text-center">
+                        <div class="w-10 h-10 rounded-lg bg-[var(--surface)] border border-[var(--border)] mx-auto flex items-center justify-center text-[11px] font-bold text-[var(--text-muted)]">32</div>
+                        <div class="text-[11.5px] font-medium mt-2">Favicon 32×32</div>
+                      </div>
+                      <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 text-center">
+                        <div class="w-10 h-10 rounded-lg bg-slate-900 mx-auto flex items-center justify-center text-[11px] font-bold text-white">putih</div>
+                        <div class="text-[11.5px] font-medium mt-2">Logo Putih (header gelap)</div>
+                      </div>
+                      <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 text-center">
+                        <div class="w-10 h-10 rounded-lg bg-[var(--surface)] border border-[var(--border)] mx-auto flex items-center justify-center text-[11px] font-bold text-[var(--text-muted)]">horiz</div>
+                        <div class="text-[11.5px] font-medium mt-2">Logo Horizontal (kop surat)</div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Persyaratan Logo + Preview di Header -->
+                  <div class="space-y-4">
+                    <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-4">
+                      <div class="flex items-center gap-2 mb-2">
+                        <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+                        <span class="text-[12.5px] font-semibold">Persyaratan Logo</span>
+                      </div>
+                      <ul class="space-y-1.5 text-[12px] text-[var(--text-secondary)]">
+                        <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Format PNG dengan transparansi</li>
+                        <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Resolusi minimal 500×500px</li>
+                        <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Ukuran file maksimal 2MB</li>
+                        <li class="flex items-start gap-2"><span class="text-[var(--text-muted)] mt-0.5">•</span>Rasio 1:1 (kotak)</li>
+                      </ul>
+                    </div>
+                    <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-4">
+                      <div class="text-[12.5px] font-semibold mb-2">Preview di Header</div>
+                      <div class="bg-[var(--surface)] rounded-lg border border-[var(--border)] px-3 py-2 flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-transparent flex items-center justify-center text-[var(--text-muted)] text-[10px] font-bold shrink-0 overflow-hidden">
+                          <img v-if="umum.logo_url" :src="umum.logo_url" class="w-full h-full object-contain" />
+                          <span v-else>NTT</span>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="text-[12px] font-semibold truncate">{{ umum.singkatan || 'DISDIKBUD NTT' }}</div>
+                          <div class="text-[10px] text-[var(--text-muted)] truncate">{{ umum.tagline || 'Cerdas Berbudaya' }}</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-                <!-- Trigger area -->
-                <div class="border-2 border-dashed border-[var(--border)] rounded-xl p-4 flex items-center justify-center gap-2 text-[13px] text-[var(--text-muted)] cursor-pointer hover:border-blue-400 hover:text-blue-600 transition-colors" data-hs-file-upload-trigger data-allow-mismatch="class">
-                  <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                  Upload Dokumen Tupoksi (PDF Pergub)
-                </div>
-                <div class="mt-2 empty:mt-0" data-hs-file-upload-previews></div>
-              </div>
 
-              <!-- List of uploaded documents -->
-              <div v-if="dokumenTupoksiList.length" class="space-y-2">
-                <div v-for="(doc, idx) in dokumenTupoksiList" :key="idx" class="flex items-center gap-3 p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)]">
-                  <div class="w-9 h-9 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 1-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <!-- Logo URL input -->
+                <div class="mt-5">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Logo Dinas (URL gambar)</label>
+                  <input v-model="umum.logo_url" type="url" placeholder="https://..."
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Identitas Resmi -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Identitas Resmi</h3>
+              </div>
+              <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Nama Resmi Dinas</label>
+                  <input v-model="umum.nama_resmi" type="text" placeholder="Dinas Pendidikan dan Kebudayaan Provinsi Nusa Tenggara Timur"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                  <p class="text-[11px] text-[var(--text-muted)] mt-1">Sesuai Pergub NTT No. 45/2023</p>
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Singkatan</label>
+                  <input v-model="umum.singkatan" type="text" placeholder="Disdikbud NTT"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Tahun Berdiri</label>
+                  <input v-model.number="umum.tahun_berdiri" type="number" placeholder="1958"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Slogan / Tagline</label>
+                  <input v-model="umum.tagline" type="text" placeholder="Cerdas Berbudaya, NTT Maju Sejahtera"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                  <div class="text-[11px] text-[var(--text-muted)] mt-1 text-right">{{ (umum.tagline || '').length }} / 80</div>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Deskripsi Singkat (untuk footer website)</label>
+                  <textarea v-model="umum.deskripsi_pendek" rows="3" placeholder="Deskripsi singkat dinas..."
+                    class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+                  <div class="flex items-center justify-between text-[11px] mt-1">
+                    <span class="text-[var(--text-muted)]">{{ (umum.deskripsi_pendek || '').length }} karakter</span>
+                    <span class="text-[var(--text-muted)]">Ideal 150-200 karakter</span>
                   </div>
-                  <div class="flex-1 min-w-0">
-                    <div class="text-[12.5px] font-medium truncate">{{ doc.name || 'Dokumen Tupoksi' }}</div>
-                    <a v-if="doc.url" :href="doc.url" target="_blank" class="text-[11px] text-blue-600 hover:underline truncate block">{{ doc.url }}</a>
-                  </div>
-                  <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="dokumenTupoksiList.splice(idx, 1)">
-                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                  </button>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Modal -->
-          <AdminDasarHukumModal ref="dasarHukumModal" @saved="onDasarHukumSaved" />
-        </div
-
-        <!-- Section 6: Kontak & Alamat -->
-        <div v-show="activeTab === 'kontak'" class="space-y-6">
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Kontak & Alamat</h3>
+          <!-- Section 2: Visi & Misi -->
+          <div v-show="activeTab === 'visi'" class="space-y-6">
+            <!-- Visi Dinas -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Visi Dinas</h3>
+                <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Rumusan visi harus selaras dengan RPJMD Provinsi NTT 2025-2030</p>
+              </div>
+              <div class="p-5 space-y-3">
+                <AdminRichTextEditor v-model="profil.visi" />
+                <div class="flex items-center justify-between text-[11.5px]">
+                  <span class="text-[var(--text-muted)]">{{ stripHtml(profil.visi).length }} / 500</span>
+                </div>
+                <p class="text-[11.5px] text-[var(--text-muted)]">
+                  <strong>Tips visi yang baik:</strong> Singkat, inspiratif, berorientasi masa depan, mencerminkan jati diri NTT (cerdas & berbudaya), mudah diingat masyarakat.
+                </p>
+              </div>
             </div>
-            <div class="p-5 space-y-4">
-              <!-- Alamat & Koordinat -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                  <label class="block text-[12.5px] font-medium mb-1.5">Alamat Lengkap</label>
-                  <textarea v-model="kontak.alamat" rows="2" placeholder="Jl. Contoh No. 1, Kota"
-                    class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+
+            <!-- Misi Dinas -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Misi Dinas ({{ misiList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="misiList.push('')">
+                  + Tambah Misi
+                </button>
+              </div>
+              <div class="p-5 space-y-3" ref="misiListEl">
+                <div v-for="(misi, idx) in misiList" :key="idx" class="flex items-start gap-3 misi-item">
+                  <span class="misi-drag-handle w-7 h-7 rounded-full bg-blue-600 text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-1 cursor-grab active:cursor-grabbing">{{ idx + 1 }}</span>
+                  <textarea v-model="misiList[idx]" rows="2" placeholder="Tulis misi..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+                  <div class="flex items-center gap-1 shrink-0 mt-1">
+                    <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Naik" @click="moveMisiUp(idx)" :disabled="idx === 0">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+                    </button>
+                    <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Turun" @click="moveMisiDown(idx)" :disabled="idx === misiList.length - 1">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <button type="button" class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="misiList.splice(idx, 1)">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Latitude</label>
-                  <input v-model="kontak.koordinat_lat" type="text" placeholder="-7.7975"
-                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Longitude</label>
-                  <input v-model="kontak.koordinat_lng" type="text" placeholder="110.3733"
-                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-[12.5px] font-medium mb-1.5">Google Maps Embed URL</label>
-                  <input v-model="kontak.maps_embed_url" type="url" placeholder="<iframe src=... />"
-                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div v-if="kontak.maps_embed_url" class="sm:col-span-2">
-                  <div class="rounded-xl overflow-hidden border border-[var(--border)] h-48" v-html="kontak.maps_embed_url"></div>
+                <div v-if="!misiList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada misi. Klik "+ Tambah Misi" untuk menambahkan.
                 </div>
               </div>
+            </div>
 
-              <!-- Kontak Resmi -->
-              <div class="pt-4 border-t border-[var(--border)]">
-                <h4 class="text-[13px] font-semibold mb-3">Kontak Resmi</h4>
+            <!-- Tujuan Strategis -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Tujuan Strategis</h3>
+              </div>
+              <div class="p-5">
+                <textarea v-model="tujuanStrategis" rows="3" placeholder="Meningkatkan kualitas SDM NTT melalui pendidikan bermutu dan kebudayaan yang lestari."
+                  class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+              </div>
+            </div>
+
+            <!-- Budaya Kerja ASN -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Budaya Kerja ASN ({{ budayaKerjaList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="budayaKerjaList.push({ nomor: budayaKerjaList.length + 1, teks: '', deskripsi: '' })">
+                  + Tambah
+                </button>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(item, idx) in budayaKerjaList" :key="idx" class="border border-[var(--border)] rounded-xl p-3">
+                  <div class="flex items-start gap-3">
+                    <input v-model.number="item.nomor" type="number" placeholder="No" class="w-14 h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none shrink-0" />
+                    <div class="flex-1 space-y-2">
+                      <input v-model="item.teks" type="text" placeholder="Nama nilai (mis. Berakhlak)"
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <textarea v-model="item.deskripsi" rows="2" placeholder="Deskripsi singkat"
+                        class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none resize-y"></textarea>
+                    </div>
+                    <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0 mt-1" @click="budayaKerjaList.splice(idx, 1)">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div v-if="!budayaKerjaList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada nilai budaya kerja. Klik "+ Tambah" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
+            <!-- Peta Jalan Strategi -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Peta Jalan Strategi</h3>
+                <p class="text-[12px] text-[var(--text-muted)] mt-0.5">HTML (dapat berisi gambar/diagram). Tampil di halaman Visi & Misi publik.</p>
+              </div>
+              <div class="p-5">
+                <textarea v-model="petaJalanStrategis" rows="6" placeholder="<p>Isi peta jalan strategi di sini, dapat berupa HTML...</p>"
+                  class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y font-mono"></textarea>
+              </div>
+            </div>
+
+            <!-- URL Renstra -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">URL Dokumen Renstra (PDF)</h3>
+              </div>
+              <div class="p-5">
+                <input v-model="renstraUrl" type="url" placeholder="https://.../renstra-2024-2029.pdf"
+                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Sejarah Dinas -->
+          <div v-show="activeTab === 'sejarah'" class="space-y-6">
+            <!-- Narasi Sejarah Dinas -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Narasi Sejarah Dinas</h3>
+              </div>
+              <div class="p-5">
+                <AdminRichTextEditor v-model="sejarahNarasi" />
+              </div>
+            </div>
+
+            <!-- Timeline Sejarah -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Timeline Sejarah</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="sejarahList.push({ tahun: new Date().getFullYear(), judul: '', deskripsi: '' })">
+                  + Tambah Tahun
+                </button>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(item, idx) in sejarahList" :key="idx" class="border border-[var(--border)] rounded-xl p-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-[80px_1fr] gap-3">
+                    <input v-model.number="item.tahun" type="number" placeholder="Tahun"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <div class="flex flex-col gap-2">
+                      <input v-model="item.judul" type="text" placeholder="Judul peristiwa"
+                        class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <input v-model="item.deskripsi" type="text" placeholder="Deskripsi singkat"
+                        class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                  </div>
+                  <button type="button" class="mt-1.5 w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" @click="sejarahList.splice(idx, 1)">
+                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>
+                </div>
+                <div v-if="!sejarahList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada timeline. Klik "+ Tambah Tahun" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
+            <!-- Foto Sejarah -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Foto Sejarah</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="triggerFotoSejarahUpload">
+                  Upload Foto
+                </button>
+              </div>
+              <div class="p-5">
+                <div class="grid grid-cols-3 gap-3">
+                  <div v-for="(foto, idx) in fotoSejarahList" :key="idx" class="relative aspect-square rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-2)]">
+                    <img :src="foto" alt="Foto Sejarah" class="w-full h-full object-cover" />
+                    <button type="button" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-black/60 text-white flex items-center justify-center hover:bg-black/80" @click="fotoSejarahList.splice(idx, 1)">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                    </button>
+                  </div>
+                  <div v-if="fotoSejarahList.length < 3" class="aspect-square rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center cursor-pointer hover:border-blue-400 transition-colors"
+                    @click="triggerFotoSejarahUpload">
+                    <svg class="w-8 h-8 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                  </div>
+                </div>
+                <p v-if="!fotoSejarahList.length" class="text-[12px] text-[var(--text-muted)] mt-2 text-center">Belum ada foto. Klik "Upload Foto" untuk menambahkan.</p>
+                <input ref="fotoSejarahFileInput" type="file" accept="image/*" class="hidden" @change="onFotoSejarahFileSelect" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Struktur Organisasi -->
+          <div v-show="activeTab === 'struktur'" class="space-y-6">
+            <!-- Bagan Struktur Organisasi -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Bagan Struktur Organisasi</h3>
+                <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Bagan Struktur Organisasi Disdikbud NTT</p>
+              </div>
+              <div class="p-5">
+                <div class="flex items-center gap-2 text-[11.5px] text-[var(--text-muted)] mb-3">
+                  <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  PNG/JPG 2000×1200px • Max 5MB
+                </div>
+                <div :id="baganUploaderId" :data-hs-file-upload="baganUploaderConfig" class="mb-4">
+                  <!-- Preview (hidden by default) -->
+                  <div data-hs-file-upload-preview class="hidden">
+                    <div class="relative p-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl mb-2">
+                      <img class="w-full h-48 object-cover rounded-lg" src="data:," alt="" data-dz-thumbnail />
+                      <div class="flex items-center justify-between mt-1">
+                        <span class="text-xs text-[var(--text-muted)] truncate"><span data-hs-file-upload-file-name></span></span>
+                        <button type="button" class="text-[var(--text-muted)] hover:text-red-500" data-hs-file-upload-remove aria-label="Hapus">
+                          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                        </button>
+                      </div>
+                      <!-- Progress bar -->
+                      <div class="flex w-full h-1.5 bg-[var(--surface-2)] rounded-full overflow-hidden mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-hs-file-upload-progress-bar>
+                        <div class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition-all duration-500 hs-file-upload-complete:bg-emerald-500" style="width: 0" data-hs-file-upload-progress-bar-pane></div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Trigger area -->
+                  <div class="cursor-pointer p-6 flex justify-center bg-[var(--surface-2)] border-2 border-dashed border-[var(--border)] rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
+                    <div class="text-center text-sm text-[var(--text-secondary)]">
+                      <svg class="w-8 h-8 mx-auto text-[var(--text-muted)] mb-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                      <span class="font-medium text-blue-600">Pilih file bagan</span> atau drag & drop
+                      <p class="text-[11px] text-[var(--text-muted)] mt-1">PNG/JPG, max 5MB, 2000×1200px</p>
+                    </div>
+                  </div>
+                  <div class="mt-2 empty:mt-0" data-hs-file-upload-previews></div>
+                </div>
+                <div class="flex items-center gap-2 mb-4">
+                  <button v-if="baganUrl" type="button" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-[var(--border)]" @click="zoomBagan = true">
+                    🔍 Zoom
+                  </button>
+                  <button v-if="baganUrl" type="button" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-[var(--border)]" @click="resetBagan">
+                    ✏️ Ganti Gambar
+                  </button>
+                </div>
+                <div v-if="baganUrl" class="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-2)]">
+                  <img :src="baganUrl" alt="Bagan Struktur Organisasi" class="w-full h-auto object-contain max-h-[400px]" />
+                </div>
+                <div v-else class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-2)] p-8 text-center">
+                  <svg class="w-10 h-10 mx-auto text-[var(--text-muted)] mb-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L7 21"/></svg>
+                  <p class="text-[12.5px] text-[var(--text-muted)]">Belum ada bagan. Klik "Upload Bagan Baru" untuk menambahkan.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daftar Pejabat -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Daftar Pejabat ({{ strukturList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="openAddPejabat">
+                  + Tambah Pejabat
+                </button>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(item, idx) in strukturList" :key="idx" class="border border-[var(--border)] rounded-xl p-4">
+                  <div class="flex items-start gap-3">
+                    <!-- Avatar -->
+                    <div class="w-12 h-12 rounded-full bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden">
+                      <img v-if="item.foto_url" :src="item.foto_url" :alt="item.nama" class="w-full h-full object-cover" />
+                      <span v-else class="text-[14px] font-bold text-[var(--text-muted)]">{{ getInitials(item.nama) }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[13px] font-semibold text-[var(--text)]">{{ item.nama || 'Nama belum diisi' }}</span>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                          {{ item.status || 'Aktif' }}
+                        </span>
+                        <span class="text-[11px] text-[var(--text-muted)]">Tampil di web</span>
+                      </div>
+                      <div class="text-[12px] text-[var(--text-secondary)]">{{ item.jabatan || 'Jabatan belum diisi' }}</div>
+                      <div class="flex items-center gap-3 text-[11.5px] text-[var(--text-muted)] flex-wrap">
+                        <span v-if="item.nip">NIP: {{ item.nip }}</span>
+                        <span v-if="item.periode">{{ item.periode }}</span>
+                      </div>
+                      <label class="flex items-center gap-2 text-[12px] font-medium cursor-pointer">
+                        <input v-model="item.tampil" type="checkbox" class="w-3.5 h-3.5 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" />
+                        Tampil
+                      </label>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openEditPejabat(item, idx)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                      </button>
+                      <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="strukturList.splice(idx, 1)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div v-if="!strukturList.length" class="text-center py-6 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada pejabat. Klik "+ Tambah Pejabat" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
+
+            <!-- Bidang -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Bidang ({{ bidangList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium" @click="openBidangModal()">+ Tambah</button>
+              </div>
+              <div class="p-5 space-y-2">
+                <div ref="bidangListEl" class="space-y-2">
+                  <div v-for="(b, idx) in bidangList" :key="idx" class="border border-[var(--border)] rounded-xl p-3 flex items-start gap-3">
+                    <span class="bidang-drag-handle cursor-grab">::</span>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[13px] font-semibold">{{ b.nama }}</div>
+                      <div class="text-[11px] text-[var(--text-muted)]">{{ b.staf }} staf - {{ (b.seksi||[]).length }} seksi</div>
+                    </div>
+                    <div class="flex gap-1">
+                      <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openBidangModal(b, idx)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                      </button>
+                      <button type="button" class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="bidangList.splice(idx,1)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <AdminBidangModal ref="bidangModal" @saved="onBidangSaved" />
+              </div>
+            </div>
+
+            <!-- Cabang Dinas -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Cabang Dinas ({{ cabangList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium" @click="openCabangModal()">+ Tambah</button>
+              </div>
+              <div class="p-5 space-y-2">
+                <div ref="cabangListEl" class="space-y-2">
+                  <div v-for="(c, idx) in cabangList" :key="idx" class="border border-[var(--border)] rounded-xl p-3 flex items-start gap-3">
+                    <span class="cabang-drag-handle cursor-grab">::</span>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[13px] font-semibold">{{ c.wilayah }} - {{ c.nama }}</div>
+                      <div class="text-[11px] text-[var(--text-muted)]">{{ c.sekolah }} sekolah</div>
+                    </div>
+                    <div class="flex gap-1">
+                      <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openCabangModal(c, idx)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                      </button>
+                      <button type="button" class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="cabangList.splice(idx,1)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]"><h3 class="text-[14px] font-semibold">Statistik Struktur</h3></div>
+              <div class="p-5 grid grid-cols-2 gap-3">
+                <input v-model.number="strukturStats.total_asn" type="number" placeholder="Total ASN" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+                <input v-model.number="strukturStats.unit_kerja" type="number" placeholder="Unit Kerja" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+                <input v-model="strukturStats.periode" type="text" placeholder="Periode" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+                <input v-model="strukturStats.perda" type="text" placeholder="Perda" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+              </div>
+            </div>
+
+            <AdminBidangModal ref="bidangModal" @saved="onBidangSaved" />
+            <AdminCabangModal ref="cabangModal" @saved="onCabangSaved" />
+
+            <!-- Modal -->
+            <AdminStrukturPejabatModal ref="pejabatModal" @saved="onPejabatSaved" />
+
+            <!-- Zoom modal for bagan -->
+            <div v-if="zoomBagan" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" @click="zoomBagan = false">
+              <img :src="baganUrl" alt="Bagan Struktur Organisasi" class="max-w-full max-h-full object-contain" />
+            </div>
+          </div>
+
+
+          <!-- Section 5: Tugas & Fungsi -->
+          <div v-show="activeTab === 'tugas'" class="space-y-6">
+            <!-- Tugas Pokok -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Tugas Pokok</h3>
+              </div>
+              <div class="p-5">
+                <textarea v-model="tugasPokok" rows="4" placeholder="Melaksanakan urusan pemerintahan daerah di bidang pendidikan..."
+                  class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+              </div>
+            </div>
+
+            <!-- Fungsi Dinas -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Fungsi Dinas ({{ fungsiList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="fungsiList.push('')">
+                  + Tambah Fungsi
+                </button>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(fungsi, idx) in fungsiList" :key="idx" class="flex items-start gap-3">
+                  <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-1">{{ idx + 1 }}</span>
+                  <textarea v-model="fungsiList[idx]" rows="2" placeholder="Tulis fungsi..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+                  <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0 mt-1" @click="fungsiList.splice(idx, 1)">
+                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>
+                </div>
+                <div v-if="!fungsiList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada fungsi. Klik "+ Tambah Fungsi" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
+            <!-- Dasar Hukum -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Dasar Hukum</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="openAddDasarHukum">
+                  + Tambah Peraturan
+                </button>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(item, idx) in dasarHukumList" :key="idx" class="border border-[var(--border)] rounded-xl p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[13px] font-semibold text-[var(--text)]">{{ item.nama }}</span>
+                        <span class="text-[12px] text-[var(--text-muted)]">/</span>
+                        <span class="text-[12px] text-[var(--text-muted)]">{{ item.tahun }}</span>
+                      </div>
+                      <p class="text-[12px] text-[var(--text-secondary)] mt-1">{{ item.deskripsi }}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openEditDasarHukum(item, idx)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                      </button>
+                      <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" title="Hapus" @click="dasarHukumList.splice(idx, 1)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div v-if="!dasarHukumList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada peraturan. Klik "+ Tambah Peraturan" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload Dokumen Tupoksi -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Upload Dokumen Tupoksi (PDF Pergub)</h3>
+              </div>
+              <div class="p-5 space-y-3">
+                <!-- Upload area -->
+                <div :id="tupoksiUploaderId" :data-hs-file-upload="tupoksiUploaderConfig">
+                  <div data-hs-file-upload-preview class="hidden">
+                    <div class="relative p-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl mb-2">
+                      <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 1-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[12px] font-medium truncate block"><span data-hs-file-upload-file-name></span></span>
+                        </div>
+                        <button type="button" class="text-[var(--text-muted)] hover:text-red-500" data-hs-file-upload-remove aria-label="Hapus">
+                          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                        </button>
+                      </div>
+                      <!-- Progress bar -->
+                      <div class="flex w-full h-1.5 bg-[var(--surface-2)] rounded-full overflow-hidden mt-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-hs-file-upload-progress-bar>
+                        <div class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition-all duration-500 hs-file-upload-complete:bg-emerald-500" style="width: 0" data-hs-file-upload-progress-bar-pane></div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Trigger area -->
+                  <div class="border-2 border-dashed border-[var(--border)] rounded-xl p-4 flex items-center justify-center gap-2 text-[13px] text-[var(--text-muted)] cursor-pointer hover:border-blue-400 hover:text-blue-600 transition-colors" data-hs-file-upload-trigger data-allow-mismatch="class">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    Upload Dokumen Tupoksi (PDF Pergub)
+                  </div>
+                  <div class="mt-2 empty:mt-0" data-hs-file-upload-previews></div>
+                </div>
+
+                <!-- List of uploaded documents -->
+                <div v-if="dokumenTupoksiList.length" class="space-y-2">
+                  <div v-for="(doc, idx) in dokumenTupoksiList" :key="idx" class="flex items-center gap-3 p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)]">
+                    <div class="w-9 h-9 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 1-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-[12.5px] font-medium truncate">{{ doc.name || 'Dokumen Tupoksi' }}</div>
+                      <a v-if="doc.url" :href="doc.url" target="_blank" class="text-[11px] text-blue-600 hover:underline truncate block">{{ doc.url }}</a>
+                    </div>
+                    <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="dokumenTupoksiList.splice(idx, 1)">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal -->
+            <AdminDasarHukumModal ref="dasarHukumModal" @saved="onDasarHukumSaved" />
+          </div
+
+          <!-- Section 6: Kontak & Alamat -->
+          <div v-show="activeTab === 'kontak'" class="space-y-6">
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Kontak & Alamat</h3>
+              </div>
+              <div class="p-5 space-y-4">
+                <!-- Alamat & Koordinat -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="sm:col-span-2">
+                    <label class="block text-[12.5px] font-medium mb-1.5">Alamat Lengkap</label>
+                    <textarea v-model="kontak.alamat" rows="2" placeholder="Jl. Contoh No. 1, Kota"
+                      class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+                  </div>
                   <div>
-                    <label class="block text-[12.5px] font-medium mb-1.5">Telepon</label>
-                    <input v-model="kontak.telepon" type="tel" placeholder="0274-XXXXXXX"
+                    <label class="block text-[12.5px] font-medium mb-1.5">Latitude</label>
+                    <input v-model="kontak.koordinat_lat" type="text" placeholder="-7.7975"
                       class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                   </div>
                   <div>
-                    <label class="block text-[12.5px] font-medium mb-1.5">HP / WhatsApp</label>
-                    <input v-model="kontak.whatsapp" type="tel" placeholder="628XXXXXXXXXXX"
-                      class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[12.5px] font-medium mb-1.5">Email</label>
-                    <input v-model="kontak.email" type="email" placeholder="disdikbud@nttprov.go.id"
-                      class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[12.5px] font-medium mb-1.5">Fax</label>
-                    <input v-model="kontak.fax" type="tel" placeholder="0274-XXXXXXX"
+                    <label class="block text-[12.5px] font-medium mb-1.5">Longitude</label>
+                    <input v-model="kontak.koordinat_lng" type="text" placeholder="110.3733"
                       class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                   </div>
                   <div class="sm:col-span-2">
-                    <label class="block text-[12.5px] font-medium mb-1.5">Hotline Darurat</label>
-                    <input v-model="kontak.hotline" type="tel" placeholder="0811-XXXX-XXXX"
+                    <label class="block text-[12.5px] font-medium mb-1.5">Google Maps Embed URL</label>
+                    <input v-model="kontak.maps_embed_url" type="url" placeholder="<iframe src=... />"
                       class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                   </div>
+                  <div v-if="kontak.maps_embed_url" class="sm:col-span-2">
+                    <div class="rounded-xl overflow-hidden border border-[var(--border)] h-48" v-html="kontak.maps_embed_url"></div>
+                  </div>
                 </div>
-              </div>
 
-              <!-- Jam Operasional -->
-              <div class="pt-4 border-t border-[var(--border)]">
-                <h4 class="text-[13px] font-semibold mb-3">Jam Operasional</h4>
-                <div class="space-y-2">
-                  <div v-for="jam in jamOperasional" :key="jam.hari" class="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)]">
-                    <span class="text-[13px] font-medium w-20 shrink-0">{{ jam.hari }}</span>
-                    <button type="button" @click="jam.aktif = !jam.aktif"
-                      class="relative w-10 h-5 rounded-full transition-colors shrink-0"
-                      :class="jam.aktif ? 'bg-blue-600' : 'bg-[var(--border)]'">
-                      <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform"
-                        :class="jam.aktif ? 'translate-x-5' : 'translate-x-0'"></span>
-                    </button>
-                    <template v-if="jam.aktif">
-                      <input v-model="jam.mulai" type="time"
-                        class="h-8 px-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[12.5px] focus:outline-none" />
-                      <span class="text-[12px] text-[var(--text-muted)]">-</span>
-                      <input v-model="jam.selesai" type="time"
-                        class="h-8 px-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[12.5px] focus:outline-none" />
-                    </template>
-                    <span v-else class="text-[12px] text-[var(--text-muted)]">Tutup</span>
+                <!-- Kontak Resmi -->
+                <div class="pt-4 border-t border-[var(--border)]">
+                  <h4 class="text-[13px] font-semibold mb-3">Kontak Resmi</h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-[12.5px] font-medium mb-1.5">Telepon</label>
+                      <input v-model="kontak.telepon" type="tel" placeholder="0274-XXXXXXX"
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[12.5px] font-medium mb-1.5">HP / WhatsApp</label>
+                      <input v-model="kontak.whatsapp" type="tel" placeholder="628XXXXXXXXXXX"
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[12.5px] font-medium mb-1.5">Email</label>
+                      <input v-model="kontak.email" type="email" placeholder="disdikbud@nttprov.go.id"
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[12.5px] font-medium mb-1.5">Fax</label>
+                      <input v-model="kontak.fax" type="tel" placeholder="0274-XXXXXXX"
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[12.5px] font-medium mb-1.5">Hotline Darurat</label>
+                      <input v-model="kontak.hotline" type="tel" placeholder="0811-XXXX-XXXX"
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Jam Operasional -->
+                <div class="pt-4 border-t border-[var(--border)]">
+                  <h4 class="text-[13px] font-semibold mb-3">Jam Operasional</h4>
+                  <div class="space-y-2">
+                    <div v-for="jam in jamOperasional" :key="jam.hari" class="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)]">
+                      <span class="text-[13px] font-medium w-20 shrink-0">{{ jam.hari }}</span>
+                      <button type="button" @click="jam.aktif = !jam.aktif"
+                        class="relative w-10 h-5 rounded-full transition-colors shrink-0"
+                        :class="jam.aktif ? 'bg-blue-600' : 'bg-[var(--border)]'">
+                        <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform"
+                          :class="jam.aktif ? 'translate-x-5' : 'translate-x-0'"></span>
+                      </button>
+                      <template v-if="jam.aktif">
+                        <input v-model="jam.mulai" type="time"
+                          class="h-8 px-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[12.5px] focus:outline-none" />
+                        <span class="text-[12px] text-[var(--text-muted)]">-</span>
+                        <input v-model="jam.selesai" type="time"
+                          class="h-8 px-2 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[12.5px] focus:outline-none" />
+                      </template>
+                      <span v-else class="text-[12px] text-[var(--text-muted)]">Tutup</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Section 7: Info Website & Branding -->
-        <div v-show="activeTab === 'branding'" class="space-y-6">
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Info Website & Branding</h3>
-            </div>
-            <div class="p-5 space-y-4">
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">Domain Website</label>
-                <input v-model="branding.domain" type="url" placeholder="https://disdikbud.nttprov.go.id"
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+          <!-- Section 7: Info Website & Branding -->
+          <div v-show="activeTab === 'branding'" class="space-y-6">
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Info Website & Branding</h3>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-5 space-y-4">
                 <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Warna Primary</label>
-                  <div class="flex items-center gap-2">
-                    <input v-model="branding.warna_primary" type="color" class="w-9 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
-                    <input v-model="branding.warna_primary" type="text" placeholder="#2563eb"
-                      class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <label class="block text-[12.5px] font-medium mb-1.5">Domain Website</label>
+                  <input v-model="branding.domain" type="url" placeholder="https://disdikbud.nttprov.go.id"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Warna Primary</label>
+                    <div class="flex items-center gap-2">
+                      <input v-model="branding.warna_primary" type="color" class="w-9 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
+                      <input v-model="branding.warna_primary" type="text" placeholder="#2563eb"
+                        class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Warna Secondary</label>
+                    <div class="flex items-center gap-2">
+                      <input v-model="branding.warna_secondary" type="color" class="w-9 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
+                      <input v-model="branding.warna_secondary" type="text" placeholder="#1e40af"
+                        class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Warna Accent</label>
+                    <div class="flex items-center gap-2">
+                      <input v-model="branding.warna_accent" type="color" class="w-9 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
+                      <input v-model="branding.warna_accent" type="text" placeholder="#dc2626"
+                        class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
                   </div>
                 </div>
                 <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Warna Secondary</label>
-                  <div class="flex items-center gap-2">
-                    <input v-model="branding.warna_secondary" type="color" class="w-9 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
-                    <input v-model="branding.warna_secondary" type="text" placeholder="#1e40af"
-                      class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  </div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">SEO Title</label>
+                  <input v-model="branding.seo_title" type="text" placeholder="Dinas Pendidikan dan Kebudayaan Provinsi NTT"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Warna Accent</label>
-                  <div class="flex items-center gap-2">
-                    <input v-model="branding.warna_accent" type="color" class="w-9 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
-                    <input v-model="branding.warna_accent" type="text" placeholder="#dc2626"
-                      class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  </div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">SEO Description</label>
+                  <textarea v-model="branding.seo_description" rows="3" placeholder="Deskripsi SEO website..."
+                    class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
                 </div>
-              </div>
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">SEO Title</label>
-                <input v-model="branding.seo_title" type="text" placeholder="Dinas Pendidikan dan Kebudayaan Provinsi NTT"
-                  class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">SEO Description</label>
-                <textarea v-model="branding.seo_description" rows="3" placeholder="Deskripsi SEO website..."
-                  class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Section 8: Media Sosial -->
-        <div v-show="activeTab === 'sosmed'" class="space-y-6">
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Media Sosial</h3>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(sosmed, idx) in socialMedia" :key="idx" class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <!-- Section 8: Media Sosial -->
+          <div v-show="activeTab === 'sosmed'" class="space-y-6">
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Media Sosial</h3>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(sosmed, idx) in socialMedia" :key="idx" class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  </div>
+                  <input v-model="sosmed.platform" type="text" placeholder="Platform (Instagram, Facebook, ...)"
+                    class="w-32 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <input v-model="sosmed.url" type="url" placeholder="https://..."
+                    class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="socialMedia.splice(idx, 1)">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>
                 </div>
-                <input v-model="sosmed.platform" type="text" placeholder="Platform (Instagram, Facebook, ...)"
-                  class="w-32 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <input v-model="sosmed.url" type="url" placeholder="https://..."
-                  class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="socialMedia.splice(idx, 1)">
-                  <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <button type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700"
+                  @click="socialMedia.push({ platform: '', url: '' })">
+                  + Tambah Media Sosial
                 </button>
               </div>
-              <button type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700"
-                @click="socialMedia.push({ platform: '', url: '' })">
-                + Tambah Media Sosial
-              </button>
             </div>
           </div>
-        </div>
 
-        <!-- Section 9: Beranda -->
-        <div v-show="activeTab === 'beranda'" class="space-y-6">
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Statistik Beranda</h3>
-              <p class="text-[11.5px] text-[var(--text-muted)] mt-1">Ditampilkan di bawah hero. Maksimal 4 item.</p>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(stat, idx) in beranda.stats" :key="idx" class="flex items-center gap-2">
-                <select v-model="stat.icon" class="w-32 h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none">
-                  <option value="school">Sekolah</option>
-                  <option value="students">Siswa</option>
-                  <option value="teacher">Guru</option>
-                  <option value="map">Wilayah</option>
-                  <option value="building">Gedung</option>
-                  <option value="chart">Lainnya</option>
-                </select>
-                <input v-model="stat.value" type="text" placeholder="5.842" class="w-28 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <input v-model="stat.label" type="text" placeholder="Satuan Pendidikan" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.stats.splice(idx, 1)">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <!-- Section 9: Beranda -->
+          <div v-show="activeTab === 'beranda'" class="space-y-6">
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Statistik Beranda</h3>
+                <p class="text-[11.5px] text-[var(--text-muted)] mt-1">Ditampilkan di bawah hero. Maksimal 4 item.</p>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(stat, idx) in beranda.stats" :key="idx" class="flex items-center gap-2">
+                  <select v-model="stat.icon" class="w-32 h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none">
+                    <option value="school">Sekolah</option>
+                    <option value="students">Siswa</option>
+                    <option value="teacher">Guru</option>
+                    <option value="map">Wilayah</option>
+                    <option value="building">Gedung</option>
+                    <option value="chart">Lainnya</option>
+                  </select>
+                  <input v-model="stat.value" type="text" placeholder="5.842" class="w-28 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <input v-model="stat.label" type="text" placeholder="Satuan Pendidikan" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.stats.splice(idx, 1)">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+                <button v-if="beranda.stats.length < 4" type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.stats.push({ icon: 'school', value: '', label: '' })">
+                  + Tambah Statistik
                 </button>
               </div>
-              <button v-if="beranda.stats.length < 4" type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.stats.push({ icon: 'school', value: '', label: '' })">
-                + Tambah Statistik
-              </button>
             </div>
-          </div>
 
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Sambutan Kepala Dinas</h3>
-              <p class="text-[11.5px] text-[var(--text-muted)] mt-1">Kosongkan untuk menyembunyikan bagian sambutan.</p>
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Sambutan Kepala Dinas</h3>
+                <p class="text-[11.5px] text-[var(--text-muted)] mt-1">Kosongkan untuk menyembunyikan bagian sambutan.</p>
+              </div>
+              <div class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Nama</label>
+                    <input v-model="beranda.sambutan.nama" type="text" placeholder="Nama kepala dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Jabatan</label>
+                    <input v-model="beranda.sambutan.jabatan" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Foto (URL atau ID media)</label>
+                    <input v-model="beranda.sambutan.foto_url" type="text" placeholder="https://... atau 12345" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Badge</label>
+                    <input v-model="beranda.sambutan.badge" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Judul Sambutan</label>
+                  <input v-model="beranda.sambutan.judul" type="text" placeholder="Membangun Pendidikan yang Berkarakter" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div v-for="n in 3" :key="n">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Paragraf {{ n }}</label>
+                  <textarea v-model="beranda.sambutan[`paragraf_${n}`]" rows="3" :placeholder="`Paragraf ${n}`" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none resize-y"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Kota Tanda Tangan</label>
+                    <input v-model="beranda.sambutan.ttd_kota" type="text" placeholder="Kupang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">Tanggal Tanda Tangan</label>
+                    <input v-model="beranda.sambutan.ttd_tanggal" type="text" placeholder="1 Januari 2026" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="p-5 space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Nama</label>
-                  <input v-model="beranda.sambutan.nama" type="text" placeholder="Nama kepala dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Jabatan</label>
-                  <input v-model="beranda.sambutan.jabatan" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Foto (URL atau ID media)</label>
-                  <input v-model="beranda.sambutan.foto_url" type="text" placeholder="https://... atau 12345" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Badge</label>
-                  <input v-model="beranda.sambutan.badge" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">Judul Sambutan</label>
-                <input v-model="beranda.sambutan.judul" type="text" placeholder="Membangun Pendidikan yang Berkarakter" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-              </div>
-              <div v-for="n in 3" :key="n">
-                <label class="block text-[12.5px] font-medium mb-1.5">Paragraf {{ n }}</label>
-                <textarea v-model="beranda.sambutan[`paragraf_${n}`]" rows="3" :placeholder="`Paragraf ${n}`" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none resize-y"></textarea>
-              </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Kota Tanda Tangan</label>
-                  <input v-model="beranda.sambutan.ttd_kota" type="text" placeholder="Kupang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Tanggal Tanda Tangan</label>
-                  <input v-model="beranda.sambutan.ttd_tanggal" type="text" placeholder="1 Januari 2026" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Mitra & Logo</h3>
-            </div>
-            <div class="p-5 space-y-3">
-              <div v-for="(m, idx) in beranda.mitra" :key="idx" class="flex items-center gap-2">
-                <input v-model="m.name" type="text" placeholder="Nama mitra" class="w-40 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <input v-model="m.url" type="url" placeholder="https://..." class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <input v-model="m.logo_url" type="text" placeholder="Logo URL / ID media" class="w-48 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.mitra.splice(idx, 1)">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Mitra & Logo</h3>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(m, idx) in beranda.mitra" :key="idx" class="flex items-center gap-2">
+                  <input v-model="m.name" type="text" placeholder="Nama mitra" class="w-40 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <input v-model="m.url" type="url" placeholder="https://..." class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <input v-model="m.logo_url" type="text" placeholder="Logo URL / ID media" class="w-48 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.mitra.splice(idx, 1)">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+                <button type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.mitra.push({ name: '', url: '', logo_url: '' })">
+                  + Tambah Mitra
                 </button>
               </div>
-              <button type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.mitra.push({ name: '', url: '', logo_url: '' })">
-                + Tambah Mitra
-              </button>
             </div>
-          </div>
 
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-[var(--border)]">
-              <h3 class="text-[14px] font-semibold">Tautan & Newsletter</h3>
-            </div>
-            <div class="p-5 space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">URL PPID</label>
-                  <input v-model="beranda.ppid_url" type="text" placeholder="/ppid" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Tautan & Newsletter</h3>
+              </div>
+              <div class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">URL PPID</label>
+                    <input v-model="beranda.ppid_url" type="text" placeholder="/ppid" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[12.5px] font-medium mb-1.5">URL Lapor</label>
+                    <input v-model="beranda.lapor_url" type="text" placeholder="https://lapor.go.id" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
                 </div>
                 <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">URL Lapor</label>
-                  <input v-model="beranda.lapor_url" type="text" placeholder="https://lapor.go.id" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <label class="block text-[12.5px] font-medium mb-1.5">Judul Newsletter</label>
+                  <input v-model="beranda.newsletter_title" type="text" placeholder="Dapatkan informasi terbaru" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                 </div>
+                <label class="flex items-center gap-2 text-[12.5px] cursor-pointer">
+                  <input v-model="beranda.newsletter_enabled" type="checkbox" class="w-4 h-4" />
+                  Aktifkan formulir newsletter di footer
+                </label>
               </div>
-              <div>
-                <label class="block text-[12.5px] font-medium mb-1.5">Judul Newsletter</label>
-                <input v-model="beranda.newsletter_title" type="text" placeholder="Dapatkan informasi terbaru" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-              </div>
-              <label class="flex items-center gap-2 text-[12.5px] cursor-pointer">
-                <input v-model="beranda.newsletter_enabled" type="checkbox" class="w-4 h-4" />
-                Aktifkan formulir newsletter di footer
-              </label>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
 
       <!-- RIGHT: Sidebar widgets -->
       <aside class="lg:sticky lg:top-[88px] lg:self-start space-y-4">
@@ -1200,11 +1299,76 @@ const profil = reactive({
 
 const misiList = ref<string[]>([])
 const tujuanStrategis = ref('')
-const sasaranStrategis = ref('')
+const budayaKerjaList = ref<{ nomor: number; teks: string; deskripsi: string }[]>([])
+const petaJalanStrategis = ref('')
+const renstraUrl = ref('')
 const sejarahList = ref<{ tahun: number; judul: string; deskripsi: string }[]>([])
 const sejarahNarasi = ref('')
 const fotoSejarahList = ref<string[]>([])
 const strukturList = ref<{ nama: string; jabatan: string; foto_url: string; nip: string; periode: string; status: string; tampil: boolean }[]>([])
+const bidangModal = ref<any>(null)
+const cabangModal = ref<any>(null)
+const editingBidangIdx = ref<number | null>(null)
+const editingCabangIdx = ref<number | null>(null)
+
+function openBidangModal(item?: any, idx?: number) {
+  editingBidangIdx.value = (idx !== undefined && idx !== null) ? idx : null
+  bidangModal.value?.open(item, idx)
+}
+function onBidangSaved(item: any) {
+  if (editingBidangIdx.value === null) bidangList.value.push(item)
+  else bidangList.value[editingBidangIdx.value] = item
+  editingBidangIdx.value = null
+}
+function openCabangModal(item?: any, idx?: number) {
+  editingCabangIdx.value = (idx !== undefined && idx !== null) ? idx : null
+  cabangModal.value?.open(item, idx)
+}
+function onCabangSaved(item: any) {
+  if (editingCabangIdx.value === null) cabangList.value.push(item)
+  else cabangList.value[editingCabangIdx.value] = item
+  editingCabangIdx.value = null
+}
+const strukturStats = ref<{ total_asn: number; unit_kerja: number; periode: string; perda: string }>({ total_asn: 412, unit_kerja: 23, periode: '2024-2029', perda: 'Perda No. 4 Tahun 2023' })
+const bidangForm = ref<any>({ nama: '', staf: 0, email: '', seksiText: '', deskripsi: '', programText: '' })
+const cabangForm = ref<any>({ wilayah: '', nama: '', kabupaten: '', koordinator: '', alamat: '', sekolah: 0 })
+const bidangList = ref<any[]>([])
+const bidangListEl = ref<HTMLElement | null>(null)
+const cabangList = ref<any[]>([])
+const cabangListEl = ref<HTMLElement | null>(null)
+
+function resetBidangForm() { bidangForm.value = { nama: '', staf: 0, email: '', seksiText: '', deskripsi: '', programText: '' }; editingBidangIdx.value = null }
+function saveBidang() {
+  if (!bidangForm.value.nama) return
+  const item = {
+    nama: bidangForm.value.nama,
+    staf: Number(bidangForm.value.staf) || 0,
+    email: bidangForm.value.email,
+    deskripsi: bidangForm.value.deskripsi,
+    seksi: String(bidangForm.value.seksiText).split(',').map((s: string) => s.trim()).filter(Boolean),
+    program: String(bidangForm.value.programText).split(',').map((s: string) => s.trim()).filter(Boolean),
+  }
+  if (editingBidangIdx.value === null) bidangList.value.push(item)
+  else bidangList.value[editingBidangIdx.value] = item
+  resetBidangForm()
+}
+function editBidang(idx: number) {
+  const b = bidangList.value[idx]
+  bidangForm.value = { nama: b.nama, staf: b.staf, email: b.email, seksiText: (b.seksi || []).join(', '), deskripsi: b.deskripsi, programText: (b.program || []).join(', ') }
+  editingBidangIdx.value = idx
+}
+function resetCabangForm() { cabangForm.value = { wilayah: '', nama: '', kabupaten: '', koordinator: '', alamat: '', sekolah: 0 }; editingCabangIdx.value = null }
+function saveCabang() {
+  if (!cabangForm.value.nama) return
+  const item = { ...cabangForm.value, sekolah: Number(cabangForm.value.sekolah) || 0 }
+  if (editingCabangIdx.value === null) cabangList.value.push(item)
+  else cabangList.value[editingCabangIdx.value] = item
+  resetCabangForm()
+}
+function editCabang(idx: number) {
+  cabangForm.value = { ...cabangList.value[idx] }
+  editingCabangIdx.value = idx
+}
 const tugasPokok = ref('')
 const fungsiList = ref<string[]>([])
 const dasarHukumList = ref<{ nama: string; tahun: string; deskripsi: string }[]>([])
@@ -1308,7 +1472,9 @@ function takeSnapshot() {
     fungsi: [...fungsiList.value],
     tugasPokok: tugasPokok.value,
     tujuanStrategis: tujuanStrategis.value,
-    sasaranStrategis: sasaranStrategis.value,
+    budayaKerja: JSON.stringify(budayaKerjaList.value),
+    petaJalan: petaJalanStrategis.value,
+    renstraUrl: renstraUrl.value,
     kontak: { ...kontak },
     jamOperasional: JSON.stringify(jamOperasional.value),
     branding: { ...branding },
@@ -1401,12 +1567,20 @@ watch(settingsData, (v) => {
     } catch { strukturList.value = [] }
   }
   if (v.bagan_struktur_url) baganUrl.value = v.bagan_struktur_url
+  if (v.bidang_json) { try { bidangList.value = JSON.parse(v.bidang_json) } catch { bidangList.value = [] } }
+  if (v.cabang_dinas_json) { try { cabangList.value = JSON.parse(v.cabang_dinas_json) } catch { cabangList.value = [] } }
+  if (v.struktur_stats_json) { try { Object.assign(strukturStats.value, JSON.parse(v.struktur_stats_json)) } catch {} }
+  if (v.bidang_json) { try { bidangList.value = JSON.parse(v.bidang_json) } catch { bidangList.value = [] } }
+  if (v.cabang_dinas_json) { try { cabangList.value = JSON.parse(v.cabang_dinas_json) } catch { cabangList.value = [] } }
+  if (v.struktur_stats_json) { try { Object.assign(strukturStats.value, JSON.parse(v.struktur_stats_json)) } catch {} }
   if (v.tugas_pokok != null) tugasPokok.value = v.tugas_pokok
   if (v.fungsi_list_json) {
     try { fungsiList.value = JSON.parse(v.fungsi_list_json) } catch { fungsiList.value = [] }
   }
   if (v.tujuan_strategis != null) tujuanStrategis.value = v.tujuan_strategis
-  if (v.sasaran_strategis != null) sasaranStrategis.value = v.sasaran_strategis
+  if (v.budaya_kerja_json) { try { budayaKerjaList.value = JSON.parse(v.budaya_kerja_json) } catch { budayaKerjaList.value = [] } }
+  if (v.peta_jalan_strategis != null) petaJalanStrategis.value = v.peta_jalan_strategis
+  if (v.renstra_url != null) renstraUrl.value = v.renstra_url
   if (v.dasar_hukum_json) {
     try {
       const parsed = JSON.parse(v.dasar_hukum_json)
@@ -1586,10 +1760,15 @@ async function saveAll() {
       foto_sejarah_json: JSON.stringify(fotoSejarahList.value),
       struktur_json: JSON.stringify(strukturList.value),
       bagan_struktur_url: baganUrl.value,
+      bidang_json: JSON.stringify(bidangList.value),
+      cabang_dinas_json: JSON.stringify(cabangList.value),
+      struktur_stats_json: JSON.stringify(strukturStats.value),
       tugas_pokok: tugasPokok.value,
       fungsi_list_json: JSON.stringify(fungsiList.value),
       tujuan_strategis: tujuanStrategis.value,
-      sasaran_strategis: sasaranStrategis.value,
+      budaya_kerja_json: JSON.stringify(budayaKerjaList.value),
+      peta_jalan_strategis: petaJalanStrategis.value,
+      renstra_url: renstraUrl.value,
       dasar_hukum_json: JSON.stringify(dasarHukumList.value),
       dokumen_tupoksi_json: JSON.stringify(dokumenTupoksiList.value),
 
@@ -1647,7 +1826,6 @@ async function saveAll() {
       if (JSON.stringify(before.fungsi) !== JSON.stringify(fungsiList.value)) changes.push('Ubah fungsi dinas')
       if (before.tugasPokok !== tugasPokok.value) changes.push('Ubah tugas pokok')
       if (before.tujuanStrategis !== tujuanStrategis.value) changes.push('Ubah tujuan strategis')
-      if (before.sasaranStrategis !== sasaranStrategis.value) changes.push('Ubah sasaran strategis')
       if (before.sejarahNarasi !== sejarahNarasi.value) changes.push('Ubah narasi sejarah')
       if (before.fotoSejarah !== JSON.stringify(fotoSejarahList.value)) changes.push('Update foto sejarah')
       if (before.baganUrl !== baganUrl.value) changes.push('Update bagan struktur')
@@ -1769,6 +1947,42 @@ onMounted(async () => {
   } catch (e) {
     console.warn('Sortable.js not available', e)
   }
+  // Init Sortable for bidang list
+  try {
+    const Sortable = (await import('sortablejs')).default
+    if (bidangListEl.value) {
+      Sortable.create(bidangListEl.value, {
+        animation: 150,
+        handle: '.bidang-drag-handle',
+        onEnd: (evt: any) => {
+          if (evt.oldIndex === undefined || evt.newIndex === undefined || evt.oldIndex === evt.newIndex) return
+          const item = bidangList.value.splice(evt.oldIndex, 1)[0]
+          if (item !== undefined) bidangList.value.splice(evt.newIndex, 0, item)
+        },
+      })
+    }
+  } catch (e) {
+    console.warn('Sortable bidang not available', e)
+  }
+
+  // Init Sortable for cabang list
+  try {
+    const Sortable = (await import('sortablejs')).default
+    if (cabangListEl.value) {
+      Sortable.create(cabangListEl.value, {
+        animation: 150,
+        handle: '.cabang-drag-handle',
+        onEnd: (evt: any) => {
+          if (evt.oldIndex === undefined || evt.newIndex === undefined || evt.oldIndex === evt.newIndex) return
+          const item = cabangList.value.splice(evt.oldIndex, 1)[0]
+          if (item !== undefined) cabangList.value.splice(evt.newIndex, 0, item)
+        },
+      })
+    }
+  } catch (e) {
+    console.warn('Sortable cabang not available', e)
+  }
+
 })
 
 onBeforeUnmount(() => {

@@ -18,7 +18,7 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      // Pre-bundle CKEditor plugin packages so Vite handles their
+      // Pre-bundle CJS packages so Vite handles their
       // ESM/CJS interop correctly in dev.
       include: [
         'ckeditor5',

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="items.length" class="relative z-30 -mt-14 md:-mt-20 px-4">
+  <div v-if="items.length" class="relative z-30 -mt-14 md:-mt-[38px] px-4">
     <div class="max-w-[1280px] mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-100 overflow-hidden">
       <div v-for="(item, i) in items" :key="i" class="flex items-center gap-3 px-4 md:px-6 py-4 md:py-5">
         <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-brand-50 text-brand-700 grid place-items-center shrink-0">

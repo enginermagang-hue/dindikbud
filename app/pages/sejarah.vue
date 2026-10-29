@@ -12,6 +12,8 @@
       <div class="absolute bottom-0 left-0 right-0 h-3 bg-gradient-to-r from-red-600 via-amber-500 to-blue-900"></div>
     </section>
 
+    <ProfilTabs active="sejarah" />
+
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <!-- Narasi -->
       <section v-if="narasi" class="bg-white dark:bg-gray-800 rounded-xl shadow p-6">
