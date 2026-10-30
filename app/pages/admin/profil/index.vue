@@ -62,19 +62,16 @@
       <!-- LEFT: Navigation sidebar -->
       
 
-      <div>
+      <div class="min-w-0">
         <!-- MIDDLE: Form content -->
-        <!-- Horizontal tabs -->
-        <div class="mb-4 overflow-x-auto">
-          <div class="flex gap-2 whitespace-nowrap" role="tablist">
-            <button v-for="item in navItems" :key="item.key" type="button" role="tab"
-              :aria-selected="activeTab === item.key"
-              @click="activeTab = item.key"
-              class="px-4 py-2 rounded-xl text-[13px] font-medium transition-colors"
-              :class="activeTab === item.key ? 'bg-blue-600 text-white shadow-sm' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-2)]'">
-              {{ item.label }}
-            </button>
-          </div>
+        <!-- Section selector -->
+        <div class="mb-4">
+          <label class="block text-[12px] font-medium text-[var(--text-muted)] mb-1.5">Bagian Pengaturan</label>
+          <select v-model="activeTab" class="w-full max-w-full h-10 px-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+            <option v-for="item in navItems" :key="item.key" :value="item.key">
+              {{ item.number }}. {{ item.label }} — {{ item.desc }}
+            </option>
+          </select>
         </div>
 
         <main class="min-w-0">
@@ -344,25 +341,102 @@
               <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
                 <h3 class="text-[14px] font-semibold">Timeline Sejarah</h3>
                 <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                  @click="sejarahList.push({ tahun: new Date().getFullYear(), judul: '', deskripsi: '' })">
-                  + Tambah Tahun
+                  @click="sejarahList.push({ tahun: new Date().getFullYear(), periode: '', dekade: '', kategori: '', judul: '', subjudul: '', deskripsi: '', deskripsi2: '', poin: [], gambar: '', headerTeks: '', gradient: 'from-blue-600 to-indigo-700', statNilai: '', statLabel: '' })">
+                  + Tambah Era
                 </button>
+                <input ref="sejarahGambarFileInput" type="file" accept="image/*" class="hidden" @change="onSejarahGambarFileSelect" />
               </div>
-              <div class="p-5 space-y-3">
-                <div v-for="(item, idx) in sejarahList" :key="idx" class="border border-[var(--border)] rounded-xl p-3">
-                  <div class="grid grid-cols-1 sm:grid-cols-[80px_1fr] gap-3">
-                    <input v-model.number="item.tahun" type="number" placeholder="Tahun"
+              <div class="p-5 space-y-4">
+                <div v-for="(item, idx) in sejarahList" :key="idx" class="border border-[var(--border)] rounded-xl p-4 space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input v-model.number="item.tahun" type="number" placeholder="Tahun (untuk urutan & filter dekade)"
                       class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                    <div class="flex flex-col gap-2">
-                      <input v-model="item.judul" type="text" placeholder="Judul peristiwa"
-                        class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                      <input v-model="item.deskripsi" type="text" placeholder="Deskripsi singkat"
-                        class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="item.periode" type="text" placeholder="Periode, cth: 1950-1958"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="item.dekade" type="text" placeholder="Filter dekade, cth: 1950-an"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="item.kategori" type="text" placeholder="Kategori, cth: Pondasi Awal"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+                  <input v-model="item.judul" type="text" placeholder="Judul era/peristiwa"
+                    class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <input v-model="item.subjudul" type="text" placeholder="Subjudul, cth: UU No 64/1958 • Embrio Disdikbud"
+                    class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <div class="flex items-center gap-3">
+                    <div class="relative w-20 h-14 flex items-center justify-center">
+                      <template v-if="uploadingSejarahGambarIdx === idx">
+                        <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+                          <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" stroke-width="3"></circle>
+                          <circle cx="18" cy="18" r="15.9" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"
+                            stroke-dasharray="100" :stroke-dashoffset="100 - sejarahGambarUploadProgress"></circle>
+                        </svg>
+                        <span class="absolute text-[10px] font-bold text-slate-700">{{ sejarahGambarUploadProgress }}%</span>
+                      </template>
+                      <template v-else>
+                        <img v-if="item.gambar" :src="item.gambar" alt="" class="w-20 h-14 object-cover rounded-lg border border-[var(--border)]" />
+                        <div v-else class="w-20 h-14 rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center text-[10px] text-[var(--text-muted)]">No img</div>
+                      </template>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12px] font-medium hover:bg-blue-700" @click="triggerSejarahGambarUpload(idx)">Upload</button>
+                      <button v-if="item.gambar && uploadingSejarahGambarIdx !== idx" type="button" class="h-8 px-3 rounded-lg bg-red-50 text-red-600 text-[12px] font-medium hover:bg-red-100" @click="item.gambar = ''">Hapus</button>
                     </div>
                   </div>
-                  <button type="button" class="mt-1.5 w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" @click="sejarahList.splice(idx, 1)">
-                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                  </button>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input v-model="item.headerTeks" type="text" placeholder="Teks header gradient, cth: 1958"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <select v-model="item.gradient"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none">
+                      <option value="from-slate-700 to-slate-900">Abu (Pondasi)</option>
+                      <option value="from-amber-600 to-orange-700">Amber (Ekspansi)</option>
+                      <option value="from-blue-600 to-indigo-700">Biru (Pemerataan)</option>
+                      <option value="from-purple-600 to-pink-600">Ungu (Budaya)</option>
+                      <option value="from-emerald-600 to-teal-700">Hijau (Reformasi)</option>
+                      <option value="from-cyan-600 to-blue-600">Cyan (Akses)</option>
+                      <option value="from-indigo-600 to-violet-700">Indigo (Digital)</option>
+                      <option value="from-rose-600 to-red-700">Merah (Krisis)</option>
+                      <option value="from-blue-600 to-cyan-600">Biru-Cyan (Transformasi)</option>
+                      <option value="from-orange-500 to-amber-500">Oranye (Internasional)</option>
+                    </select>
+                    <input v-model="item.statNilai" type="text" placeholder="Nilai statistik, cth: 50"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="item.statLabel" type="text" placeholder="Label statistik, cth: Sekolah Rakyat"
+                      class="w-full h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="text-[12px] font-medium text-[var(--text-muted)] mb-1 block">Deskripsi 1</label>
+                    <AdminRichTextEditor v-model="item.deskripsi" />
+                  </div>
+
+                  <div>
+                    <label class="text-[12px] font-medium text-[var(--text-muted)] mb-1 block">Deskripsi 2</label>
+                    <AdminRichTextEditor v-model="item.deskripsi2" />
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <label class="text-[12px] font-medium text-[var(--text-muted)]">Pencapaian</label>
+                      <button type="button" class="text-[11.5px] text-blue-600 hover:underline"
+                        @click="(item.poin = item.poin || []).push('')">+ Tambah Poin</button>
+                    </div>
+                    <div class="space-y-2">
+                      <div v-for="(p, pi) in (item.poin || [])" :key="pi" class="flex gap-2">
+                        <input v-model="item.poin[pi]" type="text" placeholder="Poin pencapaian"
+                          class="flex-1 h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                        <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100"
+                          @click="item.poin.splice(pi, 1)">
+                          <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100" @click="sejarahList.splice(idx, 1)">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
                 </div>
                 <div v-if="!sejarahList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
                   Belum ada timeline. Klik "+ Tambah Tahun" untuk menambahkan.
@@ -982,31 +1056,171 @@
               </div>
             </div>
 
-            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
-              <div class="p-5 border-b border-[var(--border)]">
-                <h3 class="text-[14px] font-semibold">Tautan & Newsletter</h3>
-              </div>
-              <div class="p-5 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-[12.5px] font-medium mb-1.5">URL PPID</label>
-                    <input v-model="beranda.ppid_url" type="text" placeholder="/ppid" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+          </div>
+
+          <!-- Section 10: Profil Pimpinan -->
+          <div v-show="activeTab === 'pimpinan'" class="space-y-6">
+              <!-- Biodata -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)]">
+                  <h3 class="text-[14px] font-semibold">Biodata Pimpinan</h3>
+                </div>
+                <div class="p-5 space-y-4">
+                  <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                    <div class="relative w-20 h-24 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] overflow-hidden flex items-center justify-center shrink-0">
+                      <img v-if="pimpinan.foto_url" :src="pimpinan.foto_url" alt="Foto" class="w-full h-full object-cover" />
+                      <svg v-else class="w-6 h-6 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                      <div :id="pimpinanUploaderId" :data-hs-file-upload="pimpinanUploaderConfig" class="absolute bottom-1 right-1">
+                        <div data-hs-file-upload-preview class="hidden"></div>
+                        <button type="button" class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md hover:bg-blue-700" data-hs-file-upload-trigger data-allow-mismatch="class" aria-label="Upload foto">
+                          <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        </button>
+                        <div class="hidden" data-hs-file-upload-previews></div>
+                      </div>
+                    </div>
+                    <div class="grow">
+                      <div class="flex items-center gap-x-2">
+                        <button type="button" class="py-2 px-3 inline-flex items-center gap-x-2 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700" @click="triggerPimpinanUpload">
+                          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                          Upload photo
+                        </button>
+                        <button type="button" class="py-2 px-3 inline-flex items-center gap-x-2 text-xs rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-red-500 hover:bg-[var(--border)]" @click="removePimpinanFoto">Delete</button>
+                      </div>
+                      <p class="text-[11px] text-[var(--text-muted)] mt-1">PNG/JPG, maks 5MB.</p>
+                    </div>
                   </div>
-                  <div>
-                    <label class="block text-[12.5px] font-medium mb-1.5">URL Lapor</label>
-                    <input v-model="beranda.lapor_url" type="text" placeholder="https://lapor.go.id" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Nama</label><input v-model="pimpinan.nama" type="text" placeholder="Nama lengkap + gelar" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Jabatan</label><input v-model="pimpinan.jabatan" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">NIP</label><input v-model="pimpinan.nip" type="text" placeholder="NIP" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Badge</label><input v-model="pimpinan.badge" type="text" placeholder="Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Tempat Lahir</label><input v-model="pimpinan.tempat_lahir" type="text" placeholder="Kupang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Tanggal Lahir</label><input v-model="pimpinan.tanggal_lahir" type="text" placeholder="12 Mei 1970" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Pangkat</label><input v-model="pimpinan.pangkat" type="text" placeholder="Pembina Utama Muda" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Golongan</label><input v-model="pimpinan.golongan" type="text" placeholder="IV/c" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Periode</label><input v-model="pimpinan.periode" type="text" placeholder="2023 - Sekarang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Status</label><input v-model="pimpinan.status" type="text" placeholder="Aktif" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
                   </div>
                 </div>
-                <div>
-                  <label class="block text-[12.5px] font-medium mb-1.5">Judul Newsletter</label>
-                  <input v-model="beranda.newsletter_title" type="text" placeholder="Dapatkan informasi terbaru" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                </div>
-                <label class="flex items-center gap-2 text-[12.5px] cursor-pointer">
-                  <input v-model="beranda.newsletter_enabled" type="checkbox" class="w-4 h-4" />
-                  Aktifkan formulir newsletter di footer
-                </label>
               </div>
-            </div>
+
+              <!-- Sambutan -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold">Sambutan</h3>
+                  <button type="button" class="text-[12px] text-blue-600 hover:underline" @click="pimpinan.sambutan.push('')">+ Tambah Paragraf</button>
+                </div>
+                <div class="p-5 space-y-4">
+                  <div><label class="block text-[12.5px] font-medium mb-1.5">Judul Sambutan</label><input v-model="pimpinan.sambutan_judul" type="text" placeholder="Sambutan Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                  <div v-for="(p, i) in pimpinan.sambutan" :key="i" class="flex gap-2">
+                    <textarea v-model="pimpinan.sambutan[i]" rows="3" :placeholder="`Paragraf ${i + 1}`" class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none resize-y"></textarea>
+                    <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="pimpinan.sambutan.splice(i, 1)">×</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Kota TTD</label><input v-model="pimpinan.ttd_kota" type="text" placeholder="Kupang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                    <div><label class="block text-[12.5px] font-medium mb-1.5">Tanggal TTD</label><input v-model="pimpinan.ttd_tanggal" type="text" placeholder="1 Januari 2026" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visi & Misi -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold">Visi & Misi Pimpinan</h3>
+                  <button type="button" class="text-[12px] text-blue-600 hover:underline" @click="pimpinan.misi_list.push('')">+ Tambah Misi</button>
+                </div>
+                <div class="p-5 space-y-4">
+                  <div><label class="block text-[12.5px] font-medium mb-1.5">Visi Singkat</label><AdminRichTextEditor v-model="pimpinan.visi_singkat" /></div>
+                  <div v-for="(m, i) in pimpinan.misi_list" :key="i" class="flex gap-2">
+                    <input v-model="pimpinan.misi_list[i]" type="text" :placeholder="`Misi ${i + 1}`" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="pimpinan.misi_list.splice(i, 1)">×</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Karier -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold">Riwayat Karier</h3>
+                  <button type="button" class="text-[12px] text-blue-600 hover:underline" @click="pimpinan.karier.push({ periode: '', jabatan: '', unit: '', deskripsi: '' })">+ Tambah Karier</button>
+                </div>
+                <div class="p-5 space-y-3">
+                  <div v-for="(k, i) in pimpinan.karier" :key="i" class="border border-[var(--border)] rounded-xl p-3 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input v-model="k.periode" type="text" placeholder="Periode, cth: 2020-2023" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <input v-model="k.unit" type="text" placeholder="Unit kerja" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                    <input v-model="k.jabatan" type="text" placeholder="Jabatan" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <div class="flex gap-2">
+                      <input v-model="k.deskripsi" type="text" placeholder="Deskripsi singkat" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="pimpinan.karier.splice(i, 1)">×</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pendidikan -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold">Riwayat Pendidikan</h3>
+                  <button type="button" class="text-[12px] text-blue-600 hover:underline" @click="pimpinan.pendidikan.push({ jenjang: '', institusi: '', gelar: '', tahun: '' })">+ Tambah Pendidikan</button>
+                </div>
+                <div class="p-5 space-y-3">
+                  <div v-for="(e, i) in pimpinan.pendidikan" :key="i" class="border border-[var(--border)] rounded-xl p-3 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input v-model="e.jenjang" type="text" placeholder="Jenjang, cth: S2" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <input v-model="e.institusi" type="text" placeholder="Institusi" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <input v-model="e.gelar" type="text" placeholder="Gelar" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <input v-model="e.tahun" type="text" placeholder="Tahun lulus" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    </div>
+                    <div class="flex justify-end"><button type="button" class="text-[12px] text-red-600 hover:underline" @click="pimpinan.pendidikan.splice(i, 1)">Hapus</button></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Penghargaan -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold">Penghargaan</h3>
+                  <button type="button" class="text-[12px] text-blue-600 hover:underline" @click="pimpinan.penghargaan.push({ nama: '', tahun: '', pemberi: '' })">+ Tambah Penghargaan</button>
+                </div>
+                <div class="p-5 space-y-3">
+                  <div v-for="(a, i) in pimpinan.penghargaan" :key="i" class="flex gap-2">
+                    <input v-model="a.nama" type="text" placeholder="Nama penghargaan" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="a.tahun" type="text" placeholder="Tahun" class="w-24 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="a.pemberi" type="text" placeholder="Pemberi" class="w-32 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="pimpinan.penghargaan.splice(i, 1)">×</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Program -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold">Program Unggulan</h3>
+                  <button type="button" class="text-[12px] text-blue-600 hover:underline" @click="pimpinan.program.push({ nama: '', target: '', capaian: '' })">+ Tambah Program</button>
+                </div>
+                <div class="p-5 space-y-3">
+                  <div v-for="(p, i) in pimpinan.program" :key="i" class="flex gap-2">
+                    <input v-model="p.nama" type="text" placeholder="Nama program" class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="p.target" type="text" placeholder="Target" class="w-24 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <input v-model="p.capaian" type="text" placeholder="Capaian" class="w-32 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="pimpinan.program.splice(i, 1)">×</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kontak -->
+              <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-[var(--border)]">
+                  <h3 class="text-[14px] font-semibold">Kontak Pimpinan</h3>
+                </div>
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div><label class="block text-[12.5px] font-medium mb-1.5">Telepon</label><input v-model="pimpinan.kontak.telepon" type="text" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                  <div><label class="block text-[12.5px] font-medium mb-1.5">Email</label><input v-model="pimpinan.kontak.email" type="text" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                  <div><label class="block text-[12.5px] font-medium mb-1.5">Alamat</label><input v-model="pimpinan.kontak.alamat" type="text" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" /></div>
+                </div>
+              </div>
           </div>
         </main>
       </div>
@@ -1139,6 +1353,17 @@ definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 // --- Data models ---
 const activeTab = ref('umum')
+
+watch(activeTab, (tab) => {
+  if (tab === 'pimpinan') {
+    setTimeout(() => {
+      try {
+        ;(window as any).HSStaticMethods?.autoInit?.()
+        getPimpinanUploader()?.dropzone?.removeAllFiles(true)
+      } catch {}
+    }, 100)
+  }
+})
 const saving = ref(false)
 const error = ref('')
 const uploadingLogo = ref(false)
@@ -1174,6 +1399,73 @@ async function onFotoSejarahFileSelect(e: Event) {
     error.value = e?.data?.statusMessage || e?.message || 'Upload gagal'
   } finally {
     input.value = ''
+  }
+}
+
+// Gambar timeline sejarah upload
+const sejarahGambarFileInput = ref<HTMLInputElement | null>(null)
+const uploadingSejarahGambarIdx = ref<number | null>(null)
+const sejarahGambarUploadProgress = ref(0)
+
+function triggerSejarahGambarUpload(idx: number) {
+  uploadingSejarahGambarIdx.value = idx
+  sejarahGambarFileInput.value?.click()
+}
+
+async function onSejarahGambarFileSelect(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  const idx = uploadingSejarahGambarIdx.value
+  if (!file || idx === null) { input.value = ''; return }
+  if (file.size > 5 * 1024 * 1024) {
+    error.value = 'File melebihi 5MB'
+    input.value = ''
+    return
+  }
+  error.value = ''
+  sejarahGambarUploadProgress.value = 0
+  try {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('maxMB', '5')
+    const url = await new Promise<string>((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          sejarahGambarUploadProgress.value = Math.round((ev.loaded / ev.total) * 100)
+        } else {
+          if (sejarahGambarUploadProgress.value < 90) {
+            sejarahGambarUploadProgress.value = Math.min(90, sejarahGambarUploadProgress.value + 10)
+          }
+        }
+      }
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            const r = JSON.parse(xhr.responseText)
+            resolve(r.imageLink || r.thumbnail || r.viewLink || r.contentLink || '')
+          } catch {
+            resolve('')
+          }
+        } else {
+          reject(new Error('Upload gagal'))
+        }
+      }
+      xhr.onerror = () => reject(new Error('Upload gagal'))
+      xhr.open('POST', '/api/upload')
+      xhr.send(fd)
+    })
+    sejarahGambarUploadProgress.value = 100
+    if (url && idx !== null) {
+      sejarahList.value[idx]!.gambar = url
+    }
+    await new Promise((r) => setTimeout(r, 500))
+  } catch (e: any) {
+    error.value = e?.data?.statusMessage || e?.message || 'Upload gagal'
+  } finally {
+    input.value = ''
+    uploadingSejarahGambarIdx.value = null
+    sejarahGambarUploadProgress.value = 0
   }
 }
 
@@ -1302,7 +1594,7 @@ const tujuanStrategis = ref('')
 const budayaKerjaList = ref<{ nomor: number; teks: string; deskripsi: string }[]>([])
 const petaJalanStrategis = ref('')
 const renstraUrl = ref('')
-const sejarahList = ref<{ tahun: number; judul: string; deskripsi: string }[]>([])
+const sejarahList = ref<{ tahun: number; periode: string; dekade: string; kategori: string; judul: string; subjudul: string; deskripsi: string; deskripsi2: string; poin: string[]; gambar: string; headerTeks: string; gradient: string; statNilai: string; statLabel: string }[]>([])
 const sejarahNarasi = ref('')
 const fotoSejarahList = ref<string[]>([])
 const strukturList = ref<{ nama: string; jabatan: string; foto_url: string; nip: string; periode: string; status: string; tampil: boolean }[]>([])
@@ -1408,6 +1700,87 @@ const branding = reactive({
 
 const socialMedia = ref<{ platform: string; url: string }[]>([])
 
+const pimpinan = reactive({
+  nama: '',
+  jabatan: '',
+  nip: '',
+  foto_url: '',
+  tempat_lahir: '',
+  tanggal_lahir: '',
+  pangkat: '',
+  golongan: '',
+  periode: '',
+  status: '',
+  badge: '',
+  sambutan_judul: '',
+  sambutan: [] as string[],
+  ttd_kota: '',
+  ttd_tanggal: '',
+  visi_singkat: '',
+  misi_list: [] as string[],
+  karier: [] as { periode: string; jabatan: string; unit: string; deskripsi: string }[],
+  pendidikan: [] as { jenjang: string; institusi: string; gelar: string; tahun: string }[],
+  penghargaan: [] as { nama: string; tahun: string; pemberi: string }[],
+  program: [] as { nama: string; target: string; capaian: string }[],
+  kontak: { telepon: '', email: '', alamat: '' },
+})
+const pimpinanUploaderId = 'pimpinan-foto-upload'
+const pimpinanUploaderConfig = JSON.stringify({
+  url: '/api/upload',
+  paramName: 'file',
+  acceptedFiles: 'image/*',
+  maxFiles: 1,
+  maxFilesize: 5,
+  singleton: true,
+  autoHideTrigger: false,
+})
+
+function getPimpinanUploader() {
+  const col = (window as any).$hsFileUploadCollection || []
+  const el = document.getElementById(pimpinanUploaderId)
+  return col.find((c: any) => c?.element?.el === el)?.element
+}
+
+function syncPimpinanFoto() {
+  const dz = getPimpinanUploader()?.dropzone
+  if (!dz) return
+  for (const f of dz.files) {
+    if (f.status === 'success' && f.xhr && f.xhr.status === 200) {
+      try {
+        const res = f.xhr.response
+        const r = typeof res === 'string' ? JSON.parse(res) : res
+        if (r?.id) {
+          pimpinan.foto_url = r.imageLink || r.thumbnail || r.viewLink || `/api/media/${r.id}`
+          try {
+            dz.removeAllFiles(true)
+          } catch {}
+        }
+      } catch {}
+    }
+    if (f.status === 'error') error.value = f.error || 'Upload gagal'
+  }
+}
+
+function triggerPimpinanUpload() {
+  const el = document.querySelector(`#${pimpinanUploaderId} [data-hs-file-upload-trigger]`) as HTMLElement | null
+  el?.click()
+}
+
+function removePimpinanFoto() {
+  pimpinan.foto_url = ''
+  try {
+    getPimpinanUploader()?.dropzone?.removeAllFiles(true)
+  } catch {}
+}
+
+let pimpinanFotoPoll: ReturnType<typeof setInterval> | null = null
+onMounted(() => {
+  pimpinanFotoPoll = setInterval(syncPimpinanFoto, 700)
+})
+onBeforeUnmount(() => {
+  if (pimpinanFotoPoll) clearInterval(pimpinanFotoPoll)
+})
+
 const beranda = reactive<{
   stats: { icon: string; value: string; label: string }[]
   sambutan: Record<string, any>
@@ -1448,6 +1821,7 @@ const navItems = [
   { key: 'branding', number: 7, label: 'Info Website & Branding', desc: 'Domain, warna & SEO' },
   { key: 'sosmed', number: 8, label: 'Media Sosial', desc: 'Sosmed & link penting' },
   { key: 'beranda', number: 9, label: 'Beranda', desc: 'Statistik, sambutan & mitra' },
+  { key: 'pimpinan', number: 10, label: 'Profil Pimpinan', desc: 'Biodata & sambutan' },
 ]
 
 // --- Status ---
@@ -1543,7 +1917,25 @@ watch(settingsData, (v) => {
     try { misiList.value = JSON.parse(v.misi_json) } catch { misiList.value = [] }
   }
   if (v.sejarah_json) {
-    try { sejarahList.value = JSON.parse(v.sejarah_json) } catch { sejarahList.value = [] }
+    try {
+      const parsed = JSON.parse(v.sejarah_json)
+      sejarahList.value = (Array.isArray(parsed) ? parsed : []).map((item: any) => ({
+        tahun: item?.tahun ?? new Date().getFullYear(),
+        periode: item?.periode ?? (item?.tahun ? String(item.tahun) : ''),
+        dekade: item?.dekade ?? '',
+        kategori: item?.kategori ?? '',
+        judul: item?.judul ?? '',
+        subjudul: item?.subjudul ?? '',
+        deskripsi: item?.deskripsi ?? '',
+        deskripsi2: item?.deskripsi2 ?? '',
+        poin: Array.isArray(item?.poin) ? item.poin : [],
+        gambar: item?.gambar ?? '',
+        headerTeks: item?.headerTeks ?? '',
+        gradient: item?.gradient ?? 'from-blue-600 to-indigo-700',
+        statNilai: item?.statNilai ?? '',
+        statLabel: item?.statLabel ?? '',
+      }))
+    } catch { sejarahList.value = [] }
   }
   if (v.sejarah_narasi != null) sejarahNarasi.value = v.sejarah_narasi
   if (v.foto_sejarah_json) {
@@ -1633,6 +2025,37 @@ watch(settingsData, (v) => {
     try {
       const parsed = JSON.parse(v.home_sambutan_json)
       if (parsed && typeof parsed === 'object') Object.assign(beranda.sambutan, parsed)
+    } catch {}
+  }
+  if (v.pimpinan_json) {
+    try {
+      const parsed = JSON.parse(v.pimpinan_json)
+      if (parsed && typeof parsed === 'object') {
+        Object.assign(pimpinan, {
+          nama: parsed.nama ?? '',
+          jabatan: parsed.jabatan ?? '',
+          nip: parsed.nip ?? '',
+          foto_url: parsed.foto_url ?? '',
+          tempat_lahir: parsed.tempat_lahir ?? '',
+          tanggal_lahir: parsed.tanggal_lahir ?? '',
+          pangkat: parsed.pangkat ?? '',
+          golongan: parsed.golongan ?? '',
+          periode: parsed.periode ?? '',
+          status: parsed.status ?? '',
+          badge: parsed.badge ?? '',
+          sambutan_judul: parsed.sambutan_judul ?? '',
+          sambutan: Array.isArray(parsed.sambutan) ? parsed.sambutan : [],
+          ttd_kota: parsed.ttd_kota ?? '',
+          ttd_tanggal: parsed.ttd_tanggal ?? '',
+          visi_singkat: parsed.visi_singkat ?? '',
+          misi_list: Array.isArray(parsed.misi_list) ? parsed.misi_list : [],
+          karier: Array.isArray(parsed.karier) ? parsed.karier : [],
+          pendidikan: Array.isArray(parsed.pendidikan) ? parsed.pendidikan : [],
+          penghargaan: Array.isArray(parsed.penghargaan) ? parsed.penghargaan : [],
+          program: Array.isArray(parsed.program) ? parsed.program : [],
+          kontak: { telepon: parsed.kontak?.telepon ?? '', email: parsed.kontak?.email ?? '', alamat: parsed.kontak?.alamat ?? '' },
+        })
+      }
     } catch {}
   }
   if (v.home_mitra_json) {
@@ -1794,6 +2217,7 @@ async function saveAll() {
 
       home_stats_json: JSON.stringify(beranda.stats),
       home_sambutan_json: JSON.stringify(beranda.sambutan),
+      pimpinan_json: JSON.stringify(pimpinan),
       home_mitra_json: JSON.stringify(beranda.mitra),
       ppid_url: beranda.ppid_url,
       lapor_url: beranda.lapor_url,

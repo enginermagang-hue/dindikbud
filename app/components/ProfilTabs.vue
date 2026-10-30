@@ -21,11 +21,13 @@ defineProps<{
   active: string
 }>()
 
+const localePath = useLocalePath()
+
 const tabs = [
-  { id: 'visi', label: 'Visi & Misi', path: '/visi-misi' },
-  { id: 'sejarah', label: 'Sejarah', path: '/sejarah' },
-  { id: 'struktur', label: 'Struktur Organisasi', path: '/struktur-organisasi' },
-  { id: 'tupoksi', label: 'Tupoksi', path: '/tugas-fungsi' },
-  { id: 'pejabat', label: 'Pejabat', path: '/struktur-organisasi' },
+  { id: 'visi', label: 'Visi & Misi', path: localePath('/visi-misi') },
+  { id: 'sejarah', label: 'Sejarah', path: localePath('/sejarah') },
+  { id: 'struktur', label: 'Struktur Organisasi', path: localePath('/struktur-organisasi') },
+  { id: 'tupoksi', label: 'Tupoksi', path: localePath('/tugas-fungsi') },
+  { id: 'pimpinan', label: 'Pimpinan', path: localePath('/profil-pimpinan') },
 ]
 </script>
