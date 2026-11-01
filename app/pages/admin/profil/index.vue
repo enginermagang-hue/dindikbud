@@ -533,15 +533,19 @@
             <!-- Daftar Pejabat -->
             <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
               <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-                <h3 class="text-[14px] font-semibold">Daftar Pejabat ({{ strukturList.length }})</h3>
+                <div>
+                  <h3 class="text-[14px] font-semibold">Daftar Pejabat ({{ strukturList.length }})</h3>
+                  <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Tarik handle untuk mengubah urutan tampil di website.</p>
+                </div>
                 <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
                   @click="openAddPejabat">
                   + Tambah Pejabat
                 </button>
               </div>
-              <div class="p-5 space-y-3">
-                <div v-for="(item, idx) in strukturList" :key="idx" class="border border-[var(--border)] rounded-xl p-4">
+              <div ref="strukturListEl" class="p-5 space-y-3">
+                <div v-for="(item, idx) in strukturList" :key="pejabatKey(item, idx)" class="border border-[var(--border)] rounded-xl p-4">
                   <div class="flex items-start gap-3">
+                    <span class="pejabat-drag-handle cursor-grab active:cursor-grabbing text-[var(--text-muted)] font-bold mt-1 shrink-0" title="Tarik untuk mengubah urutan">::</span>
                     <!-- Avatar -->
                     <div class="w-12 h-12 rounded-full bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden">
                       <img v-if="item.foto_url" :src="item.foto_url" :alt="item.nama" class="w-full h-full object-cover" />
@@ -557,8 +561,12 @@
                       </div>
                       <div class="text-[12px] text-[var(--text-secondary)]">{{ item.jabatan || 'Jabatan belum diisi' }}</div>
                       <div class="flex items-center gap-3 text-[11.5px] text-[var(--text-muted)] flex-wrap">
+                        <span v-if="item.eselon" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">Eselon {{ item.eselon }}</span>
+                        <span v-if="item.unit" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ item.unit }}</span>
                         <span v-if="item.nip">NIP: {{ item.nip }}</span>
                         <span v-if="item.periode">{{ item.periode }}</span>
+                        <span v-if="item.email">{{ item.email }}</span>
+                        <span v-if="item.telepon">{{ item.telepon }}</span>
                       </div>
                       <label class="flex items-center gap-2 text-[12px] font-medium cursor-pointer">
                         <input v-model="item.tampil" type="checkbox" class="w-3.5 h-3.5 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" />
@@ -595,6 +603,11 @@
                     <div class="flex-1 min-w-0">
                       <div class="text-[13px] font-semibold">{{ b.nama }}</div>
                       <div class="text-[11px] text-[var(--text-muted)]">{{ b.staf }} staf - {{ (b.seksi||[]).length }} seksi</div>
+                      <div v-if="b.peg || b.kontak" class="text-[11px] text-[var(--text-muted)]">
+                        <span v-if="b.peg">{{ b.peg }}</span>
+                        <span v-if="b.peg && b.kontak"> • </span>
+                        <span v-if="b.kontak">{{ b.kontak }}</span>
+                      </div>
                     </div>
                     <div class="flex gap-1">
                       <button type="button" class="w-7 h-7 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openBidangModal(b, idx)">
@@ -606,7 +619,6 @@
                     </div>
                   </div>
                 </div>
-                <AdminBidangModal ref="bidangModal" @saved="onBidangSaved" />
               </div>
             </div>
 
@@ -637,6 +649,27 @@
               </div>
             </div>
 
+            <!-- UPTD -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">UPTD ({{ uptdList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="uptdList.push('')">
+                  + Tambah UPTD
+                </button>
+              </div>
+              <div class="p-5 space-y-2">
+                <div v-for="(item, idx) in uptdList" :key="'uptd'+idx" class="flex gap-2">
+                  <input v-model="uptdList[idx]" type="text" placeholder="Nama UPTD"
+                    class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="uptdList.splice(idx, 1)">
+                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
+                <div v-if="!uptdList.length" class="text-center py-3 text-[12px] text-[var(--text-muted)]">Belum ada UPTD.</div>
+              </div>
+            </div>
+
             <!-- Stats -->
             <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
               <div class="p-5 border-b border-[var(--border)]"><h3 class="text-[14px] font-semibold">Statistik Struktur</h3></div>
@@ -663,6 +696,31 @@
 
           <!-- Section 5: Tugas & Fungsi -->
           <div v-show="activeTab === 'tugas'" class="space-y-6">
+            <!-- Hero & Meta Tupoksi -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Hero &amp; Meta Tupoksi</h3>
+                <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Tampil di hero halaman publik dan caption fungsi.</p>
+              </div>
+              <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Nomor Pergub</label>
+                  <input v-model="tupoksiMeta.pergub_nomor" type="text" placeholder="cth: 60/2022"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Berlaku Sejak</label>
+                  <input v-model="tupoksiMeta.pergub_mulai" type="text" placeholder="cth: 12 Agustus 2022"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Catatan Fungsi (caption kanan)</label>
+                  <input v-model="tupoksiMeta.fungsi_catatan" type="text" placeholder="cth: Pergub No 60/2022 Pasal 4"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
             <!-- Tugas Pokok -->
             <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
               <div class="p-5 border-b border-[var(--border)]">
@@ -674,20 +732,58 @@
               </div>
             </div>
 
+            <!-- Pilar Tugas Pokok -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
+                <h3 class="text-[14px] font-semibold">Pilar Tugas Pokok ({{ pilarList.length }})</h3>
+                <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
+                  @click="pilarList.push({ judul: '', deskripsi: '', icon: 'pendidikan' })">
+                  + Tambah Pilar
+                </button>
+              </div>
+              <div class="p-5 space-y-3">
+                <div v-for="(pilar, idx) in pilarList" :key="idx" class="border border-[var(--border)] rounded-xl p-3 space-y-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-2">
+                    <input v-model="pilar.judul" type="text" placeholder="Judul pilar, cth: Pendidikan"
+                      class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <select v-model="pilar.icon" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none">
+                      <option value="pendidikan">Ikon Pendidikan</option>
+                      <option value="kebudayaan">Ikon Kebudayaan</option>
+                      <option value="tata-kelola">Ikon Tata Kelola</option>
+                    </select>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <input v-model="pilar.deskripsi" type="text" placeholder="Deskripsi, cth: PAUD s.d. Dikmen 200 Sekolah"
+                      class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                    <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="pilarList.splice(idx, 1)">
+                      <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div v-if="!pilarList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
+                  Belum ada pilar. Klik "+ Tambah Pilar" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
             <!-- Fungsi Dinas -->
             <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
               <div class="p-5 border-b border-[var(--border)] flex items-center justify-between">
                 <h3 class="text-[14px] font-semibold">Fungsi Dinas ({{ fungsiList.length }})</h3>
                 <button type="button" class="h-8 px-3 rounded-lg bg-blue-600 text-white text-[12.5px] font-medium flex items-center gap-1.5 hover:bg-blue-700"
-                  @click="fungsiList.push('')">
+                  @click="fungsiList.push({ judul: '', deskripsi: '' })">
                   + Tambah Fungsi
                 </button>
               </div>
               <div class="p-5 space-y-3">
                 <div v-for="(fungsi, idx) in fungsiList" :key="idx" class="flex items-start gap-3">
                   <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-1">{{ idx + 1 }}</span>
-                  <textarea v-model="fungsiList[idx]" rows="2" placeholder="Tulis fungsi..."
-                    class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+                  <div class="flex-1 min-w-0 space-y-2">
+                    <input v-model="fungsi.judul" type="text" placeholder="Judul fungsi"
+                      class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                    <textarea v-model="fungsi.deskripsi" rows="2" placeholder="Deskripsi fungsi (opsional)"
+                      class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 resize-y"></textarea>
+                  </div>
                   <button type="button" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0 mt-1" @click="fungsiList.splice(idx, 1)">
                     <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                   </button>
@@ -713,10 +809,15 @@
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-[13px] font-semibold text-[var(--text)]">{{ item.nama }}</span>
+                        <span v-if="item.jenis" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">{{ item.jenis }}</span>
                         <span class="text-[12px] text-[var(--text-muted)]">/</span>
                         <span class="text-[12px] text-[var(--text-muted)]">{{ item.tahun }}</span>
                       </div>
                       <p class="text-[12px] text-[var(--text-secondary)] mt-1">{{ item.deskripsi }}</p>
+                      <div v-if="item.ukuran || item.file_url" class="mt-1.5 flex items-center gap-2 text-[11px]">
+                        <span v-if="item.ukuran" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">PDF • {{ item.ukuran }}</span>
+                        <a v-if="item.file_url" :href="item.file_url" target="_blank" rel="noopener" :title="item.file_name || 'Lihat file'" class="text-blue-600 hover:underline truncate max-w-[220px] inline-block align-bottom">{{ item.file_name || 'Lihat file' }}</a>
+                      </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                       <button type="button" class="w-8 h-8 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" title="Edit" @click="openEditDasarHukum(item, idx)">
@@ -730,6 +831,103 @@
                 </div>
                 <div v-if="!dasarHukumList.length" class="text-center py-4 text-[12.5px] text-[var(--text-muted)]">
                   Belum ada peraturan. Klik "+ Tambah Peraturan" untuk menambahkan.
+                </div>
+              </div>
+            </div>
+
+            <!-- Wewenang & Kewenangan -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">Wewenang &amp; Kewenangan</h3>
+                <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Dua daftar ini tampil berdampingan di halaman publik.</p>
+              </div>
+              <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <label class="text-[12.5px] font-semibold text-emerald-700">Wewenang Provinsi</label>
+                    <button type="button" class="text-[11.5px] text-blue-600 hover:underline" @click="wewenangProvinsi.push('')">+ Tambah</button>
+                  </div>
+                  <div class="space-y-2">
+                    <div v-for="(item, idx) in wewenangProvinsi" :key="'wp'+idx" class="flex gap-2">
+                      <input v-model="wewenangProvinsi[idx]" type="text" placeholder="Uraian wewenang"
+                        class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="wewenangProvinsi.splice(idx, 1)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      </button>
+                    </div>
+                    <div v-if="!wewenangProvinsi.length" class="text-center py-3 text-[12px] text-[var(--text-muted)]">Belum ada item.</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <label class="text-[12.5px] font-semibold text-slate-600">Bukan Wewenang Provinsi</label>
+                    <button type="button" class="text-[11.5px] text-blue-600 hover:underline" @click="wewenangBukan.push('')">+ Tambah</button>
+                  </div>
+                  <div class="space-y-2">
+                    <div v-for="(item, idx) in wewenangBukan" :key="'wb'+idx" class="flex gap-2">
+                      <input v-model="wewenangBukan[idx]" type="text" placeholder="Uraian bukan wewenang"
+                        class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                      <button type="button" class="w-8 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 shrink-0" @click="wewenangBukan.splice(idx, 1)">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      </button>
+                    </div>
+                    <div v-if="!wewenangBukan.length" class="text-center py-3 text-[12px] text-[var(--text-muted)]">Belum ada item.</div>
+                  </div>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Catatan Tambahan</label>
+                  <textarea v-model="wewenangCatatan" rows="2" placeholder="Catatan pada kartu bukan wewenang"
+                    class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none resize-y"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTA Download -->
+            <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-[var(--border)]">
+                <h3 class="text-[14px] font-semibold">CTA Download Tupoksi</h3>
+                <p class="text-[12px] text-[var(--text-muted)] mt-0.5">Kosongkan URL untuk memakai dokumen tupoksi pertama / bagan struktur.</p>
+              </div>
+              <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Judul</label>
+                  <input v-model="tupoksiCta.judul" type="text" placeholder="Download Dokumen Resmi Tupoksi"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[12.5px] font-medium mb-1.5">Deskripsi</label>
+                  <textarea v-model="tupoksiCta.deskripsi" rows="2" placeholder="Deskripsi CTA"
+                    class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none resize-y"></textarea>
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Badge</label>
+                  <input v-model="tupoksiCta.badge" type="text" placeholder="PDF Resmi • 12 halaman"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Update</label>
+                  <input v-model="tupoksiCta.update" type="text" placeholder="Update Agustus 2022"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Label Tombol Utama</label>
+                  <input v-model="tupoksiCta.primaryLabel" type="text" placeholder="Pergub 60/2022"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">URL Tombol Utama</label>
+                  <input v-model="tupoksiCta.primaryUrl" type="url" placeholder="https://..."
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">Label Tombol Kedua</label>
+                  <input v-model="tupoksiCta.secondaryLabel" type="text" placeholder="Bagan SOTK"
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[12.5px] font-medium mb-1.5">URL Tombol Kedua</label>
+                  <input v-model="tupoksiCta.secondaryUrl" type="url" placeholder="https://..."
+                    class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                 </div>
               </div>
             </div>
@@ -789,7 +987,7 @@
 
             <!-- Modal -->
             <AdminDasarHukumModal ref="dasarHukumModal" @saved="onDasarHukumSaved" />
-          </div
+          </div>
 
           <!-- Section 6: Kontak & Alamat -->
           <div v-show="activeTab === 'kontak'" class="space-y-6">
@@ -1349,6 +1547,9 @@
 </template>
 
 <script setup lang="ts">
+import { cloneTupoksiDefaults, normalizeBidang, normalizeFungsi } from '~/utils/profil-data'
+import type { FungsiItem, PilarItem } from '~/utils/profil-data'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 // --- Data models ---
@@ -1597,7 +1798,7 @@ const renstraUrl = ref('')
 const sejarahList = ref<{ tahun: number; periode: string; dekade: string; kategori: string; judul: string; subjudul: string; deskripsi: string; deskripsi2: string; poin: string[]; gambar: string; headerTeks: string; gradient: string; statNilai: string; statLabel: string }[]>([])
 const sejarahNarasi = ref('')
 const fotoSejarahList = ref<string[]>([])
-const strukturList = ref<{ nama: string; jabatan: string; foto_url: string; nip: string; periode: string; status: string; tampil: boolean }[]>([])
+const strukturList = ref<{ nama: string; jabatan: string; foto_url: string; nip: string; eselon: string; unit: string; email: string; telepon: string; periode: string; status: string; tampil: boolean }[]>([])
 const bidangModal = ref<any>(null)
 const cabangModal = ref<any>(null)
 const editingBidangIdx = ref<number | null>(null)
@@ -1662,9 +1863,30 @@ function editCabang(idx: number) {
   editingCabangIdx.value = idx
 }
 const tugasPokok = ref('')
-const fungsiList = ref<string[]>([])
-const dasarHukumList = ref<{ nama: string; tahun: string; deskripsi: string }[]>([])
+const fungsiList = ref<FungsiItem[]>([])
+const dasarHukumList = ref<{ nama: string; tahun: string; deskripsi: string; jenis: string; file_url: string; file_name: string; ukuran: string }[]>([])
 const dokumenTupoksiList = ref<{ url: string; name: string }[]>([])
+
+const tupoksiMeta = reactive({
+  pergub_nomor: '60/2022',
+  pergub_mulai: '12 Agustus 2022',
+  fungsi_catatan: 'Pergub No 60/2022 Pasal 4',
+})
+const pilarList = ref<PilarItem[]>([])
+const wewenangProvinsi = ref<string[]>([])
+const wewenangBukan = ref<string[]>([])
+const wewenangCatatan = ref('')
+const uptdList = ref<string[]>([])
+const tupoksiCta = reactive({
+  judul: '',
+  deskripsi: '',
+  badge: '',
+  update: '',
+  primaryLabel: '',
+  primaryUrl: '',
+  secondaryLabel: '',
+  secondaryUrl: '',
+})
 
 const kontak = reactive({
   alamat: '',
@@ -1845,6 +2067,13 @@ function takeSnapshot() {
     struktur: JSON.stringify(strukturList.value),
     fungsi: [...fungsiList.value],
     tugasPokok: tugasPokok.value,
+    tupoksiMeta: { ...tupoksiMeta },
+    pilar: JSON.stringify(pilarList.value),
+    wewenangProvinsi: JSON.stringify(wewenangProvinsi.value),
+    wewenangBukan: JSON.stringify(wewenangBukan.value),
+    wewenangCatatan: wewenangCatatan.value,
+    uptd: JSON.stringify(uptdList.value),
+    tupoksiCta: JSON.stringify(tupoksiCta),
     tujuanStrategis: tujuanStrategis.value,
     budayaKerja: JSON.stringify(budayaKerjaList.value),
     petaJalan: petaJalanStrategis.value,
@@ -1952,6 +2181,10 @@ watch(settingsData, (v) => {
         jabatan: item.jabatan ?? '',
         foto_url: item.foto_url ?? '',
         nip: item.nip ?? '',
+        eselon: item.eselon ?? '',
+        unit: item.unit ?? item.bidang ?? '',
+        email: item.email ?? '',
+        telepon: item.telepon ?? '',
         periode: item.periode ?? '',
         status: item.status ?? 'Aktif',
         tampil: item.tampil ?? true,
@@ -1959,15 +2192,72 @@ watch(settingsData, (v) => {
     } catch { strukturList.value = [] }
   }
   if (v.bagan_struktur_url) baganUrl.value = v.bagan_struktur_url
-  if (v.bidang_json) { try { bidangList.value = JSON.parse(v.bidang_json) } catch { bidangList.value = [] } }
+  if (v.bidang_json) {
+    try {
+      const parsed = JSON.parse(v.bidang_json)
+      bidangList.value = (Array.isArray(parsed) ? parsed : []).map(normalizeBidang)
+    } catch { bidangList.value = [] }
+  }
   if (v.cabang_dinas_json) { try { cabangList.value = JSON.parse(v.cabang_dinas_json) } catch { cabangList.value = [] } }
   if (v.struktur_stats_json) { try { Object.assign(strukturStats.value, JSON.parse(v.struktur_stats_json)) } catch {} }
-  if (v.bidang_json) { try { bidangList.value = JSON.parse(v.bidang_json) } catch { bidangList.value = [] } }
-  if (v.cabang_dinas_json) { try { cabangList.value = JSON.parse(v.cabang_dinas_json) } catch { cabangList.value = [] } }
-  if (v.struktur_stats_json) { try { Object.assign(strukturStats.value, JSON.parse(v.struktur_stats_json)) } catch {} }
-  if (v.tugas_pokok != null) tugasPokok.value = v.tugas_pokok
+  const tupoksiDefaults = cloneTupoksiDefaults()
+
+  tugasPokok.value = v.tugas_pokok || tupoksiDefaults.tugasPokok
   if (v.fungsi_list_json) {
-    try { fungsiList.value = JSON.parse(v.fungsi_list_json) } catch { fungsiList.value = [] }
+    const parsedFungsi = normalizeFungsi(v.fungsi_list_json)
+    fungsiList.value = parsedFungsi.length ? parsedFungsi : tupoksiDefaults.fungsi
+  } else {
+    fungsiList.value = tupoksiDefaults.fungsi
+  }
+
+  tupoksiMeta.pergub_nomor = v.tupoksi_pergub_nomor ?? tupoksiDefaults.meta.nomor
+  tupoksiMeta.pergub_mulai = v.tupoksi_pergub_mulai ?? tupoksiDefaults.meta.mulai
+  tupoksiMeta.fungsi_catatan = v.fungsi_catatan ?? tupoksiDefaults.meta.fungsiCatatan
+
+  if (v.tupoksi_pilar_json) {
+    try {
+      const parsed = JSON.parse(v.tupoksi_pilar_json)
+      pilarList.value = Array.isArray(parsed) ? parsed : []
+    } catch { pilarList.value = [] }
+  } else {
+    pilarList.value = tupoksiDefaults.pilar
+  }
+
+  if (v.wewenang_provinsi_json) {
+    try {
+      const parsed = JSON.parse(v.wewenang_provinsi_json)
+      wewenangProvinsi.value = Array.isArray(parsed) ? parsed : []
+    } catch { wewenangProvinsi.value = [] }
+  } else {
+    wewenangProvinsi.value = tupoksiDefaults.wewenangProvinsi
+  }
+
+  if (v.wewenang_bukan_json) {
+    try {
+      const parsed = JSON.parse(v.wewenang_bukan_json)
+      wewenangBukan.value = Array.isArray(parsed) ? parsed : []
+    } catch { wewenangBukan.value = [] }
+  } else {
+    wewenangBukan.value = tupoksiDefaults.wewenangBukan
+  }
+
+  wewenangCatatan.value = v.wewenang_catatan ?? tupoksiDefaults.wewenangCatatan
+
+  if (v.uptd_json) {
+    try {
+      const parsed = JSON.parse(v.uptd_json)
+      uptdList.value = Array.isArray(parsed) ? parsed : []
+    } catch { uptdList.value = [] }
+  } else {
+    uptdList.value = tupoksiDefaults.uptd
+  }
+
+  Object.assign(tupoksiCta, tupoksiDefaults.cta)
+  if (v.tupoksi_cta_json) {
+    try {
+      const parsed = JSON.parse(v.tupoksi_cta_json)
+      if (parsed && typeof parsed === 'object') Object.assign(tupoksiCta, parsed)
+    } catch {}
   }
   if (v.tujuan_strategis != null) tujuanStrategis.value = v.tujuan_strategis
   if (v.budaya_kerja_json) { try { budayaKerjaList.value = JSON.parse(v.budaya_kerja_json) } catch { budayaKerjaList.value = [] } }
@@ -1980,8 +2270,15 @@ watch(settingsData, (v) => {
         nama: item.nama ?? '',
         tahun: item.tahun ?? '',
         deskripsi: item.deskripsi ?? '',
+        jenis: item.jenis ?? '',
+        file_url: item.file_url ?? '',
+        file_name: item.file_name ?? '',
+        ukuran: item.ukuran ?? '',
       }))
-    } catch { dasarHukumList.value = [] }
+      if (!dasarHukumList.value.length) dasarHukumList.value = tupoksiDefaults.dasarHukum
+    } catch { dasarHukumList.value = tupoksiDefaults.dasarHukum }
+  } else {
+    dasarHukumList.value = tupoksiDefaults.dasarHukum
   }
   if (v.dokumen_tupoksi_json) {
     try {
@@ -2128,6 +2425,11 @@ function getInitials(name: string): string {
   return ((parts[0]?.charAt(0) || '') + (parts[parts.length - 1]?.charAt(0) || '')).toUpperCase()
 }
 
+function pejabatKey(item: any, idx: number): string {
+  const base = [item?.nama, item?.nip, item?.email].filter(Boolean).join('|')
+  return base || `pejabat-${idx}`
+}
+
 // --- Logo Upload ---
 function triggerLogoUpload() {
   logoFileInput.value?.click()
@@ -2187,6 +2489,10 @@ async function saveAll() {
       cabang_dinas_json: JSON.stringify(cabangList.value),
       struktur_stats_json: JSON.stringify(strukturStats.value),
       tugas_pokok: tugasPokok.value,
+      tupoksi_pergub_nomor: tupoksiMeta.pergub_nomor,
+      tupoksi_pergub_mulai: tupoksiMeta.pergub_mulai,
+      fungsi_catatan: tupoksiMeta.fungsi_catatan,
+      tupoksi_pilar_json: JSON.stringify(pilarList.value),
       fungsi_list_json: JSON.stringify(fungsiList.value),
       tujuan_strategis: tujuanStrategis.value,
       budaya_kerja_json: JSON.stringify(budayaKerjaList.value),
@@ -2194,6 +2500,11 @@ async function saveAll() {
       renstra_url: renstraUrl.value,
       dasar_hukum_json: JSON.stringify(dasarHukumList.value),
       dokumen_tupoksi_json: JSON.stringify(dokumenTupoksiList.value),
+      wewenang_provinsi_json: JSON.stringify(wewenangProvinsi.value),
+      wewenang_bukan_json: JSON.stringify(wewenangBukan.value),
+      wewenang_catatan: wewenangCatatan.value,
+      uptd_json: JSON.stringify(uptdList.value),
+      tupoksi_cta_json: JSON.stringify(tupoksiCta),
 
       alamat: kontak.alamat,
       koordinat_lat: kontak.koordinat_lat,
@@ -2255,6 +2566,17 @@ async function saveAll() {
       if (before.baganUrl !== baganUrl.value) changes.push('Update bagan struktur')
       if (before.dasarHukum !== JSON.stringify(dasarHukumList.value)) changes.push('Update dasar hukum')
       if (before.dokumenTupoksi !== JSON.stringify(dokumenTupoksiList.value)) changes.push('Update dokumen tupoksi')
+      if (before.pilar !== JSON.stringify(pilarList.value)) changes.push('Update pilar tupoksi')
+      if (
+        before.wewenangProvinsi !== JSON.stringify(wewenangProvinsi.value) ||
+        before.wewenangBukan !== JSON.stringify(wewenangBukan.value) ||
+        before.wewenangCatatan !== wewenangCatatan.value
+      ) changes.push('Update wewenang')
+      if (before.uptd !== JSON.stringify(uptdList.value)) changes.push('Update UPTD')
+      if (
+        JSON.stringify(before.tupoksiCta) !== JSON.stringify(tupoksiCta) ||
+        JSON.stringify(before.tupoksiMeta) !== JSON.stringify(tupoksiMeta)
+      ) changes.push('Update CTA & meta tupoksi')
 
       // Check umum fields
       const umumChanged = before.umum && (
@@ -2332,7 +2654,7 @@ async function saveAll() {
 }
 
 function openPreview() {
-  window.open('/visi-misi', '_blank')
+  window.open(activeTab.value === 'tugas' ? '/tugas-fungsi' : '/visi-misi', '_blank')
 }
 
 function resetChanges() {
@@ -2347,6 +2669,8 @@ async function saveAndPreview() {
 
 const misiListEl = ref<HTMLElement | null>(null)
 let misiSortable: any = null
+const strukturListEl = ref<HTMLElement | null>(null)
+let strukturSortable: any = null
 
 onMounted(async () => {
   baganPollTimer = setInterval(syncBagan, 700)
@@ -2407,11 +2731,30 @@ onMounted(async () => {
     console.warn('Sortable cabang not available', e)
   }
 
+  // Init Sortable for pejabat list
+  try {
+    const Sortable = (await import('sortablejs')).default
+    if (strukturListEl.value) {
+      strukturSortable = Sortable.create(strukturListEl.value, {
+        animation: 150,
+        handle: '.pejabat-drag-handle',
+        onEnd: (evt: any) => {
+          if (evt.oldIndex === undefined || evt.newIndex === undefined || evt.oldIndex === evt.newIndex) return
+          const item = strukturList.value.splice(evt.oldIndex, 1)[0]
+          if (item !== undefined) strukturList.value.splice(evt.newIndex, 0, item)
+        },
+      })
+    }
+  } catch (e) {
+    console.warn('Sortable pejabat not available', e)
+  }
+
 })
 
 onBeforeUnmount(() => {
   if (baganPollTimer) clearInterval(baganPollTimer)
   if (tupoksiPollTimer) clearInterval(tupoksiPollTimer)
   if (misiSortable) misiSortable.destroy()
+  if (strukturSortable) strukturSortable.destroy()
 })
 </script>

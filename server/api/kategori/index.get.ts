@@ -17,7 +17,7 @@ export default defineEventHandler(async () => {
       headerImageId: kategori.headerImageId,
       createdAt: kategori.createdAt,
       updatedAt: kategori.updatedAt,
-      count: sql<number>`(SELECT COUNT(*) FROM berita WHERE berita.category_id = ${kategori.id})`,
+      count: sql<number>`(SELECT COUNT(*) FROM berita WHERE berita.category_id = kategori.id)`,
     })
     .from(kategori)
     .orderBy(asc(kategori.order), asc(kategori.id))

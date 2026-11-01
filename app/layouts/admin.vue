@@ -49,16 +49,54 @@
         <div v-for="(group, gi) in groups" :key="group.title">
           <div class="px-3 mb-3 text-[11px] font-semibold tracking-widest text-slate-500 uppercase">{{ group.title }}</div>
           <nav class="space-y-1">
-            <NuxtLink
-              v-for="item in group.items"
-              :key="item.to"
-              :to="item.to"
-              class="w-full group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all"
-              :class="isActive(item.to) ? 'bg-white text-slate-900 shadow-sm shadow-white/10' : 'text-[var(--sidebar-text)] hover:bg-white/[0.06] hover:text-white'"
-            >
-              <svg class="w-[18px] h-[18px]" :class="isActive(item.to) ? 'text-slate-900' : 'text-slate-400 group-hover:text-white'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
-              <span class="flex-1 text-left">{{ item.label }}</span>
-            </NuxtLink>
+            <div v-for="item in group.items" :key="item.to">
+              <template v-if="item.children?.length">
+                <button
+                  type="button"
+                  class="w-full group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all"
+                  :class="isGroupActive(item) ? 'bg-white text-slate-900 shadow-sm shadow-white/10' : 'text-[var(--sidebar-text)] hover:bg-white/[0.06] hover:text-white'"
+                  :aria-expanded="isExpanded(item)"
+                  @click="toggleGroup(item)"
+                >
+                  <svg class="w-[18px] h-[18px]" :class="isGroupActive(item) ? 'text-slate-900' : 'text-slate-400 group-hover:text-white'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
+                  <span class="flex-1 text-left">{{ item.label }}</span>
+                  <svg
+                    class="w-4 h-4 shrink-0 transition-transform duration-200"
+                    :class="[isGroupActive(item) ? 'text-slate-900' : 'text-slate-500', isExpanded(item) ? 'rotate-90' : '']"
+                    xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+
+                <div v-show="isExpanded(item)" class="mt-1 ml-[26px] pl-3 border-l border-white/10 space-y-0.5">
+                  <NuxtLink
+                    v-for="child in item.children"
+                    :key="child.to"
+                    :to="child.to"
+                    class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-all"
+                    :class="isExactActive(child.to) ? 'bg-white/10 text-white' : 'text-[var(--sidebar-text)] hover:bg-white/[0.06] hover:text-white'"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="isExactActive(child.to) ? 'bg-blue-400' : 'bg-slate-500'"></span>
+                    <span class="flex-1 text-left">{{ child.label }}</span>
+                    <span
+                      v-if="child.badge"
+                      class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold leading-none"
+                    >{{ child.badge }}</span>
+                  </NuxtLink>
+                </div>
+              </template>
+
+              <NuxtLink
+                v-else
+                :to="item.to"
+                class="w-full group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all"
+                :class="isActive(item.to) ? 'bg-white text-slate-900 shadow-sm shadow-white/10' : 'text-[var(--sidebar-text)] hover:bg-white/[0.06] hover:text-white'"
+              >
+                <svg class="w-[18px] h-[18px]" :class="isActive(item.to) ? 'text-slate-900' : 'text-slate-400 group-hover:text-white'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="item.icon" />
+                <span class="flex-1 text-left">{{ item.label }}</span>
+              </NuxtLink>
+            </div>
           </nav>
         </div>
       </div>
@@ -197,6 +235,28 @@ function isActive(path: string) {
   return route.path === path || route.path.startsWith(path + '/')
 }
 
+function isExactActive(path: string) {
+  return route.path === path
+}
+
+function isGroupActive(item: any) {
+  if (isExactActive(item.to)) return true
+  return (item.children || []).some((child: any) => isExactActive(child.to))
+}
+
+const expanded = ref<Record<string, boolean>>({})
+
+function isExpanded(item: any) {
+  return expanded.value[item.to] ?? isGroupActive(item)
+}
+
+function toggleGroup(item: any) {
+  expanded.value[item.to] = !isExpanded(item)
+}
+
+const { data: ulasanPendingData } = await useFetch<any[]>('/api/admin/ulasan-layanan', { query: { status: 'pending' } })
+const ulasanPendingCount = computed(() => (Array.isArray(ulasanPendingData.value) ? ulasanPendingData.value.length : 0))
+
 const groups = [
   {
     title: 'Konten',
@@ -204,7 +264,11 @@ const groups = [
       { to: '/admin/berita', label: 'Berita', icon: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>' },
       { to: '/admin/kategori', label: 'Kategori', icon: '<path d="M4 4h16v4H4z"/><path d="M4 10h16v4H4z"/><path d="M4 16h16v4H4z"/>' },
       { to: '/admin/pengumuman', label: 'Pengumuman', icon: '<path d="M11 5.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2Z"/><path d="M3 5.5A.5.5 0 0 1 3.5 5h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4A.5.5 0 0 1 3 7.5v-2Z"/><path d="M3 12.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2Z"/><path d="M15 12.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-2Z"/>' },
-      { to: '/admin/layanan', label: 'Layanan', icon: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>' },
+      { to: '/admin/layanan', label: 'Layanan', icon: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', children: [
+        { to: '/admin/layanan', label: 'Daftar Layanan' },
+        { to: '/admin/layanan/ajuan', label: 'Permohonan Layanan' },
+        { to: '/admin/layanan/ulasan', label: 'Ulasan Layanan', badge: ulasanPendingCount || undefined },
+      ] },
       { to: '/admin/slider', label: 'Slider & Banner', icon: '<rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
       { to: '/admin/galeri', label: 'Galeri', icon: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L7 21"/>' },
       { to: '/admin/agenda', label: 'Agenda', icon: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>' },

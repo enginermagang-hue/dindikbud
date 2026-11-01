@@ -119,12 +119,6 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Dinas Pendidikan',
-      meta: [
-        {
-          name: 'description',
-          content: 'Informasi, layanan publik, dan program pendidikan Dinas Pendidikan.',
-        },
-      ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

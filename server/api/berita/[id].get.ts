@@ -21,6 +21,8 @@ export default defineEventHandler(async (event) => {
       categoryName: kategori.name,
       publishedAt: berita.publishedAt,
       views: berita.views,
+      tags: berita.tags,
+      isHeadline: berita.isHeadline,
       authorName: users.name,
     })
     .from(berita)

@@ -1,7 +1,7 @@
 import { useDb } from '../../../utils/db'
-import { layanan, layananLampiran } from '../../../db/schema'
-import { eq } from 'drizzle-orm'
-import { readProcedure } from '../../../utils/layanan'
+import { ajuanLayanan, layanan, layananLampiran, layananUlasan } from '../../../db/schema'
+import { and, count, desc, eq } from 'drizzle-orm'
+import { parseLayananMeta, readProcedure } from '../../../utils/layanan'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
@@ -27,5 +27,53 @@ export default defineEventHandler(async (event) => {
     .from(layananLampiran)
     .where(eq(layananLampiran.layananId, row.id))
 
-  return { ...row, procedure: readProcedure(row.procedure), attachments }
+  const reviews = await db
+    .select({
+      id: layananUlasan.id,
+      name: layananUlasan.name,
+      rating: layananUlasan.rating,
+      comment: layananUlasan.comment,
+      createdAt: layananUlasan.createdAt,
+    })
+    .from(layananUlasan)
+    .where(and(eq(layananUlasan.layananId, row.id), eq(layananUlasan.status, 'approved')))
+    .orderBy(desc(layananUlasan.createdAt))
+    .limit(20)
+
+  const distribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+  let sum = 0
+  for (const review of reviews) {
+    const rating = Math.min(5, Math.max(1, Math.round(Number(review.rating) || 5)))
+    distribution[rating] = (distribution[rating] || 0) + 1
+    sum += rating
+  }
+
+  const [ajuanCount] = await db
+    .select({ total: count() })
+    .from(ajuanLayanan)
+    .where(eq(ajuanLayanan.layananId, row.id))
+
+  const meta = parseLayananMeta(row.meta)
+  const totalReviews = reviews.length
+
+  return {
+    ...row,
+    meta: {
+      ...meta,
+      rating: totalReviews ? Number((sum / totalReviews).toFixed(1)) : meta.rating,
+      reviewCount: totalReviews || meta.reviewCount,
+      applicants: Number(ajuanCount?.total || 0) || meta.applicants,
+    },
+    procedure: readProcedure(row.procedure),
+    attachments,
+    reviews: reviews.map((review) => ({
+      ...review,
+      rating: Math.min(5, Math.max(1, Math.round(Number(review.rating) || 5))),
+    })),
+    reviewStats: {
+      count: totalReviews,
+      average: totalReviews ? Number((sum / totalReviews).toFixed(2)) : 0,
+      distribution,
+    },
+  }
 })

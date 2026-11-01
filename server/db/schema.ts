@@ -149,6 +149,7 @@ export const layanan = sqliteTable('layanan', {
   serviceTime: text('service_time'),
   cost: text('cost'),
   contact: text('contact'),
+  meta: text('meta'), // JSON string: kategori, rating, manfaat, kontak petugas, dll
   order: integer('order').default(0),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -161,6 +162,43 @@ export const layananLampiran = sqliteTable('layanan_lampiran', {
   name: text('name'),
   size: integer('size'),
   mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const ajuanLayanan = sqliteTable('ajuan_layanan', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  layananId: integer('layanan_id').notNull().references(() => layanan.id, { onDelete: 'cascade' }),
+  ticketNo: text('ticket_no').notNull().unique(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone'),
+  identityNo: text('identity_no'),
+  message: text('message'),
+  status: text('status').notNull().default('baru'), // baru | diproses | selesai | ditolak
+  note: text('note'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const ajuanLayananLampiran = sqliteTable('ajuan_layanan_lampiran', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  ajuanId: integer('ajuan_id').notNull().references(() => ajuanLayanan.id, { onDelete: 'cascade' }),
+  fileId: text('file_id').notNull(),
+  name: text('name'),
+  size: integer('size'),
+  mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const layananUlasan = sqliteTable('layanan_ulasan', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  layananId: integer('layanan_id').notNull().references(() => layanan.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  email: text('email'),
+  rating: integer('rating').notNull().default(5), // 1..5
+  comment: text('comment'),
+  status: text('status').notNull().default('pending'), // pending | approved | rejected
+  ip: text('ip'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
 

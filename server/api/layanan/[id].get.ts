@@ -1,7 +1,7 @@
-import { useDb } from '../../utils/db'
+﻿import { useDb } from '../../utils/db'
 import { layanan, layananLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
-import { readProcedure } from '../../utils/layanan'
+import { parseLayananMeta, readProcedure } from '../../utils/layanan'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
@@ -27,5 +27,5 @@ export default defineEventHandler(async (event) => {
     .from(layananLampiran)
     .where(eq(layananLampiran.layananId, id))
 
-  return { ...row, procedure: readProcedure(row.procedure), attachments }
+  return { ...row, meta: parseLayananMeta(row.meta), procedure: readProcedure(row.procedure), attachments }
 })

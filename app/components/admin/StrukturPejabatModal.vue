@@ -40,12 +40,36 @@
               <input v-model="form.jabatan" type="text" placeholder="e.g., Kepala Dinas" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
             </div>
             <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Eselon</label>
+              <select v-model="form.eselon" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                <option value="">Pilih eselon</option>
+                <option value="II.a">II.a</option>
+                <option value="II.b">II.b</option>
+                <option value="III.a">III.a</option>
+                <option value="III.b">III.b</option>
+                <option value="IV.a">IV.a</option>
+                <option value="IV.b">IV.b</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Bidang / Unit</label>
+              <input v-model="form.unit" type="text" placeholder="e.g., Sekretariat / PAUD & PNF" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
               <label class="block text-[12.5px] font-medium mb-1.5">NIP</label>
               <input v-model="form.nip" type="text" placeholder="e.g., 19680512 199203 1 012" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
             </div>
             <div>
               <label class="block text-[12.5px] font-medium mb-1.5">Periode</label>
               <input v-model="form.periode" type="text" placeholder="e.g., 2023 - Sekarang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Email</label>
+              <input v-model="form.email" type="email" placeholder="e.g., nama@nttprov.go.id" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Telepon</label>
+              <input v-model="form.telepon" type="tel" placeholder="e.g., (0380) 821234 ext 101" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
             </div>
             <div>
               <label class="block text-[12.5px] font-medium mb-1.5">Status</label>
@@ -99,6 +123,10 @@ const form = reactive({
   nama: '',
   jabatan: '',
   nip: '',
+  eselon: '',
+  unit: '',
+  email: '',
+  telepon: '',
   periode: '',
   status: 'Aktif',
   foto_url: '',
@@ -145,6 +173,10 @@ function open(pejabat?: any, index?: number) {
   form.nama = pejabat?.nama || ''
   form.jabatan = pejabat?.jabatan || ''
   form.nip = pejabat?.nip || ''
+  form.eselon = pejabat?.eselon || ''
+  form.unit = pejabat?.unit || pejabat?.bidang || ''
+  form.email = pejabat?.email || ''
+  form.telepon = pejabat?.telepon || ''
   form.periode = pejabat?.periode || ''
   form.status = pejabat?.status || 'Aktif'
   form.foto_url = pejabat?.foto_url || ''
@@ -178,6 +210,10 @@ async function save() {
       nama: form.nama.trim(),
       jabatan: form.jabatan.trim(),
       nip: form.nip.trim(),
+      eselon: form.eselon,
+      unit: form.unit.trim(),
+      email: form.email.trim(),
+      telepon: form.telepon.trim(),
       periode: form.periode.trim(),
       status: form.status,
       foto_url: form.foto_url,

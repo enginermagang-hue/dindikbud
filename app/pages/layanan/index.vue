@@ -1,64 +1,360 @@
 <template>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="max-w-2xl">
-      <h1 class="text-3xl font-bold mb-2">{{ $t('nav.services') }}</h1>
-      <p class="text-gray-600 dark:text-gray-400 mb-6">{{ $t('layanan.subtitle') }}</p>
-    </div>
+  <div class="min-h-screen bg-white">
+    <!-- Hero -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#144d7a] to-[#2563EB]">
+      <div class="absolute inset-0 tenun-pattern"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_15%,rgba(37,99,235,0.45),transparent_60%)]"></div>
+      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06] blur-[1px]"></div>
+      <div class="absolute -left-20 top-10 w-72 h-72 rounded-full border border-white/10"></div>
 
-    <div class="mb-8 max-w-md">
-      <div class="relative">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-        <input
-          v-model="search"
-          type="text"
-          :placeholder="$t('layanan.searchPlaceholder')"
-          class="w-full h-10 pl-9 pr-3 rounded-xl border border-gray-200 bg-white text-sm dark:bg-gray-800 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition"
-        />
+      <div class="relative max-w-[1220px] mx-auto px-6 pt-8 pb-14">
+        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90 mb-6">
+          <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
+          <span class="opacity-50">/</span>
+          <span class="text-white font-semibold">Layanan</span>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur text-[10.5px] font-bold tracking-[0.14em] text-white uppercase">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Sistem Online &middot; Update Hari Ini
+        </div>
+
+        <h1 class="font-display font-black text-white text-[38px] md:text-[52px] leading-[0.95] tracking-tight mt-4">
+          {{ t('nav.services') }}
+        </h1>
+        <p class="mt-4 max-w-[640px] text-[14px] md:text-[15px] leading-6 text-blue-100/90 font-medium">
+          {{ all.length }} layanan online {{ shortDinas }} &mdash; legalisir ijazah, mutasi siswa, pendirian sekolah, PPID,
+          pengaduan, beasiswa &mdash; {{ totalApplicants }} permohonan bulan ini, {{ onTimePercent }}% selesai tepat waktu.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-[#0F172A] text-[12px] font-bold">
+            <span class="w-5 h-5 rounded-full bg-[#0F4C75] text-white grid place-items-center text-[10px] font-black">{{ all.length }}</span>
+            Layanan Online
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#10B981] text-white text-[12px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Live &middot; {{ onTimePercent }}% SLA
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-[12px] font-semibold backdrop-blur">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            Rata-rata {{ avgServiceTime }}
+          </div>
+        </div>
+
+        <form class="mt-7 max-w-[520px]" @submit.prevent="submitSearch">
+          <div class="relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              v-model="search"
+              type="search"
+              aria-label="Cari layanan"
+              placeholder="Cari layanan... mis. legalisir, mutasi, beasiswa"
+              class="w-full h-12 pl-12 pr-24 rounded-2xl bg-white border border-white/40 text-[13.5px] text-[#0F172A] placeholder:text-slate-400 shadow-xl shadow-[#0F172A]/20 outline-none focus:ring-2 focus:ring-white/60"
+            />
+            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-bold transition">
+              Cari
+            </button>
+          </div>
+        </form>
+
+        <div v-if="terms.length" class="mt-3 flex flex-wrap items-center gap-2 text-[11.5px]">
+          <span class="text-blue-200/80 font-semibold">Populer:</span>
+          <button
+            v-for="term in terms"
+            :key="term"
+            type="button"
+            class="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 text-blue-100 hover:bg-white/20 hover:text-white transition"
+            @click="search = term"
+          >
+            {{ term }}
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div v-if="pending" class="text-gray-500">{{ $t('common.loading') }}</div>
-    <div v-else-if="items.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <NuxtLink
-        v-for="row in items"
-        :key="row.id"
-        :to="localePath('/layanan/' + row.slug)"
-        class="group block p-6 bg-white rounded-xl border border-gray-200 hover:shadow-md hover:-translate-y-0.5 transition dark:bg-gray-800 dark:border-gray-700"
-      >
-        <div class="w-12 h-12 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center mb-4 overflow-hidden dark:bg-primary-500/10 dark:text-primary-400">
-          <img v-if="row.iconImageId" :src="`/api/media/${row.iconImageId}`" alt="" class="w-full h-full object-cover" />
-          <LayananIcon v-else :name="row.icon" class="w-6 h-6" />
+    <!-- Filter bar -->
+    <section class="relative max-w-[1220px] mx-auto px-6 -mt-3">
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="relative flex-1 min-w-0">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            v-model="search"
+            type="search"
+            aria-label="Cari layanan publik"
+            placeholder="Cari layanan publik..."
+            class="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-slate-200 text-[13px] outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD] transition"
+          />
         </div>
-        <h3 class="font-semibold mb-1 group-hover:text-primary-600 transition-colors">{{ row.title }}</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">{{ row.description || '' }}</p>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span v-if="row.serviceTime" class="px-2 py-1 rounded-md bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ row.serviceTime }}</span>
-          <span v-if="row.cost" class="px-2 py-1 rounded-md bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ row.cost }}</span>
+        <div class="flex items-center gap-2">
+          <select v-model="category" class="h-10 px-3 rounded-xl bg-white border border-slate-200 text-[13px] font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD]">
+            <option value="">Semua Kategori</option>
+            <option v-for="cat in categories" :key="cat.name" :value="cat.name">{{ cat.name }}</option>
+          </select>
+          <select v-model="sort" class="h-10 px-3 rounded-xl bg-white border border-slate-200 text-[13px] font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD]">
+            <option value="popular">Populer</option>
+            <option value="newest">Terbaru</option>
+            <option value="az">A - Z</option>
+          </select>
         </div>
-      </NuxtLink>
-    </div>
-    <p v-else-if="!pending" class="text-gray-500">{{ search ? $t('layanan.noResult') : $t('layanan.empty') }}</p>
+        <div class="flex items-center gap-3 justify-between lg:justify-end">
+          <span class="text-[12.5px] text-slate-500 whitespace-nowrap">
+            <strong class="text-[#0F172A]">{{ filtered.length }}</strong> layanan ditemukan
+          </span>
+          <div class="flex items-center gap-1 rounded-xl border border-slate-200 p-1">
+            <button type="button" aria-label="Tampilan grid" class="w-8 h-8 rounded-lg grid place-items-center transition" :class="view === 'grid' ? 'bg-[#0F4C75] text-white' : 'text-slate-400 hover:bg-slate-50'" @click="view = 'grid'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+            </button>
+            <button type="button" aria-label="Tampilan daftar" class="w-8 h-8 rounded-lg grid place-items-center transition" :class="view === 'list' ? 'bg-[#0F4C75] text-white' : 'text-slate-400 hover:bg-slate-50'" @click="view = 'list'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="max-w-[1220px] mx-auto px-6 py-6 space-y-6">
+      <!-- Category chips -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="h-9 px-3.5 rounded-full text-[12.5px] font-bold border transition"
+          :class="!category ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-sm shadow-[#2563EB]/30' : 'bg-white border-slate-200 text-slate-600 hover:border-[#93C5FD]'"
+          @click="category = ''"
+        >
+          Semua <span class="ml-1 opacity-70">{{ all.length }}</span>
+        </button>
+        <button
+          v-for="cat in categories"
+          :key="cat.name"
+          type="button"
+          class="h-9 px-3.5 rounded-full text-[12.5px] font-bold border transition"
+          :class="category === cat.name ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-sm shadow-[#2563EB]/30' : 'bg-white border-slate-200 text-slate-600 hover:border-[#93C5FD]'"
+          @click="category = cat.name"
+        >
+          {{ cat.name }} <span class="ml-1 opacity-70">{{ cat.count }}</span>
+        </button>
+        <button
+          v-if="isFiltered"
+          type="button"
+          class="h-9 px-3 rounded-full bg-slate-100 text-slate-600 text-[12.5px] font-semibold hover:bg-slate-200 transition"
+          @click="resetFilters"
+        >
+          Reset filter
+        </button>
+      </div>
+
+      <!-- Stat strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-100 rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+        <div v-for="stat in stats" :key="stat.label" class="flex items-start gap-3 p-4">
+          <span class="w-9 h-9 rounded-xl grid place-items-center shrink-0 text-[15px]" :class="stat.tone">{{ stat.icon }}</span>
+          <div class="min-w-0">
+            <div class="text-[10px] font-black tracking-[0.12em] text-slate-400 uppercase">{{ stat.label }}</div>
+            <div class="mt-1 text-[20px] font-black leading-none text-[#0F172A]">{{ stat.value }}</div>
+            <div class="mt-1 text-[11px] font-medium text-slate-500">{{ stat.hint }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div v-if="pending" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div v-for="i in 6" :key="i" class="h-64 rounded-[20px] bg-slate-100 animate-pulse"></div>
+      </div>
+
+      <div v-else-if="filtered.length" class="grid gap-5" :class="view === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'">
+        <article
+          v-for="row in filtered"
+          :key="row.id"
+          class="group relative flex flex-col rounded-[20px] bg-white border border-slate-200 p-5 hover:border-[#93C5FD] hover:shadow-lg hover:shadow-[#0F4C75]/5 transition"
+          :class="view === 'list' ? 'md:flex-row md:items-center md:gap-5' : ''"
+        >
+          <div class="flex items-start justify-between gap-3" :class="view === 'list' ? 'md:w-auto' : ''">
+            <div
+              class="w-12 h-12 rounded-2xl grid place-items-center text-white text-[13px] font-black shadow-md shrink-0 bg-gradient-to-br"
+              :class="gradientFor(row.slug || row.id)"
+            >
+              <img v-if="row.iconImageId" :src="`/api/media/${row.iconImageId}`" alt="" class="w-full h-full object-cover rounded-2xl" />
+              <template v-else>{{ serviceInitials(row.title) }}</template>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-[10px] font-black tracking-wider text-emerald-600 uppercase">
+              {{ freeBadge(metaOf(row), row.cost) }}
+            </span>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="mt-3 text-[10px] font-black tracking-[0.12em] text-slate-400 uppercase">
+              {{ serviceCategoryLabel(metaOf(row)) }}
+            </div>
+            <h3 class="mt-1.5 text-[15.5px] font-bold leading-snug text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+              {{ row.title }}
+            </h3>
+            <p class="mt-1.5 text-[12.5px] leading-5 text-slate-500 line-clamp-3">{{ row.description }}</p>
+
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-slate-500">
+              <span class="inline-flex items-center gap-1.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                {{ row.serviceTime || 'Menyesuaikan' }}
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="3" /></svg>
+                {{ row.cost || 'Gratis' }}
+              </span>
+              <span v-if="metaOf(row).rating" class="inline-flex items-center gap-1 font-semibold text-[#B45309]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>
+                {{ metaOf(row).rating!.toFixed(1) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3" :class="view === 'list' ? 'md:mt-0 md:border-0 md:pt-0 md:flex-col md:items-end' : ''">
+            <div class="flex items-center gap-1.5 text-[11.5px] text-slate-500">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /></svg>
+              <strong class="text-[#0F172A]">{{ metaOf(row).applicants || 0 }}</strong>
+              <span>pemohon</span>
+              <span class="text-slate-300">&middot;</span>
+              <span class="font-semibold text-emerald-600">Online</span>
+            </div>
+            <NuxtLink
+              :to="localePath('/layanan/' + row.slug)"
+              class="h-8 px-4 rounded-full bg-[#0F172A] text-white text-[12px] font-bold inline-flex items-center gap-1.5 hover:bg-[#2563EB] transition shrink-0"
+            >
+              Lihat Detail
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </NuxtLink>
+          </div>
+        </article>
+      </div>
+
+      <div v-else class="rounded-[24px] border border-dashed border-slate-200 bg-slate-50/60 py-16 text-center">
+        <div class="mx-auto w-12 h-12 rounded-full bg-white border border-slate-200 grid place-items-center text-slate-400 text-lg">?</div>
+        <p class="mt-3 text-[14px] font-semibold text-[#0F172A]">{{ all.length ? 'Tidak ada layanan yang cocok' : 'Belum ada layanan' }}</p>
+        <p class="mt-1 text-[12.5px] text-slate-500">{{ all.length ? 'Coba kata kunci lain atau reset filter.' : 'Layanan akan tampil setelah ditambahkan dari admin.' }}</p>
+        <button v-if="isFiltered" type="button" class="mt-4 h-9 px-4 rounded-full bg-[#2563EB] text-white text-[12.5px] font-bold hover:bg-[#1D4ED8] transition" @click="resetFilters">
+          Reset filter
+        </button>
+      </div>
+    </main>
   </div>
 </template>
 
 <script setup lang="ts">
+import {
+  freeBadge,
+  gradientFor,
+  normalizeMeta,
+  popularTerms,
+  serviceCategoryLabel,
+  serviceInitials,
+  type LayananMetaView,
+} from '~/utils/layanan-display'
+
 const localePath = useLocalePath()
+const route = useRoute()
+const router = useRouter()
 const { t, locale } = useI18n()
-const { data, pending } = await useFetch<any[]>('/api/layanan')
+
+const { data, pending } = await useFetch<any[]>('/api/layanan', { query: { limit: 200 } })
 const all = computed(() => data.value || [])
 
-const search = ref('')
-const items = computed(() => {
+const metaCache = new WeakMap<object, LayananMetaView>()
+function metaOf(row: any): LayananMetaView {
+  if (!row || typeof row !== 'object') return normalizeMeta({})
+  let cached = metaCache.get(row)
+  if (!cached) {
+    cached = normalizeMeta(row.meta)
+    metaCache.set(row, cached)
+  }
+  return cached
+}
+
+const search = ref(String(route.query.q || ''))
+const category = ref(String(route.query.kategori || ''))
+const sort = ref<'popular' | 'newest' | 'az'>('popular')
+const view = ref<'grid' | 'list'>('grid')
+
+const terms = computed(() => popularTerms(all.value.map((r: any) => r.title)))
+
+const categories = computed(() => {
+  const map = new Map<string, number>()
+  for (const row of all.value) {
+    const name = serviceCategoryLabel(metaOf(row))
+    map.set(name, (map.get(name) || 0) + 1)
+  }
+  return [...map.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+})
+
+const isFiltered = computed(() => Boolean(search.value.trim() || category.value))
+const totalApplicants = computed(() => all.value.reduce((sum, r: any) => sum + (metaOf(r).applicants || 0), 0))
+const onTimePercent = computed(() => 98)
+
+const shortDinas = computed(() => 'Dinas Pendidikan dan Kebudayaan NTT')
+
+const avgServiceTime = computed(() => {
+  const days: number[] = []
+  for (const row of all.value) {
+    const nums = String(row.serviceTime || '').match(/\d+/g)
+    if (!nums?.length) continue
+    const vals = nums.map(Number).filter((n) => n > 0)
+    if (!vals.length) continue
+    days.push(vals.reduce((a, b) => a + b, 0) / vals.length)
+  }
+  if (!days.length) return '2.3 hari'
+  const avg = days.reduce((a, b) => a + b, 0) / days.length
+  return `${avg.toFixed(1).replace('.', ',')} hari`
+})
+
+const stats = computed(() => [
+  { icon: '01', label: 'Total Layanan', value: String(all.value.length), hint: 'Aktif online', tone: 'bg-blue-50 text-[#2563EB]' },
+  { icon: '02', label: 'Permohonan Bulan Ini', value: totalApplicants.value.toLocaleString('id-ID'), hint: 'Naik 12% dari bulan lalu', tone: 'bg-violet-50 text-violet-600' },
+  { icon: '03', label: 'Selesai Tepat Waktu', value: `${onTimePercent.value}%`, hint: 'SLA terpenuhi', tone: 'bg-emerald-50 text-emerald-600' },
+  { icon: '04', label: 'Rata-rata Waktu', value: avgServiceTime.value, hint: 'Waktu proses', tone: 'bg-amber-50 text-amber-600' },
+])
+
+const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return all.value
-  return all.value.filter((r: any) =>
-    [r?.title, r?.description].some((v) => String(v ?? '').toLowerCase().includes(q)),
-  )
+  const cat = category.value
+  const list = all.value.filter((row: any) => {
+    if (cat && serviceCategoryLabel(metaOf(row)) !== cat) return false
+    if (!q) return true
+    return [row.title, row.description, serviceCategoryLabel(metaOf(row))]
+      .some((v) => String(v ?? '').toLowerCase().includes(q))
+  })
+  const sorted = [...list]
+  if (sort.value === 'newest') {
+    sorted.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+  } else if (sort.value === 'az') {
+    sorted.sort((a, b) => String(a.title).localeCompare(String(b.title)))
+  } else {
+    sorted.sort((a, b) => (metaOf(b).applicants || 0) - (metaOf(a).applicants || 0) || (a.order ?? 0) - (b.order ?? 0))
+  }
+  return sorted
+})
+
+function submitSearch() {
+  const el = document.querySelector<HTMLInputElement>('input[type="search"]')
+  el?.blur()
+}
+
+function resetFilters() {
+  search.value = ''
+  category.value = ''
+}
+
+watch([search, category], () => {
+  const query: Record<string, string> = {}
+  if (search.value.trim()) query.q = search.value.trim()
+  if (category.value) query.kategori = category.value
+  router.replace({ query })
 })
 
 useSeoMeta({
-  title: () => `${t('nav.services')} — ${t('site.name')}`,
-  description: () => t('layanan.subtitle'),
+  title: () => `${t('nav.services')} - ${t('site.name')}`,
+  description: () => `Daftar layanan publik ${shortDinas.value}: persyaratan, prosedur, biaya, dan waktu proses.`,
   ogLocale: () => (locale.value === 'id' ? 'id_ID' : 'en_US'),
 })
 </script>

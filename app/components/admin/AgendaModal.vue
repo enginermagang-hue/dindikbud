@@ -32,6 +32,9 @@
                 <option value="Workshop">Workshop</option>
                 <option value="Seminar">Seminar</option>
                 <option value="Upacara">Upacara</option>
+                <option value="Festival Budaya">Festival Budaya</option>
+                <option value="Kunjungan">Kunjungan</option>
+                <option value="Lomba">Lomba</option>
                 <option value="Lainnya">Lainnya</option>
               </select>
             </div>

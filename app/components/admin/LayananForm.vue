@@ -161,6 +161,121 @@
         </div>
       </div>
 
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+        <h3 class="font-semibold text-[14px] mb-1">Detail Publik</h3>
+        <p class="text-[11.5px] text-slate-400 mb-4">Informasi yang tampil di kartu dan sidebar halaman publik layanan.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Kategori</label>
+            <input v-model="form.meta.category" list="layanan-kategori-options" type="text" placeholder="mis. Legalisir &amp; Dokumen" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+            <datalist id="layanan-kategori-options">
+              <option value="Legalisir &amp; Dokumen" />
+              <option value="Perizinan Sekolah" />
+              <option value="Mutasi &amp; Pindah" />
+              <option value="Pengaduan &amp; Informasi" />
+              <option value="Beasiswa" />
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Badge Kartu</label>
+            <input v-model="form.meta.badge" type="text" placeholder="mis. GRATIS" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Metode</label>
+            <input v-model="form.meta.method" type="text" placeholder="mis. Online &amp; Offline" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Jam Layanan</label>
+            <input v-model="form.meta.hours" type="text" placeholder="mis. 07:30-15:30 WITA" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Lokasi</label>
+            <input v-model="form.meta.location" type="text" placeholder="mis. Kupang &amp; Online" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">URL Pengajuan</label>
+            <input v-model="form.meta.applyUrl" type="url" placeholder="https://..." class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Pemohon (cadangan)</label>
+            <input v-model.number="form.meta.applicants" type="number" min="0" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+            <p class="mt-1 text-[11px] text-slate-400">Angka nyata dihitung dari permohonan yang masuk.</p>
+          </div>
+          <label class="md:col-span-3 inline-flex items-center gap-2 text-[12.5px] text-slate-600">
+            <input v-model="form.meta.featured" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600/20" />
+            Tandai sebagai layanan unggulan
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Manfaat</label>
+            <textarea v-model="form.meta.benefitsText" rows="4" placeholder="Proses cepat 1-3 hari kerja&#10;Gratis tanpa pungutan liar" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-[13px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"></textarea>
+            <p class="mt-1 text-[11px] text-slate-400">Satu baris untuk satu manfaat.</p>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Untuk Siapa</label>
+            <textarea v-model="form.meta.audienceText" rows="4" placeholder="Alumni SMA/SMK/SLB negeri dan swasta&#10;Orang tua/wali siswa" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-[13px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"></textarea>
+            <p class="mt-1 text-[11px] text-slate-400">Satu baris untuk satu sasaran pengguna.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-semibold text-[14px]">Dasar Hukum</h3>
+            <p class="text-[11.5px] text-slate-400">Tampil sebagai chip di bawah deskripsi layanan.</p>
+          </div>
+          <button type="button" class="h-8 px-3 rounded-lg bg-blue-50 text-blue-600 text-[12.5px] font-semibold hover:bg-blue-100 transition" @click="addLink('legalBasis')">+ Dasar hukum</button>
+        </div>
+        <div v-if="!form.meta.legalBasis.length" class="text-[12.5px] text-slate-400 py-3 text-center border border-dashed border-slate-200 rounded-xl">Belum ada dasar hukum.</div>
+        <div v-for="(item, idx) in form.meta.legalBasis" :key="'legal-' + idx" class="flex items-center gap-2 mb-2">
+          <input v-model="item.label" type="text" placeholder="mis. Permendikbud No. 29/2014" class="flex-1 h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          <input v-model="item.url" type="url" placeholder="URL (opsional)" class="w-48 h-9 px-3 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          <button type="button" class="w-8 h-9 rounded-lg border border-red-200 text-red-500 hover:bg-red-50" aria-label="Hapus" @click="form.meta.legalBasis.splice(idx, 1)">×</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-semibold text-[14px]">Dokumen Terkait</h3>
+            <p class="text-[11.5px] text-slate-400">Tautan referensi tambahan di sidebar halaman publik.</p>
+          </div>
+          <button type="button" class="h-8 px-3 rounded-lg bg-blue-50 text-blue-600 text-[12.5px] font-semibold hover:bg-blue-100 transition" @click="addLink('documents')">+ Dokumen</button>
+        </div>
+        <div v-if="!form.meta.documents.length" class="text-[12.5px] text-slate-400 py-3 text-center border border-dashed border-slate-200 rounded-xl">Belum ada dokumen terkait.</div>
+        <div v-for="(item, idx) in form.meta.documents" :key="'doc-' + idx" class="flex items-center gap-2 mb-2">
+          <input v-model="item.label" type="text" placeholder="mis. SOP Layanan Disdikbud 2024" class="flex-1 h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          <input v-model="item.url" type="url" placeholder="URL (opsional)" class="w-48 h-9 px-3 rounded-lg border border-slate-200 text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          <button type="button" class="w-8 h-9 rounded-lg border border-red-200 text-red-500 hover:bg-red-50" aria-label="Hapus" @click="form.meta.documents.splice(idx, 1)">×</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+        <h3 class="font-semibold text-[14px] mb-3">Kontak Petugas</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Nama</label>
+            <input v-model="form.meta.contact.name" type="text" placeholder="mis. Anastasia B. S.Pd" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Jabatan</label>
+            <input v-model="form.meta.contact.role" type="text" placeholder="mis. Verifikator Legalisir" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">WhatsApp</label>
+            <input v-model="form.meta.contact.phone" type="tel" placeholder="0812xxxxxxx" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Email</label>
+            <input v-model="form.meta.contact.email" type="email" placeholder="petugas@nttprov.go.id" class="w-full h-9 px-3 rounded-lg border border-slate-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all" />
+          </div>
+        </div>
+      </div>
+
       <div v-if="error" class="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-[13px] text-red-700">{{ error }}</div>
 
       <!-- Preview -->
@@ -305,7 +420,99 @@ const form = reactive({
   cost: '',
   contact: '',
   order: 0,
+  meta: {
+    category: '',
+    badge: '',
+    featured: false,
+    rating: null as number | null,
+    reviewCount: 0,
+    applicants: 0,
+    method: '',
+    hours: '',
+    location: '',
+    benefitsText: '',
+    audienceText: '',
+    legalBasis: [] as { label: string; url: string }[],
+    documents: [] as { label: string; url: string }[],
+    contact: { name: '', role: '', phone: '', email: '' },
+    applyUrl: '',
+  },
 })
+
+function addLink(kind: 'legalBasis' | 'documents') {
+  form.meta[kind].push({ label: '', url: '' })
+}
+
+function applyMeta(raw: any) {
+  const src = raw && typeof raw === 'object' ? raw : {}
+  const contact = src.contact && typeof src.contact === 'object' ? src.contact : {}
+  const toLinks = (list: any) =>
+    (Array.isArray(list) ? list : [])
+      .map((i: any) => ({ label: String(i?.label ?? ''), url: String(i?.url ?? '') }))
+      .filter((i: { label: string; url: string }) => i.label || i.url)
+  const toLines = (list: any) => {
+    if (Array.isArray(list)) return list.map((v) => String(v)).join('\n')
+    return String(list ?? '')
+  }
+  const rating = Number(src.rating)
+
+  form.meta.category = String(src.category ?? '')
+  form.meta.badge = String(src.badge ?? '')
+  form.meta.featured = Boolean(src.featured)
+  form.meta.rating = Number.isFinite(rating) && rating > 0 ? rating : null
+  form.meta.reviewCount = Number(src.reviewCount) || 0
+  form.meta.applicants = Number(src.applicants) || 0
+  form.meta.method = String(src.method ?? '')
+  form.meta.hours = String(src.hours ?? '')
+  form.meta.location = String(src.location ?? '')
+  form.meta.benefitsText = toLines(src.benefits)
+  form.meta.audienceText = toLines(src.audience)
+  form.meta.legalBasis = toLinks(src.legalBasis)
+  form.meta.documents = toLinks(src.documents)
+  form.meta.contact = {
+    name: String(contact.name ?? ''),
+    role: String(contact.role ?? ''),
+    phone: String(contact.phone ?? ''),
+    email: String(contact.email ?? ''),
+  }
+  form.meta.applyUrl = String(src.applyUrl ?? '')
+}
+
+function buildMeta() {
+  const links = (list: { label: string; url: string }[]) =>
+    list
+      .map((i) => ({ label: i.label.trim(), url: i.url.trim() }))
+      .filter((i) => i.label || i.url)
+  return {
+    category: form.meta.category.trim(),
+    badge: form.meta.badge.trim(),
+    featured: form.meta.featured,
+    rating: form.meta.rating || null,
+    reviewCount: Number(form.meta.reviewCount) || 0,
+    applicants: Number(form.meta.applicants) || 0,
+    method: form.meta.method.trim(),
+    hours: form.meta.hours.trim(),
+    location: form.meta.location.trim(),
+    benefits: linesToArray(form.meta.benefitsText),
+    audience: linesToArray(form.meta.audienceText),
+    legalBasis: links(form.meta.legalBasis),
+    documents: links(form.meta.documents),
+    contact: {
+      name: form.meta.contact.name.trim(),
+      role: form.meta.contact.role.trim(),
+      phone: form.meta.contact.phone.trim(),
+      email: form.meta.contact.email.trim(),
+    },
+    applyUrl: form.meta.applyUrl.trim(),
+  }
+}
+
+function linesToArray(text: string): string[] {
+  return String(text || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
 
 const requirementList = computed(() =>
   form.requirements.split('\n').map((r) => r.trim()).filter(Boolean),
@@ -439,6 +646,7 @@ watch(() => props.initial, (v) => {
     form.order = Number(v.order) || 0
     const steps = Array.isArray(v.procedure) ? v.procedure : []
     form.procedure = steps.map((s: any) => ({ title: String(s?.title ?? ''), description: String(s?.description ?? '') }))
+    applyMeta(v.meta || {})
     persistedAttachments.value = Array.isArray(v.attachments)
       ? v.attachments.map((a: any) => ({
           id: a.id,
@@ -466,6 +674,7 @@ function submitWith(status: string) {
   syncAttachments()
   emit('submit', {
     ...form,
+    meta: buildMeta(),
     procedure: form.procedure.filter((s) => s.title.trim()),
     attachments: [
       ...persistedAttachments.value

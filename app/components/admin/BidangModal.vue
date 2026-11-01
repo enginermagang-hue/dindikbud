@@ -10,12 +10,48 @@
           </button>
         </div>
         <div class="p-5 space-y-4">
-          <input v-model="form.nama" type="text" placeholder="Nama bidang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
-          <input v-model.number="form.staf" type="number" placeholder="Jumlah staf" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
-          <input v-model="form.email" type="text" placeholder="Email bidang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
-          <input v-model="form.seksiText" type="text" placeholder="Seksi (pisah koma)" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
-          <textarea v-model="form.deskripsi" rows="2" placeholder="Deskripsi" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]"></textarea>
-          <input v-model="form.programText" type="text" placeholder="Program unggulan (pisah koma)" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[12.5px] font-medium mb-1.5">Nama Bidang</label>
+              <input v-model="form.nama" type="text" placeholder="Nama bidang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Jumlah Staf</label>
+              <input v-model.number="form.staf" type="number" placeholder="Jumlah staf" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Label Pegawai</label>
+              <input v-model="form.peg" type="text" placeholder="cth: 12 Pegawai" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Email</label>
+              <input v-model="form.email" type="text" placeholder="Email bidang" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-medium mb-1.5">Kontak</label>
+              <input v-model="form.kontak" type="text" placeholder="Telepon / email publik" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-medium mb-1.5">Tugas Bidang</label>
+            <textarea v-model="form.tugas" rows="3" placeholder="Uraian tugas bidang" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] resize-y"></textarea>
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-medium mb-1.5">Deskripsi Singkat</label>
+            <textarea v-model="form.deskripsi" rows="2" placeholder="Deskripsi" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] resize-y"></textarea>
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-medium mb-1.5">Fungsi (satu baris satu fungsi)</label>
+            <textarea v-model="form.fungsiText" rows="4" placeholder="Fungsi pertama&#10;Fungsi kedua" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] resize-y"></textarea>
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-medium mb-1.5">Seksi / Subbag (format: Nama | Deskripsi)</label>
+            <textarea v-model="form.seksiText" rows="4" placeholder="Seksi Perencanaan | Menyusun rencana program&#10;Seksi Keuangan" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] resize-y"></textarea>
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-medium mb-1.5">Program Unggulan (pisah koma)</label>
+            <input v-model="form.programText" type="text" placeholder="Program unggulan (pisah koma)" class="w-full h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px]" />
+          </div>
         </div>
         <div class="flex justify-end items-center gap-x-2 py-3 px-5 border-t border-[var(--border)]">
           <button type="button" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] hover:bg-[var(--border)] text-[13px] font-medium" :data-hs-overlay="`#${overlayId}`">Batal</button>
@@ -27,34 +63,73 @@
 </template>
 
 <script setup lang="ts">
+import { normalizeSeksi } from '~/utils/profil-data'
+
 const emit = defineEmits<{ saved: [item: any] }>()
 const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
 const overlayId = `hs-bidang-${uid}`
 const triggerBtn = ref<HTMLButtonElement | null>(null)
 const closeBtn = ref<HTMLButtonElement | null>(null)
 const editIndex = ref<number | null>(null)
-const form = reactive({ nama: '', staf: 0, email: '', seksiText: '', deskripsi: '', programText: '' })
+const form = reactive({
+  nama: '',
+  staf: 0,
+  peg: '',
+  email: '',
+  kontak: '',
+  tugas: '',
+  deskripsi: '',
+  fungsiText: '',
+  seksiText: '',
+  programText: '',
+})
 
 function open(item?: any, index?: number) {
   editIndex.value = (index !== undefined && index !== null) ? index : null
   form.nama = item?.nama || ''
   form.staf = item?.staf || 0
+  form.peg = item?.peg || ''
   form.email = item?.email || ''
-  form.seksiText = (item?.seksi || []).join(', ')
+  form.kontak = item?.kontak || item?.email || ''
+  form.tugas = item?.tugas || item?.deskripsi || ''
   form.deskripsi = item?.deskripsi || ''
-  form.programText = (item?.program || []).join(', ')
+  form.fungsiText = Array.isArray(item?.fungsi) ? item.fungsi.join('\n') : String(item?.fungsi || '')
+  form.seksiText = normalizeSeksi(item?.seksi)
+    .map((seksi) => seksi.deskripsi ? `${seksi.nama} | ${seksi.deskripsi}` : seksi.nama)
+    .join('\n')
+  form.programText = Array.isArray(item?.program) ? item.program.join(', ') : String(item?.program || '')
   ;(window as any).HSStaticMethods?.autoInit?.()
   triggerBtn.value?.click()
 }
 
 function save() {
+  const fungsi = String(form.fungsiText)
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+  const seksi = String(form.seksiText)
+    .split(/\r?\n/)
+    .map((line) => {
+      const [nama, ...rest] = line.split('|')
+      return { nama: (nama || '').trim(), deskripsi: rest.join('|').trim() }
+    })
+    .filter((item) => item.nama)
+  const program = String(form.programText)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+
   const item = {
     nama: form.nama.trim(),
     staf: Number(form.staf) || 0,
+    peg: form.peg.trim(),
     email: form.email.trim(),
+    kontak: form.kontak.trim(),
+    tugas: form.tugas.trim(),
     deskripsi: form.deskripsi.trim(),
-    seksi: String(form.seksiText).split(',').map((s: string) => s.trim()).filter(Boolean),
-    program: String(form.programText).split(',').map((s: string) => s.trim()).filter(Boolean),
+    fungsi,
+    seksi,
+    program,
   }
   emit('saved', item)
   closeBtn.value?.click()

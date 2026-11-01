@@ -1,6 +1,7 @@
-import { useDb } from '../../utils/db'
-import { layanan } from '../../db/schema'
-import { eq, asc } from 'drizzle-orm'
+﻿import { useDb } from '../../utils/db'
+import { layanan, layananUlasan } from '../../db/schema'
+import { eq, asc, sql } from 'drizzle-orm'
+import { parseLayananMeta } from '../../utils/layanan'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -25,8 +26,19 @@ export default defineEventHandler(async (event) => {
       status: layanan.status,
       serviceTime: layanan.serviceTime,
       cost: layanan.cost,
+      meta: layanan.meta,
       order: layanan.order,
       updatedAt: layanan.updatedAt,
+      reviewCount: sql<number>`(
+        select count(*) from ${layananUlasan}
+        where ${layananUlasan.layananId} = ${layanan.id}
+          and ${layananUlasan.status} = 'approved'
+      )`,
+      ratingAvg: sql<number | null>`(
+        select avg(${layananUlasan.rating}) from ${layananUlasan}
+        where ${layananUlasan.layananId} = ${layanan.id}
+          and ${layananUlasan.status} = 'approved'
+      )`,
     })
     .from(layanan)
     .orderBy(asc(layanan.order), asc(layanan.title))
@@ -37,5 +49,20 @@ export default defineEventHandler(async (event) => {
     q = q.where(eq(layanan.status, status)) as any
   }
 
-  return await q
+  const rows = await q
+
+  return rows.map((row: any) => {
+    const meta = parseLayananMeta(row.meta)
+    const reviewCount = Number(row.reviewCount) || 0
+    const average = row.ratingAvg == null ? null : Number(row.ratingAvg)
+    const { reviewCount: _rc, ratingAvg: _ra, ...rest } = row
+    return {
+      ...rest,
+      meta: {
+        ...meta,
+        rating: reviewCount && average ? Number(average.toFixed(1)) : meta.rating,
+        reviewCount: reviewCount || meta.reviewCount,
+      },
+    }
+  })
 })
