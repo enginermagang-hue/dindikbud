@@ -1,6 +1,7 @@
 import { useDb } from '../../../utils/db'
 import { ajuanLayanan } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
+import { logActivity } from '../../../utils/activity-log'
 
 const ALLOWED = new Set(['baru', 'diproses', 'selesai', 'ditolak'])
 
@@ -24,5 +25,18 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const [row] = await db.update(ajuanLayanan).set(patch).where(eq(ajuanLayanan.id, id)).returning()
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Permohonan tidak ditemukan' })
+
+  if (body?.status !== undefined) {
+    await logActivity(event, {
+      userId: session.user.id,
+      userName: session.user.name,
+      userRole: session.user.role,
+      aksi: 'update',
+      modul: 'layanan',
+      description: `Mengubah ajuan layanan "${row.ticketNo}" menjadi "${row.status}"`,
+      entityType: 'ajuan_layanan',
+      entityId: row.id,
+    })
+  }
   return row
 })

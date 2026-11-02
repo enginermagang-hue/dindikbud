@@ -46,7 +46,7 @@
           </nav>
         </div>
 
-        <div v-for="(group, gi) in groups" :key="group.title">
+        <div v-for="(group, gi) in visibleGroups" :key="group.title">
           <div class="px-3 mb-3 text-[11px] font-semibold tracking-widest text-slate-500 uppercase">{{ group.title }}</div>
           <nav class="space-y-1">
             <div v-for="item in group.items" :key="item.to">
@@ -166,7 +166,7 @@
                 </div>
                 <div class="hidden sm:block text-left mr-1">
                   <div class="text-[12.5px] font-semibold leading-none">{{ user?.name || 'Admin' }}</div>
-                  <div class="text-[11px] text-[var(--text-muted)] leading-none mt-1">Admin</div>
+                  <div class="text-[11px] text-[var(--text-muted)] leading-none mt-1">{{ user?.bidang || user?.role || 'Admin' }}</div>
                 </div>
                 <svg class="w-4 h-4 text-[var(--text-muted)] transition-transform" :class="accountOpen ? 'rotate-180' : ''" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m6 9 6 6 6-6" />
@@ -257,33 +257,38 @@ function toggleGroup(item: any) {
 const { data: ulasanPendingData } = await useFetch<any[]>('/api/admin/ulasan-layanan', { query: { status: 'pending' } })
 const ulasanPendingCount = computed(() => (Array.isArray(ulasanPendingData.value) ? ulasanPendingData.value.length : 0))
 
+const isPenulis = computed(() => user.value?.role === 'penulis')
+const isAdmin = computed(() => user.value?.role === 'superadmin' || user.value?.role === 'admin')
+
 const groups = [
   {
     title: 'Konten',
     items: [
-      { to: '/admin/berita', label: 'Berita', icon: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>' },
-      { to: '/admin/kategori', label: 'Kategori', icon: '<path d="M4 4h16v4H4z"/><path d="M4 10h16v4H4z"/><path d="M4 16h16v4H4z"/>' },
-      { to: '/admin/pengumuman', label: 'Pengumuman', icon: '<path d="M11 5.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2Z"/><path d="M3 5.5A.5.5 0 0 1 3.5 5h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4A.5.5 0 0 1 3 7.5v-2Z"/><path d="M3 12.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2Z"/><path d="M15 12.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-2Z"/>' },
-      { to: '/admin/layanan', label: 'Layanan', icon: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', children: [
+      { to: '/admin/berita', label: 'Berita', roles: ['superadmin', 'admin', 'editor', 'penulis'], icon: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>' },
+      { to: '/admin/kategori', label: 'Kategori', roles: ['superadmin', 'admin', 'editor'], icon: '<path d="M4 4h16v4H4z"/><path d="M4 10h16v4H4z"/><path d="M4 16h16v4H4z"/>' },
+      { to: '/admin/pengumuman', label: 'Pengumuman', roles: ['superadmin', 'admin', 'editor'], icon: '<path d="M11 5.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2Z"/><path d="M3 5.5A.5.5 0 0 1 3.5 5h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4A.5.5 0 0 1 3 7.5v-2Z"/><path d="M3 12.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2Z"/><path d="M15 12.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-2Z"/>' },
+      { to: '/admin/layanan', label: 'Layanan', roles: ['superadmin', 'admin', 'editor'], icon: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>', children: [
         { to: '/admin/layanan', label: 'Daftar Layanan' },
         { to: '/admin/layanan/ajuan', label: 'Permohonan Layanan' },
         { to: '/admin/layanan/ulasan', label: 'Ulasan Layanan', badge: ulasanPendingCount || undefined },
       ] },
-      { to: '/admin/slider', label: 'Slider & Banner', icon: '<rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
-      { to: '/admin/galeri', label: 'Galeri', icon: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L7 21"/>' },
-      { to: '/admin/agenda', label: 'Agenda', icon: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>' },
-      { to: '/admin/unduhan', label: 'Unduhan', icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>' },
-      { to: '/admin/faq', label: 'FAQ', icon: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>' },
+      { to: '/admin/slider', label: 'Slider & Banner', roles: ['superadmin', 'admin', 'editor'], icon: '<rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { to: '/admin/galeri', label: 'Galeri', roles: ['superadmin', 'admin', 'editor', 'penulis'], icon: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L7 21"/>' },
+      { to: '/admin/agenda', label: 'Agenda', roles: ['superadmin', 'admin', 'editor'], icon: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>' },
+      { to: '/admin/unduhan', label: 'Unduhan', roles: ['superadmin', 'admin', 'editor'], icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>' },
+      { to: '/admin/faq', label: 'FAQ', roles: ['superadmin', 'admin', 'editor'], icon: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>' },
     ],
   },
   {
     title: 'Analitik',
+    roles: ['superadmin', 'admin', 'editor'],
     items: [
       { to: '/admin/data-pengunjung', label: 'Data Pengunjung', icon: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>' },
     ],
   },
   {
     title: 'Interaksi',
+    roles: ['superadmin', 'admin', 'editor'],
     items: [
        { to: '/admin/pengaduan', label: 'Pengaduan', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
       { to: '/admin/komentar', label: 'Komentar', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="12" cy="8" r="3"/><path d="M12 11v4"/><path d="M10 14h4"/>' },
@@ -292,12 +297,32 @@ const groups = [
   },
   {
     title: 'Pengaturan',
+    roles: ['superadmin', 'admin', 'editor'],
     items: [
-      { to: '/admin/profil', label: 'Profil', icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+      { to: '/admin/profil', label: 'Profil Dinas', icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+      { to: '/admin/profil-saya', label: 'Profil Saya', icon: '<path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z"/>' },
       { to: '/admin/sosmed', label: 'API Sosmed', icon: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>' },
     ],
   },
+  {
+    title: 'Pengguna',
+    roles: ['superadmin', 'admin'],
+    items: [
+      { to: '/admin/pengguna', label: 'Kelola Pengguna', roles: ['superadmin', 'admin'], icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+      { to: '/admin/log-aktivitas', label: 'Log Aktivitas', roles: ['superadmin', 'admin'], icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+    ],
+  },
 ]
+
+const visibleGroups = computed(() => {
+  const role = user.value?.role
+  return groups
+    .map((g: any) => ({
+      ...g,
+      items: (g.items || []).filter((item: any) => !item.roles || !role || item.roles.includes(role)),
+    }))
+    .filter((g: any) => (!g.roles || !role || g.roles.includes(role)) && g.items.length)
+})
 
 async function logout() {
   await $fetch('/api/auth/logout', { method: 'POST' })

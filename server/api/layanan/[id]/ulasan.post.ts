@@ -2,6 +2,7 @@ import { useDb } from '../../../utils/db'
 import { layanan, layananUlasan } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
 import { assertRateLimit } from '../../../utils/layanan'
+import { logActivity } from '../../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
@@ -39,5 +40,13 @@ export default defineEventHandler(async (event) => {
 
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal menyimpan ulasan' })
 
+  await logActivity(event, {
+    userName: name,
+    aksi: 'create',
+    modul: 'layanan',
+    description: `Ulasan layanan (rating ${rating}) oleh ${name}`,
+    entityType: 'layanan_ulasan',
+    entityId: row.id,
+  })
   return { ok: true, id: row.id, status: row.status }
 })

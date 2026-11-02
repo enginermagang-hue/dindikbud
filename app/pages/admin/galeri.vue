@@ -313,7 +313,7 @@
 
     <AdminGaleriUploadModal ref="uploadModal" :albums="albums" @saved="reload" />
     <AdminGaleriAlbumModal ref="albumModal" @saved="reload" />
-    <AdminGaleriPhotoModal ref="photoModal" :albums="albums" @saved="reload" />
+    <AdminGaleriPhotoModal ref="photoModal" :albums="albums" :is-penulis="isPenulis" @saved="reload" />
 
     <ConfirmDeleteModal
       v-model:open="confirm.open"
@@ -329,6 +329,10 @@
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 useSeoMeta({ title: 'Galeri - Admin' })
+
+const { data: meData } = await useFetch('/api/auth/me')
+const me = computed(() => (meData.value as any)?.user)
+const isPenulis = computed(() => me.value?.role === 'penulis')
 
 const uploadModal = ref<any>(null)
 const albumModal = ref<any>(null)

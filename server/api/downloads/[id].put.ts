@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { downloads } from '../../db/schema'
 import { eq } from 'drizzle-orm'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -29,5 +30,16 @@ export default defineEventHandler(async (event) => {
     .where(eq(downloads.id, id))
     .returning()
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Unduhan not found' })
+
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'update',
+    modul: 'unduhan',
+    description: `Memperbarui unduhan "${row.title}" (id ${id})`,
+    entityType: 'downloads',
+    entityId: id,
+  })
   return row
 })

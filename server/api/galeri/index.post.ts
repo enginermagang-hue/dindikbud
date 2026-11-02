@@ -1,10 +1,16 @@
 import { useDb } from '../../utils/db'
 import { galeriFotos, galeriAlbums } from '../../db/schema'
 import { eq } from 'drizzle-orm'
+import { isPenulis, requireUser, sameBidang, userBidang } from '../../utils/auth'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
-  const session = await getUserSession(event)
-  if (!session?.user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const user = await requireUser(event)
+  const penulis = isPenulis(user)
+  const bidang = userBidang(user)
+  if (penulis && !bidang) {
+    throw createError({ statusCode: 403, statusMessage: 'Akun penulis belum memiliki bidang' })
+  }
 
   const body = await readBody<any>(event)
   const input = Array.isArray(body) ? body : Array.isArray(body?.photos) ? body.photos : [body]
@@ -23,11 +29,14 @@ export default defineEventHandler(async (event) => {
     let albumId = item.albumId ? Number(item.albumId) : null
     if (albumId) {
       const [album] = await db
-        .select({ id: galeriAlbums.id })
+        .select({ id: galeriAlbums.id, bidang: galeriAlbums.bidang })
         .from(galeriAlbums)
         .where(eq(galeriAlbums.id, albumId))
         .limit(1)
       if (!album) albumId = null
+      else if (penulis && album.bidang && !sameBidang(album.bidang, bidang)) {
+        throw createError({ statusCode: 403, statusMessage: 'Album bukan bidang Anda' })
+      }
     }
     values.push({
       albumId,
@@ -40,9 +49,11 @@ export default defineEventHandler(async (event) => {
       photoDate: item.photoDate ? String(item.photoDate).trim() : null,
       tags: Array.isArray(item.tags) ? item.tags.join(',') : (item.tags ? String(item.tags) : null),
       views: 0,
-      status: item.status || 'aktif',
-      showInGallery: item.showInGallery != null ? !!item.showInGallery : true,
-      showInSlider: !!item.showInSlider,
+      status: penulis ? 'pending' : (item.status || 'aktif'),
+      bidang: penulis ? bidang : (item.bidang?.trim() || null),
+      createdBy: user.id,
+      showInGallery: penulis ? false : (item.showInGallery != null ? !!item.showInGallery : true),
+      showInSlider: penulis ? false : !!item.showInSlider,
       isCover: !!item.isCover,
       slug: item.slug ? String(item.slug).trim() : null,
       size: item.size != null ? Number(item.size) : null,
@@ -52,5 +63,15 @@ export default defineEventHandler(async (event) => {
   }
 
   const rows = await db.insert(galeriFotos).values(values).returning()
+  await logActivity(event, {
+    userId: user.id,
+    userName: user.name,
+    userRole: user.role,
+    aksi: 'create',
+    modul: 'galeri',
+    description: `Mengunggah ${rows.length} foto${rows[0]?.title ? ` ("${rows[0].title}")` : ''} ke galeri`,
+    entityType: 'galeri_foto',
+    entityId: rows[0]?.id ?? null,
+  })
   return rows
 })

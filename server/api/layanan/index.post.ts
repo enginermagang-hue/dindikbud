@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { layanan } from '../../db/schema'
 import { layananValues, syncLampiran, uniqueSlug } from '../../utils/layanan'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -20,5 +21,15 @@ export default defineEventHandler(async (event) => {
     await syncLampiran(row.id, body.attachments)
   }
 
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'create',
+    modul: 'layanan',
+    description: `Membuat layanan "${row.title}"`,
+    entityType: 'layanan',
+    entityId: row.id,
+  })
   return row
 })

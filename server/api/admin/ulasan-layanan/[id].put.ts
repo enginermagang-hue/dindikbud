@@ -1,6 +1,7 @@
 import { useDb } from '../../../utils/db'
 import { layananUlasan } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
+import { logActivity } from '../../../utils/activity-log'
 
 const ALLOWED = new Set(['pending', 'approved', 'rejected'])
 
@@ -18,5 +19,16 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   const [row] = await db.update(layananUlasan).set({ status }).where(eq(layananUlasan.id, id)).returning()
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Ulasan tidak ditemukan' })
+
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'update',
+    modul: 'layanan',
+    description: `Mengubah status ulasan layanan id ${id} menjadi "${status}"`,
+    entityType: 'layanan_ulasan',
+    entityId: id,
+  })
   return row
 })

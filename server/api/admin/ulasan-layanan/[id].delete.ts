@@ -1,6 +1,7 @@
 import { useDb } from '../../../utils/db'
 import { layananUlasan } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
+import { logActivity } from '../../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -11,5 +12,15 @@ export default defineEventHandler(async (event) => {
 
   const db = useDb()
   await db.delete(layananUlasan).where(eq(layananUlasan.id, id))
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'delete',
+    modul: 'layanan',
+    description: `Menghapus ulasan layanan (id ${id})`,
+    entityType: 'layanan_ulasan',
+    entityId: id,
+  })
   return { ok: true }
 })

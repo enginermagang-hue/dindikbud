@@ -5,6 +5,10 @@ import { eq, desc, inArray, sql, like, or, and } from 'drizzle-orm'
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const status = (query.status as string) || 'published'
+  const session = await getUserSession(event).catch(() => null)
+  const user = (session as any)?.user
+  const penulis = !!user && user.role === 'penulis'
+  const userBidang = (user?.bidang ?? '').toString().trim()
   const kategoriSlug = query.kategori ? String(query.kategori).trim() : ''
   const search = query.search ? String(query.search).trim() : ''
   const limit = Number(query.limit) || 20
@@ -20,6 +24,8 @@ export default defineEventHandler(async (event) => {
       categoryId: berita.categoryId,
       categoryName: kategori.name,
       status: berita.status,
+      bidang: berita.bidang,
+      authorId: berita.authorId,
       publishedAt: berita.publishedAt,
       scheduledAt: berita.scheduledAt,
       tags: berita.tags,
@@ -39,7 +45,13 @@ export default defineEventHandler(async (event) => {
     .limit(limit)
     .offset(offset)
   const conditions: any[] = []
-  if (status !== 'all') conditions.push(eq(berita.status, status))
+  if (penulis) {
+    if (!userBidang) {
+      return []
+    }
+    conditions.push(or(eq(berita.bidang, userBidang), eq(berita.authorId, user.id)))
+  } else if (status !== 'all') conditions.push(eq(berita.status, status))
+  if (!penulis && status === 'all' && !user) conditions.push(eq(berita.status, 'published'))
   if (kategoriSlug) conditions.push(eq(kategori.slug, kategoriSlug))
   if (search) {
     const p = `%${search}%`

@@ -2,17 +2,22 @@ import { useDb } from '../../utils/db'
 import { berita, beritaKategori, beritaLampiran, beritaGaleri } from '../../db/schema'
 import { slugify } from '../../utils/slug'
 import { excerptFromHtml } from '#shared/utils/excerpt'
+import { isPenulis, requireUser, userBidang } from '../../utils/auth'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
-  const session = await getUserSession(event)
-  if (!session?.user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const user = await requireUser(event)
   const body = await readBody<any>(event)
   if (!body?.title || !body?.content) {
     throw createError({ statusCode: 400, statusMessage: 'Title and content required' })
   }
   const slug = body.slug || slugify(body.title)
   const db = useDb()
-  const status = body.status || 'draft'
+  const penulis = isPenulis(user)
+  if (penulis && !userBidang(user)) {
+    throw createError({ statusCode: 403, statusMessage: 'Akun penulis belum memiliki bidang' })
+  }
+  const status = penulis ? 'pending' : (body.status || 'draft')
   const [row] = await db
     .insert(berita)
     .values({
@@ -23,7 +28,8 @@ export default defineEventHandler(async (event) => {
       coverImageId: body.coverImageId,
       categoryId: body.categoryId || null,
       status,
-      authorId: session.user.id,
+      authorId: user.id,
+      bidang: penulis ? userBidang(user) : (body.bidang?.trim() || null),
       publishedAt: status === 'published' ? (body.scheduledAt || new Date().toISOString()) : null,
       tags: body.tags || null,
       isHeadline: !!body.isHeadline,
@@ -38,6 +44,7 @@ export default defineEventHandler(async (event) => {
       breakingNews: !!body.breakingNews,
     })
     .returning()
+  if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat berita' })
 
   const detailIds: number[] = Array.isArray(body.categoryIds) ? body.categoryIds : []
   if (detailIds.length && row) {
@@ -70,5 +77,16 @@ export default defineEventHandler(async (event) => {
       }))
     )
   }
+
+  await logActivity(event, {
+    userId: user.id,
+    userName: user.name,
+    userRole: user.role,
+    aksi: row.status === 'published' ? 'publish' : 'create',
+    modul: 'berita',
+    description: `${row.status === 'published' ? 'Menerbitkan' : 'Membuat'} berita "${row.title}"`,
+    entityType: 'berita',
+    entityId: row.id,
+  })
   return row
 })

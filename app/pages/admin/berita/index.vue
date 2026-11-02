@@ -11,6 +11,7 @@
         <div class="mt-3 flex flex-wrap items-center gap-3 text-[12px]">
           <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Total {{ items.length }}</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Published {{ countPublished }}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Menunggu {{ countPending }}</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Draft {{ countDraft }}</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Scheduled {{ countScheduled }}</span>
         </div>
@@ -69,6 +70,7 @@
               <select v-model="statusFilter" class="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white outline-none focus:border-blue-500">
                 <option value="">Semua Status</option>
                 <option value="published">Published</option>
+                <option value="pending">Menunggu review</option>
                 <option value="draft">Draft</option>
                 <option value="scheduled">Scheduled</option>
                 <option value="archived">Archived</option>
@@ -106,8 +108,8 @@
             <!-- Bulk action bar -->
             <div v-if="selected.size" class="flex items-center gap-2 px-3 py-2.5 bg-slate-50 dark:bg-[var(--surface-2)]/60 border border-slate-200 dark:border-[var(--border)] rounded-xl">
               <span class="text-[12px] font-medium text-slate-700 dark:text-white">{{ selected.size }} dipilih</span>
-              <button type="button" @click="bulkPublish" class="h-7 px-3 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700">Publish</button>
-              <button type="button" @click="bulkDraft" class="h-7 px-3 rounded-full bg-slate-700 text-white text-[11px] font-bold hover:bg-slate-800">Pindahkan ke Draft</button>
+              <button v-if="!isPenulis" type="button" @click="bulkPublish" class="h-7 px-3 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700">Publish</button>
+              <button v-if="!isPenulis" type="button" @click="bulkDraft" class="h-7 px-3 rounded-full bg-slate-700 text-white text-[11px] font-bold hover:bg-slate-800">Pindahkan ke Draft</button>
               <button type="button" @click="bulkDelete" class="h-7 px-3 rounded-full bg-red-600 text-white text-[11px] font-bold hover:bg-red-700">Hapus</button>
               <button type="button" @click="selected.clear()" class="ml-auto h-7 px-3 rounded-full border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[11px] font-bold hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]">Batal</button>
             </div>
@@ -319,6 +321,9 @@
 
 <script setup lang="ts">
 definePageMeta({ layout: 'admin', middleware: 'auth' })
+const { data: meData } = await useFetch('/api/auth/me')
+const me = computed(() => (meData.value as any)?.user)
+const isPenulis = computed(() => me.value?.role === 'penulis')
 const { data, refresh } = await useFetch<any[]>('/api/berita?status=all&limit=200')
 const items = computed(() => data.value || [])
 const loading = ref(false)
@@ -360,6 +365,7 @@ const kategoriSummary = computed(() => {
 })
 
 const countPublished = computed(() => items.value.filter((r: any) => r.status === 'published').length)
+const countPending = computed(() => items.value.filter((r: any) => r.status === 'pending').length)
 const countDraft = computed(() => items.value.filter((r: any) => r.status === 'draft').length)
 const countScheduled = computed(() => items.value.filter((r: any) => r.status === 'scheduled' || (r.scheduledAt && r.status !== 'published')).length)
 

@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(npx nuxt typecheck)",
+      "Shell(npx nuxt typecheck 2 >& 1)",
+      "Shell(grep:*)",
+      "Shell(npx nuxt typecheck > \"D:/Project/dindikbud/typecheck.log\" 2>&1; echo \"EXIT: $?\")",
+      "Shell(npx nuxt typecheck > \"D:/Project/dindikbud/tc2.log\" 2>&1; echo \"EXIT=$?\"; grep -ic \"error TS\" \"D:/Project/dindikbud/tc2.log\")",
+      "Shell(npx nuxt typecheck > \"D:/Project/dindikbud/tc3.log\" 2>&1; echo \"EXIT=$?\"; grep -c \"error TS\" \"D:/Project/dindikbud/tc3.log\"; rm -f \"D:/Project/dindikbud/tc3.log\")",
+      "Shell(npx nuxt typecheck > \"D:/Project/dindikbud/tc4.log\" 2>&1; echo \"EXIT=$?\"; grep -c \"error TS\" \"D:/Project/dindikbud/tc4.log\"; rm -f \"D:/Project/dindikbud/tc4.log\")",
+      "Shell(npx nuxt typecheck > \"D:/Project/dindikbud/tc5.log\" 2>&1; echo \"EXIT=$?\"; grep -c \"error TS\" \"D:/Project/dindikbud/tc5.log\"; rm -f \"D:/Project/dindikbud/tc5.log\")",
+      "Shell(npx nuxt typecheck > \"D:/Project/dindikbud/tc6.log\" 2>&1; echo \"EXIT=$?\"; grep -c \"error TS\" \"D:/Project/dindikbud/tc6.log\"; rm -f \"D:/Project/dindikbud/tc6.log\")",
+      "Shell(python3 -c \"import pathlib; p=pathlib.Path('mockup/publik-sejarah.html'); t=p.read_text(encoding='utf-8', errors='ignore'); i=t.find('Jelajahi Garis Waktu'); print(t[max(0,i-2000):i+8000])\")",
+      "Shell(node --version)",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const k='Jelajahi Garis Waktu';const i=t.indexOf(k);console.log(JSON.stringify(t.slice(Math.max(0,i-1500),i+6000).slice(0,7000)))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const k='Menampilkan ';const i=t.indexOf(k);console.log(JSON.stringify(t.slice(Math.max(0,i-500),i+400).slice(0,1200)))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const keys=['achievements','gradientText','statValue','statLabel','SEPENTING','dekade','subtitle','desc1','desc2','category','period','dot'];for(const k of keys){const c=(t.match(new RegExp(k,'g'))||[]).length;console.log(k+': '+c)}\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const i=t.indexOf('statValue');console.log(JSON.stringify(t.slice(Math.max(0,i-300),i+2200).slice(0,2600)))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const re=/children:\\[s\\.statValue[^)]*\\)/g;let m;let n=0;while((m=re.exec(t))&&n<2){console.log(JSON.stringify(t.slice(m.index-200,m.index+900).slice(0,1200)));n++}\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const i=t.indexOf('Lihat Arsip');console.log(JSON.stringify(t.slice(i,i+1400).slice(0,1500)))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const re=/\\{id:\\\"/g;let m;const out=[];while((m=re.exec(t))){out.push(t.slice(m.index,m.index+90))}console.log(out.slice(0,14).join('\\n'))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const i=t.indexOf('id:\\\"statistik\\\"');console.log(JSON.stringify(t.slice(i,i+5200).slice(0,5300)))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const i=t.indexOf('Sejarah Dinas');console.log(JSON.stringify(t.slice(Math.max(0,i-2500),i+2500).slice(0,5000)))\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const re=/\\{id:\\\"[0-9-]+\\\"[^}]*?gradientText:\\\"([^\\\"]+)\\\"[^}]*?category:\\\"([^\\\"]+)\\\"[^}]*?title:\\\"([^\\\"]+)\\\"/g;let m;let n=0;while((m=re.exec(t))&&n<10){console.log(n+1+'. '+m[1]+' | '+m[2]+' | '+m[3]);n++}\")",
+      "Shell(node -e \"const fs=require('fs');const t=fs.readFileSync('mockup/publik-sejarah.html','utf8');const parts=t.split('{id:\\\"').slice(1,11);parts.forEach((p,i)=>{const gt=(p.match(/gradientText:\\\"([^\\\"]+)\\\"/)||[])[1];const cat=(p.match(/category:\\\"([^\\\"]+)\\\"/)||[])[1];const ttl=(p.match(/title:\\\"([^\\\"]+)\\\"/)||[])[1];console.log((i+1)+'. '+gt+' | '+cat+' | '+ttl)})\")",
+      "Shell(node dump-mockup.mjs)",
+      "Shell(ls -la \"{const\" 2>&1; echo \"---\"; cat \"{const\" 2>&1 | head -20; echo \"---DIFF STAT---\"; git diff --stat)",
+      "powershell",
+      "Shell(git:*)",
+      "Shell(rm:*)",
+      "mcp__chrome-devtools__list_pages",
+      "mcp__chrome-devtools__new_page",
+      "mcp__chrome-devtools__take_screenshot",
+      "mcp__chrome-devtools__take_snapshot",
+      "mcp__chrome-devtools__list_console_messages",
+      "mcp__chrome-devtools__close_page"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

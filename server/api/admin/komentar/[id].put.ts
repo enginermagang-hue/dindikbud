@@ -2,6 +2,7 @@ import { useDb } from '../../../utils/db'
 import { komentar } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { logActivity } from '../../../utils/activity-log'
 
 const schema = z.object({
   status: z.enum(['pending', 'approved', 'rejected', 'spam']).optional(),
@@ -33,5 +34,19 @@ export default defineEventHandler(async (event) => {
     })
 
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Komentar tidak ditemukan' })
+
+  const parts: string[] = []
+  if (body.status) parts.push(`status menjadi "${body.status}"`)
+  if (body.content !== undefined) parts.push('konten diedit')
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'update',
+    modul: 'komentar',
+    description: `Memoderasi komentar id ${id}${parts.length ? ` (${parts.join(', ')})` : ''}`,
+    entityType: 'komentar',
+    entityId: id,
+  })
   return row
 })

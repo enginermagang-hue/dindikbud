@@ -2,6 +2,7 @@ import { useDb } from '../../utils/db'
 import { layanan } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 import { layananValues, syncLampiran, uniqueSlug } from '../../utils/layanan'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -32,5 +33,15 @@ export default defineEventHandler(async (event) => {
     await syncLampiran(id, body.attachments)
   }
 
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'update',
+    modul: 'layanan',
+    description: `Memperbarui layanan "${row.title}" (id ${id})`,
+    entityType: 'layanan',
+    entityId: id,
+  })
   return row
 })

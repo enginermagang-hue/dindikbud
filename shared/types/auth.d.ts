@@ -3,7 +3,8 @@ declare module '#auth-utils' {
     id: number
     email: string
     name: string
-    role: 'superadmin' | 'admin' | 'editor' | string
+    role: 'superadmin' | 'admin' | 'editor' | 'penulis' | string
+    bidang?: string | null
   }
 }
 

@@ -3,13 +3,20 @@ import {
   berita, kategori, pengumuman, pengaduan, layanan,
   galeriAlbums, galeriFotos, agenda, downloads, faq, users, pageViews,
 } from '../db/schema'
-import { eq, desc, sql, gte } from 'drizzle-orm'
+import { eq, desc, sql, gte, and } from 'drizzle-orm'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
   const db = useDb()
+  const session = await getUserSession(event).catch(() => null)
+  const user = (session as any)?.user
+  const penulis = !!user && user.role === 'penulis'
+  const userBidang = (user?.bidang ?? '').toString().trim()
+  const bidangCond = (col: any) => (penulis && userBidang ? eq(col, userBidang) : undefined)
 
-  const countOf = async (table: any): Promise<number> => {
-    const rows = await db.select({ c: sql<number>`count(*)` }).from(table)
+  const countOf = async (table: any, cond?: any): Promise<number> => {
+    let q = db.select({ c: sql<number>`count(*)` }).from(table) as any
+    if (cond) q = q.where(cond)
+    const rows = await q
     return Number(rows?.[0]?.c ?? 0)
   }
 
@@ -18,12 +25,15 @@ export default defineEventHandler(async () => {
     layananTotal, galeriAlbumTotal, galeriFotoTotal, agendaTotal,
     unduhanTotal, faqTotal, usersTotal, pageViewsTotal,
   ] = await Promise.all([
-    countOf(berita), countOf(pengumuman), countOf(pengaduan), countOf(kategori),
-    countOf(layanan), countOf(galeriAlbums), countOf(galeriFotos), countOf(agenda),
+    countOf(berita, bidangCond(berita.bidang)), countOf(pengumuman), countOf(pengaduan), countOf(kategori),
+    countOf(layanan), countOf(galeriAlbums, bidangCond(galeriAlbums.bidang)), countOf(galeriFotos, bidangCond(galeriFotos.bidang)), countOf(agenda),
     countOf(downloads), countOf(faq), countOf(users), countOf(pageViews),
   ])
 
-  const beritaPublished = Number((await db.select({ c: sql<number>`count(*)` }).from(berita).where(eq(berita.status, 'published')))[0]?.c ?? 0)
+  const beritaPublishedCond = bidangCond(berita.bidang)
+  let beritaPublishedQ = db.select({ c: sql<number>`count(*)` }).from(berita).where(eq(berita.status, 'published')) as any
+  if (penulis && beritaPublishedCond) beritaPublishedQ = db.select({ c: sql<number>`count(*)` }).from(berita).where(and(eq(berita.status, 'published'), beritaPublishedCond)) as any
+  const beritaPublished = Number((await beritaPublishedQ)[0]?.c ?? 0)
   const beritaDraft = beritaTotal - beritaPublished
   const pengaduanBaru = Number((await db.select({ c: sql<number>`count(*)` }).from(pengaduan).where(eq(pengaduan.status, 'baru')))[0]?.c ?? 0)
   const layananMenunggu = Number((await db.select({ c: sql<number>`count(*)` }).from(layanan).where(eq(layanan.status, 'menunggu')))[0]?.c ?? 0) || 0
@@ -89,12 +99,22 @@ export default defineEventHandler(async () => {
   }))
 
   // berita terbaru (5)
-  const recentBerita = await db
+  let recentBeritaQ = db
     .select({ id: berita.id, title: berita.title, categoryName: kategori.name, status: berita.status, views: berita.views, createdAt: berita.createdAt })
     .from(berita)
     .leftJoin(kategori, eq(berita.categoryId, kategori.id))
     .orderBy(desc(berita.createdAt))
-    .limit(5)
+    .limit(5) as any
+  if (penulis && userBidang) {
+    recentBeritaQ = db
+      .select({ id: berita.id, title: berita.title, categoryName: kategori.name, status: berita.status, views: berita.views, createdAt: berita.createdAt })
+      .from(berita)
+      .leftJoin(kategori, eq(berita.categoryId, kategori.id))
+      .where(eq(berita.bidang, userBidang))
+      .orderBy(desc(berita.createdAt))
+      .limit(5) as any
+  }
+  const recentBerita = await recentBeritaQ
 
   // agenda terdekat (5 upcoming)
   const upcomingAgenda = await db

@@ -2,10 +2,17 @@ import { useDb } from '../../../utils/db'
 import { galeriAlbums, galeriFotos } from '../../../db/schema'
 import { desc, eq, sql, asc } from 'drizzle-orm'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
   const db = useDb()
+  const session = await getUserSession(event).catch(() => null)
+  const user = (session as any)?.user
+  const penulis = !!user && user.role === 'penulis'
+  const userBidang = (user?.bidang ?? '').toString().trim()
 
   const albums = await db.select().from(galeriAlbums).orderBy(desc(galeriAlbums.createdAt))
+  const visibleAlbums = penulis
+    ? (!userBidang ? [] : albums.filter((a: any) => !a.bidang || a.bidang === userBidang || a.createdBy === user.id))
+    : albums
 
   const counts = await db
     .select({
@@ -35,7 +42,7 @@ export default defineEventHandler(async () => {
     if (p.albumId != null && !firstMap.has(p.albumId)) firstMap.set(p.albumId, p.driveFileId)
   }
 
-  return albums.map((a) => ({
+  return visibleAlbums.map((a) => ({
     ...a,
     photoCount: countMap.get(a.id) || 0,
     coverImageId: a.coverImageId || firstMap.get(a.id) || null,

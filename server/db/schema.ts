@@ -6,7 +6,11 @@ export const users = sqliteTable('users', {
   email: text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   name: text('name').notNull(),
-  role: text('role').notNull().default('editor'), // superadmin | admin | editor
+  role: text('role').notNull().default('editor'), // superadmin | admin | editor | penulis
+  bidang: text('bidang'),
+  status: text('status').notNull().default('Aktif'), // Aktif | Nonaktif | Pending | Diblokir
+  hp: text('hp'),
+  jabatan: text('jabatan'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
@@ -33,8 +37,9 @@ export const berita = sqliteTable('berita', {
   content: text('content').notNull(),
   coverImageId: text('cover_image_id'), // google drive file id
   categoryId: integer('category_id').references(() => kategori.id),
-  status: text('status').notNull().default('draft'), // draft | published
+  status: text('status').notNull().default('draft'), // draft | pending | published
   authorId: integer('author_id').references(() => users.id),
+  bidang: text('bidang'),
   publishedAt: text('published_at'),
   tags: text('tags'), // comma separated
   isHeadline: integer('is_headline', { mode: 'boolean' }).notNull().default(false),
@@ -221,7 +226,9 @@ export const galeriAlbums = sqliteTable('galeri_albums', {
   title: text('title').notNull(),
   description: text('description'),
   coverImageId: text('cover_image_id'),
-  status: text('status').default('aktif'),
+  status: text('status').default('aktif'), // aktif | pending | arsip
+  bidang: text('bidang'),
+  createdBy: integer('created_by').references(() => users.id),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at'),
 })
@@ -238,7 +245,9 @@ export const galeriFotos = sqliteTable('galeri_fotos', {
   photoDate: text('photo_date'),
   tags: text('tags'),
   views: integer('views').default(0),
-  status: text('status').default('aktif'),
+  status: text('status').default('aktif'), // aktif | pending | arsip
+  bidang: text('bidang'),
+  createdBy: integer('created_by').references(() => users.id),
   showInGallery: integer('show_in_gallery', { mode: 'boolean' }).default(true),
   showInSlider: integer('show_in_slider', { mode: 'boolean' }).default(false),
   isCover: integer('is_cover', { mode: 'boolean' }).default(false),
@@ -379,5 +388,20 @@ export const profilHistory = sqliteTable('profil_history', {
   userName: text('user_name').notNull(),
   userInitials: text('user_initials').notNull(),
   action: text('action').notNull(),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const activityLogs = sqliteTable('activity_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').references(() => users.id),
+  userName: text('user_name').notNull(),
+  userRole: text('user_role'),
+  aksi: text('aksi').notNull(), // login | logout | create | update | delete | publish | lainnya
+  modul: text('modul').notNull(), // berita | galeri | layanan | pengumuman | agenda | unduhan | komentar | pengguna | pengaturan | auth | sistem
+  description: text('description'),
+  entityType: text('entity_type'),
+  entityId: text('entity_id'),
+  ip: text('ip'),
+  userAgent: text('user_agent'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })

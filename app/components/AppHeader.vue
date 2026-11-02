@@ -310,7 +310,7 @@ const navItems: NavItem[] = [
     labelKey: 'nav.gallery',
     children: [
       { to: '/galeri', labelKey: 'nav.photo' },
-      { to: '/galeri', query: { tab: 'video' }, labelKey: 'nav.video' },
+      { to: '/galeri/video', labelKey: 'nav.video' },
     ],
   },
   { to: '/layanan', labelKey: 'nav.services' },

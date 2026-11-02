@@ -166,14 +166,6 @@ function digitsOnly(raw: string): string {
   return (raw || '').replace(/\D/g, '')
 }
 
-export function waHref(rawNumber: string, text?: string): string {
-  let d = digitsOnly(rawNumber)
-  if (!d) return 'https://wa.me/'
-  if (d.startsWith('0')) d = '62' + d.slice(1)
-  if (!d.startsWith('62')) d = '62' + d
-  return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ''}`
-}
-
 export function telHref(rawNumber: string): string {
   let d = digitsOnly(rawNumber)
   if (d.startsWith('0')) d = '62' + d.slice(1)

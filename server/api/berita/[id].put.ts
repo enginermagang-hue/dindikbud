@@ -3,10 +3,11 @@ import { berita, beritaKategori, beritaLampiran, beritaGaleri } from '../../db/s
 import { eq } from 'drizzle-orm'
 import { slugify } from '../../utils/slug'
 import { excerptFromHtml } from '#shared/utils/excerpt'
+import { canPublish, isPenulis, requireUser, sameBidang, userBidang } from '../../utils/auth'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
-  const session = await getUserSession(event)
-  if (!session?.user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  const user = await requireUser(event)
   const id = Number(getRouterParam(event, 'id'))
   if (!id) throw createError({ statusCode: 400, statusMessage: 'Invalid id' })
   const body = await readBody<any>(event)
@@ -14,8 +15,25 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Title and content required' })
   }
   const db = useDb()
+  const penulis = isPenulis(user)
+  if (penulis) {
+    const [existing] = await db.select({ authorId: berita.authorId, bidang: berita.bidang, status: berita.status }).from(berita).where(eq(berita.id, id)).limit(1)
+    if (!existing) throw createError({ statusCode: 404, statusMessage: 'Berita not found' })
+    const bidang = userBidang(user)
+    if (!bidang || (existing.bidang && !sameBidang(existing.bidang, bidang) && existing.authorId !== user.id)) {
+      throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+    }
+    if (body.status === 'published' || (body.status && body.status !== 'draft' && body.status !== 'pending')) {
+      throw createError({ statusCode: 403, statusMessage: 'Penulis tidak dapat mempublish' })
+    }
+    if (body.isHeadline || body.breakingNews) {
+      throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+    }
+  } else if (body.status === 'published' && !canPublish(user)) {
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  }
   const slug = body.slug || slugify(body.title)
-  const status = body.status || 'draft'
+  const status = penulis ? (body.status === 'draft' ? 'draft' : 'pending') : (body.status || 'draft')
   const [row] = await db
     .update(berita)
     .set({
@@ -26,6 +44,7 @@ export default defineEventHandler(async (event) => {
       coverImageId: body.coverImageId,
       categoryId: body.categoryId || null,
       status,
+      ...(penulis ? {} : (body.bidang !== undefined ? { bidang: body.bidang?.trim() || null } : {})),
       publishedAt: status === 'published' ? (body.scheduledAt || new Date().toISOString()) : null,
       tags: body.tags || null,
       isHeadline: !!body.isHeadline,
@@ -84,5 +103,16 @@ export default defineEventHandler(async (event) => {
       )
     }
   }
+
+  await logActivity(event, {
+    userId: user.id,
+    userName: user.name,
+    userRole: user.role,
+    aksi: row.status === 'published' ? 'publish' : 'update',
+    modul: 'berita',
+    description: `${row.status === 'published' ? 'Menerbitkan' : 'Memperbarui'} berita "${row.title}"`,
+    entityType: 'berita',
+    entityId: id,
+  })
   return row
 })

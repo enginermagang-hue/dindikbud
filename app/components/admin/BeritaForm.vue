@@ -290,12 +290,15 @@
               </svg>
               Pratinjau
             </button>
-            <button type="button" @click="submitWith('published')" :disabled="loading || uploading" class="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+            <button v-if="!isPenulis" type="button" @click="submitWith('published')" :disabled="loading || uploading" class="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
               <svg v-if="loading" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
               </svg>
               {{ publishLabel }}
+            </button>
+            <button v-else type="button" @click="submitWith('pending')" :disabled="loading || uploading" class="h-9 px-5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+              Ajukan Review
             </button>
             <span v-if="uploading" class="text-[12px] text-blue-600 flex items-center gap-1.5">
               <svg class="w-3 h-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -329,10 +332,12 @@
             <div class="p-4 space-y-4">
               <div>
                 <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Status</label>
-                <select v-model="form.status" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-[13px] outline-none focus:border-blue-400">
+                <select v-model="form.status" :disabled="isPenulis" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-[13px] outline-none focus:border-blue-400 disabled:bg-slate-50">
                   <option value="draft">Draft</option>
-                  <option value="published">Published</option>
+                  <option v-if="!isPenulis" value="published">Published</option>
+                  <option value="pending">Menunggu review</option>
                 </select>
+                <p v-if="isPenulis" class="mt-1 text-[11px] text-slate-500">Bidang: {{ authorBidang || '-' }} — berita Anda diterbitkan oleh admin/editor.</p>
               </div>
               <div>
                 <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Visibilitas</label>
@@ -361,17 +366,20 @@
                   <input type="checkbox" v-model="form.allowComments" class="rounded" />
                   Izinkan komentar
                 </label>
-                <label class="flex items-center gap-2 text-[13px] cursor-pointer">
+                <label v-if="!isPenulis" class="flex items-center gap-2 text-[13px] cursor-pointer">
                   <input type="checkbox" v-model="form.isHeadline" class="rounded" />
                   Tampilkan di headline / berita utama
                 </label>
               </div>
-              <button type="button" @click="submitWith('published')" :disabled="loading || uploading" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[14px] shadow-sm shadow-blue-200 inline-flex items-center justify-center gap-2 disabled:opacity-50">
+              <button v-if="!isPenulis" type="button" @click="submitWith('published')" :disabled="loading || uploading" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[14px] shadow-sm shadow-blue-200 inline-flex items-center justify-center gap-2 disabled:opacity-50">
                 <svg v-if="loading" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path>
                 </svg>
                 {{ publishLabel }}
+              </button>
+              <button v-else type="button" @click="submitWith('pending')" :disabled="loading || uploading" class="w-full h-11 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[14px] inline-flex items-center justify-center gap-2 disabled:opacity-50">
+                Ajukan Review
               </button>
             </div>
           </div>
@@ -743,6 +751,8 @@ const { data: meData } = useFetch('/api/auth/me')
 const { data: beritaData } = useFetch<any[]>('/api/berita?status=all&limit=500')
 const kategoris = computed(() => (kategoriData.value as any[]) || [])
 const authorName = computed(() => (meData.value as any)?.user?.name || 'Admin')
+const isPenulis = computed(() => (meData.value as any)?.user?.role === 'penulis')
+const authorBidang = computed(() => (meData.value as any)?.user?.bidang || '')
 const authorInitials = computed(() => (authorName.value || 'A').split(' ').map((w: string) => w[0]).slice(0, 2).join('').toUpperCase())
 
 const form = reactive({

@@ -62,15 +62,17 @@
             </div>
           </div>
 
-          <div class="space-y-2">
+          <div v-if="!isPenulis" class="space-y-2">
             <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Status</label>
             <select v-model="status" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500">
               <option value="aktif">Aktif</option>
+              <option value="pending">Menunggu review</option>
               <option value="arsip">Arsip</option>
             </select>
           </div>
+          <p v-else class="text-[12px] text-slate-500">Foto Anda terbit setelah disetujui admin/editor.</p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div v-if="!isPenulis" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50 dark:bg-[var(--surface-2)] cursor-pointer">
               <span class="text-[13px] font-medium">Tampilkan di Galeri Publik</span>
               <input type="checkbox" v-model="showInGallery" class="w-4 h-4 accent-blue-600" />
@@ -100,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ albums: Array<{ id: number; title: string }> }>()
+defineProps<{ albums: Array<{ id: number; title: string }>; isPenulis?: boolean }>()
 const emit = defineEmits<{ saved: [] }>()
 
 const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')

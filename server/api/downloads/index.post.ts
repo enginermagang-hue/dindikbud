@@ -1,5 +1,6 @@
 import { useDb } from '../../utils/db'
 import { downloads } from '../../db/schema'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -27,5 +28,16 @@ export default defineEventHandler(async (event) => {
     })
     .returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat unduhan' })
+
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'create',
+    modul: 'unduhan',
+    description: `Menambahkan unduhan "${row.title}"`,
+    entityType: 'downloads',
+    entityId: row.id,
+  })
   return row
 })

@@ -1,5 +1,6 @@
 import { useDb } from '../../utils/db'
 import { agenda } from '../../db/schema'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -35,5 +36,16 @@ export default defineEventHandler(async (event) => {
     })
     .returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat agenda' })
+
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'create',
+    modul: 'agenda',
+    description: `Membuat agenda "${row.title}"`,
+    entityType: 'agenda',
+    entityId: row.id,
+  })
   return row
 })

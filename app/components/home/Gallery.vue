@@ -24,7 +24,7 @@
             {{ $t('home.videos') }}
           </button>
         </div>
-        <NuxtLink :to="localePath(tab === 'foto' ? '/galeri' : '/galeri?tab=video')" class="text-[13px] font-semibold text-brand-700 hover:underline shrink-0">
+        <NuxtLink :to="localePath(tab === 'foto' ? '/galeri' : '/galeri/video')" class="text-[13px] font-semibold text-brand-700 hover:underline shrink-0">
           {{ $t('home.viewAll') }}
         </NuxtLink>
       </div>

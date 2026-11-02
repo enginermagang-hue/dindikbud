@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { normalizePengumumanBody } from '../../utils/pengumuman'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -13,6 +14,17 @@ export default defineEventHandler(async (event) => {
   const data = normalizePengumumanBody(body)
   const [row] = await db.insert(pengumuman).values(data).returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat pengumuman' })
+
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: row.status === 'Aktif' ? 'publish' : 'create',
+    modul: 'pengumuman',
+    description: `${row.status === 'Aktif' ? 'Menerbitkan' : 'Membuat'} pengumuman "${row.title}"`,
+    entityType: 'pengumuman',
+    entityId: row.id,
+  })
 
   const attachments: any[] = Array.isArray(body.attachments) ? body.attachments : []
   if (attachments.length) {

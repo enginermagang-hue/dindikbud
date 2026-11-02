@@ -2,6 +2,7 @@ import { useDb } from '../../../utils/db'
 import { ajuanLayanan, ajuanLayananLampiran, layanan } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
 import { assertRateLimit, generatePengajuanTicket } from '../../../utils/layanan'
+import { logActivity } from '../../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
@@ -53,8 +54,16 @@ export default defineEventHandler(async (event) => {
   if (attachments.length) {
     await db
       .insert(ajuanLayananLampiran)
-      .values(attachments.map((a) => ({ ajuanId: row.id, ...a })))
+      .values(attachments.map((a: any) => ({ ajuanId: row.id, ...a })))
   }
 
+  await logActivity(event, {
+    userName: name,
+    aksi: 'create',
+    modul: 'layanan',
+    description: `Ajuan layanan "${row.ticketNo}" oleh ${name}`,
+    entityType: 'ajuan_layanan',
+    entityId: row.id,
+  })
   return { ok: true, ticketNo: row.ticketNo, id: row.id }
 })

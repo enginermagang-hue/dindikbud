@@ -2,6 +2,7 @@ import { useDb } from '../../../../utils/db'
 import { komentar, berita } from '../../../../db/schema'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { logActivity } from '../../../../utils/activity-log'
 
 const schema = z.object({
   authorName: z.string().min(3, 'Nama minimal 3 karakter'),
@@ -18,7 +19,7 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
 
   const [row] = await db
-    .select({ id: berita.id, allowComments: berita.allowComments })
+    .select({ id: berita.id, allowComments: berita.allowComments, title: berita.title })
     .from(berita)
     .where(eq(berita.slug, slug))
     .limit(1)
@@ -61,6 +62,15 @@ export default defineEventHandler(async (event) => {
       status: komentar.status,
       createdAt: komentar.createdAt,
     })
+  if (!newComment) throw createError({ statusCode: 500, statusMessage: 'Gagal menyimpan komentar' })
 
+  await logActivity(event, {
+    userName: newComment.authorName,
+    aksi: 'create',
+    modul: 'komentar',
+    description: `Komentar baru di berita "${row.title}" oleh ${newComment.authorName}`,
+    entityType: 'komentar',
+    entityId: newComment.id,
+  })
   return newComment
 })

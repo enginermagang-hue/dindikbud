@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { agenda } from '../../db/schema'
 import { eq } from 'drizzle-orm'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -40,5 +41,16 @@ export default defineEventHandler(async (event) => {
     .where(eq(agenda.id, id))
     .returning()
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Agenda not found' })
+
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: 'update',
+    modul: 'agenda',
+    description: `Memperbarui agenda "${row.title}" (id ${id})`,
+    entityType: 'agenda',
+    entityId: id,
+  })
   return row
 })

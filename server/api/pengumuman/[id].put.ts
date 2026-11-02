@@ -2,6 +2,7 @@ import { useDb } from '../../utils/db'
 import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 import { normalizePengumumanBody } from '../../utils/pengumuman'
+import { logActivity } from '../../utils/activity-log'
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)
@@ -39,5 +40,15 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  await logActivity(event, {
+    userId: session.user.id,
+    userName: session.user.name,
+    userRole: session.user.role,
+    aksi: row.status === 'Aktif' ? 'publish' : 'update',
+    modul: 'pengumuman',
+    description: `Memperbarui pengumuman "${row.title}"`,
+    entityType: 'pengumuman',
+    entityId: id,
+  })
   return row
 })

@@ -1,5 +1,4 @@
 import { slugify } from './slug'
-import { pengumumanStatus } from './pengumuman-status'
 
 export function normalizePengumumanBody(body: any, existing?: any) {
   const now = new Date()
@@ -31,5 +30,3 @@ export function normalizePengumumanBody(body: any, existing?: any) {
     publishedAt,
   }
 }
-
-export { pengumumanStatus }
