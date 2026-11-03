@@ -1243,7 +1243,18 @@
                 <div v-for="(m, idx) in beranda.mitra" :key="idx" class="flex items-center gap-2">
                   <input v-model="m.name" type="text" placeholder="Nama mitra" class="w-40 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
                   <input v-model="m.url" type="url" placeholder="https://..." class="flex-1 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
-                  <input v-model="m.logo_url" type="text" placeholder="Logo URL / ID media" class="w-48 h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none" />
+                  <div class="flex items-center gap-2 shrink-0">
+                    <div class="w-9 h-9 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] overflow-hidden flex items-center justify-center">
+                      <img v-if="m.logo_url" :src="m.logo_url" alt="Logo" class="w-full h-full object-contain p-1" />
+                      <span v-else class="text-[10px] text-[var(--text-muted)]">Logo</span>
+                    </div>
+                    <button type="button" class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium hover:bg-[var(--border)] disabled:opacity-50" :disabled="uploadingMitraIndex === idx" @click="triggerMitraLogoUpload(idx)">
+                      {{ uploadingMitraIndex === idx ? '...' : 'Upload Logo' }}
+                    </button>
+                    <button v-if="m.logo_url" type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="m.logo_url = ''" title="Hapus logo">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
                   <button type="button" class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center shrink-0" @click="beranda.mitra.splice(idx, 1)">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   </button>
@@ -1251,6 +1262,7 @@
                 <button type="button" class="text-[12.5px] font-medium text-blue-600 hover:text-blue-700" @click="beranda.mitra.push({ name: '', url: '', logo_url: '' })">
                   + Tambah Mitra
                 </button>
+                <input ref="mitraLogoFileInput" type="file" accept="image/*" class="hidden" @change="onMitraLogoFileSelect" />
               </div>
             </div>
 
@@ -1569,6 +1581,8 @@ const saving = ref(false)
 const error = ref('')
 const uploadingLogo = ref(false)
 const logoFileInput = ref<HTMLInputElement | null>(null)
+const uploadingMitraIndex = ref<number | null>(null)
+const mitraLogoFileInput = ref<HTMLInputElement | null>(null)
 
 // Foto Sejarah upload
 const fotoSejarahFileInput = ref<HTMLInputElement | null>(null)
@@ -2457,6 +2471,45 @@ async function onLogoFileSelect(e: Event) {
   } finally {
     uploadingLogo.value = false
     input.value = ''
+  }
+}
+
+// --- Mitra Logo Upload ---
+function triggerMitraLogoUpload(idx: number) {
+  uploadingMitraIndex.value = idx
+  mitraLogoFileInput.value?.click()
+}
+
+async function onMitraLogoFileSelect(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  const idx = uploadingMitraIndex.value
+  if (!file || idx === null) {
+    input.value = ''
+    uploadingMitraIndex.value = null
+    return
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    error.value = 'File melebihi 2MB'
+    input.value = ''
+    uploadingMitraIndex.value = null
+    return
+  }
+  error.value = ''
+  try {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('maxMB', '2')
+    const r: any = await $fetch('/api/upload', { method: 'POST', body: fd })
+    const target = beranda.mitra[idx]
+    if (target) {
+      target.logo_url = r.imageLink || r.thumbnail || r.driveImageLink || r.contentLink || ''
+    }
+  } catch (e: any) {
+    error.value = e?.data?.statusMessage || e?.message || 'Upload gagal'
+  } finally {
+    input.value = ''
+    uploadingMitraIndex.value = null
   }
 }
 
