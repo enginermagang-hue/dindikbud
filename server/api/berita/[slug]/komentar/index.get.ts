@@ -1,18 +1,23 @@
 import { useDb } from '../../../../utils/db'
 import { komentar, berita } from '../../../../db/schema'
-import { eq, desc, and } from 'drizzle-orm'
+import { eq, desc, and, sql } from 'drizzle-orm'
+
+/** Penanda balasan redaksi: disimpan di kolom userAgent agar tanpa ubah schema. */
+export const ADMIN_REPLY_MARKER = 'admin:'
+
+export function isAdminReply(userAgent: string | null | undefined) {
+  return !!userAgent && userAgent.startsWith(ADMIN_REPLY_MARKER)
+}
 
 interface KomentarRow {
   id: number
   beritaId: number
   parentId: number | null
   authorName: string
-  authorEmail: string | null
   content: string
   status: string
-  ipAddress: string | null
-  userAgent: string | null
   createdAt: string
+  isAdmin?: boolean
   replies?: KomentarRow[]
 }
 
@@ -38,19 +43,23 @@ export default defineEventHandler(async (event) => {
   const row = rows[0]
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Berita not found' })
   if (!row.allowComments) {
-    return { beritaId: row.id, allowComments: false, comments: [] }
+    return { beritaId: row.id, allowComments: false, total: 0, comments: [] }
   }
 
-  const data: KomentarRow[] = await db
+  const totalRows = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(komentar)
+    .where(and(eq(komentar.beritaId, row.id), eq(komentar.status, 'approved')))
+  const total = Number(totalRows[0]?.count) || 0
+
+  const data = await db
     .select({
       id: komentar.id,
       beritaId: komentar.beritaId,
       parentId: komentar.parentId,
       authorName: komentar.authorName,
-      authorEmail: komentar.authorEmail,
       content: komentar.content,
       status: komentar.status,
-      ipAddress: komentar.ipAddress,
       userAgent: komentar.userAgent,
       createdAt: komentar.createdAt,
     })
@@ -60,16 +69,28 @@ export default defineEventHandler(async (event) => {
     .limit(limit)
     .offset(offset)
 
-  // Group into threaded structure: parents with nested children
+  // Group into threaded structure: parents with nested children.
+  // Kolom email/ip/userAgent tidak diekspos ke publik; hanya flag isAdmin.
+  const toPublic = (c: typeof data[number]): KomentarRow => ({
+    id: c.id,
+    beritaId: c.beritaId,
+    parentId: c.parentId,
+    authorName: c.authorName,
+    content: c.content,
+    status: c.status,
+    createdAt: c.createdAt,
+    isAdmin: isAdminReply(c.userAgent),
+  })
   const parents: KomentarRow[] = []
   const children: Record<number, KomentarRow[]> = {}
   for (const c of data) {
-    if (c.parentId) {
-      const pid = c.parentId
+    const pub = toPublic(c)
+    if (pub.parentId) {
+      const pid = pub.parentId
       if (!children[pid]) children[pid] = []
-      children[pid].push(c)
+      children[pid].push(pub)
     } else {
-      parents.push(c)
+      parents.push(pub)
     }
   }
 
@@ -81,5 +102,5 @@ export default defineEventHandler(async (event) => {
     }
   })
 
-  return { beritaId: row.id, allowComments: row.allowComments, comments: threaded }
+  return { beritaId: row.id, allowComments: row.allowComments, total, comments: threaded }
 })

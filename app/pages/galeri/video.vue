@@ -1,32 +1,38 @@
 <template>
   <div class="min-h-screen bg-slate-50">
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#123e6b] to-[#1E3A8A] text-white">
-      <div class="absolute inset-0 opacity-[0.08]" style="background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);background-size:32px 32px;"></div>
-      <div class="relative max-w-[1280px] mx-auto px-4 py-10 md:py-12">
-        <nav class="flex items-center gap-2 text-[12px] text-white/70" aria-label="Breadcrumb">
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A] text-white">
+      <div class="absolute inset-0 tenun-pattern"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
+      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
+      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
+
+      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
+        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90" aria-label="Breadcrumb">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
-          <span>/</span>
+          <span class="opacity-50">/</span>
           <NuxtLink :to="localePath('/galeri')" class="hover:text-white">Galeri</NuxtLink>
-          <span>/</span>
-          <span class="px-2 py-0.5 rounded-full bg-white/15 text-white font-semibold">Video</span>
-        </nav>
-        <div class="flex items-center gap-3 text-[11px] text-white/70 mt-3">
-          <NuxtLink :to="localePath('/galeri')" class="hover:text-white">Galeri</NuxtLink>
-          <span class="px-2 py-0.5 rounded bg-white/15 text-white font-semibold">Foto</span>
-          <NuxtLink :to="localePath('/galeri/video')" class="px-2 py-0.5 rounded bg-white/15 text-white font-semibold">Video</NuxtLink>
-          <span>Infografis</span>
+          <span class="opacity-50">/</span>
+          <span class="text-white">Video</span>
+          <span class="ml-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-300/40 text-[10px] font-bold tracking-widest uppercase text-red-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+            {{ $t('galeri.live') }}
+          </span>
         </div>
-        <h1 class="font-display text-[32px] md:text-[40px] font-black tracking-tight mt-2">{{ $t('galeri.videoTitle') }}</h1>
-        <p class="text-white/80 text-[13px] md:text-[14px] mt-2 max-w-[720px] leading-relaxed">
+        <div class="mt-3 flex items-center gap-2 text-[11px] font-medium text-blue-200/80">
+          <NuxtLink :to="localePath('/galeri')" class="hover:text-white">Foto</NuxtLink>
+          <span class="opacity-50">•</span>
+          <span class="text-white font-semibold">Video</span>
+        </div>
+        <h1 class="mt-3 font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight max-w-[620px]">{{ $t('galeri.videoTitle') }}</h1>
+        <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
           {{ videos.length }} {{ $t('galeri.videoDesc') }} • {{ subsLabel }} subscribers — {{ heroTags }}
         </p>
-        <div class="flex flex-wrap items-center gap-2 mt-4">
-          <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[12px] font-semibold">{{ videos.length }} {{ $t('galeri.videoCount') }}</span>
-          <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[12px] font-semibold">{{ subsLabel }} {{ $t('galeri.subs') }}</span>
-          <span class="px-3 py-1 rounded-full bg-red-600 text-[12px] font-bold">● {{ $t('galeri.live') }}</span>
+        <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[11.5px]">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#0F4C75] font-bold shadow-sm">{{ videos.length }} {{ $t('galeri.videoCount') }}</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 font-medium">{{ subsLabel }} {{ $t('galeri.subs') }}</span>
         </div>
-        <form class="mt-5 max-w-[420px] flex items-center gap-2 bg-white rounded-full p-1.5 pl-4" @submit.prevent>
+        <form class="mt-4 max-w-[560px] flex items-center gap-2 bg-white rounded-full p-1.5 pl-4" @submit.prevent>
           <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
           <input
             id="galeri-video-hero-search"
@@ -36,63 +42,86 @@
             :placeholder="$t('galeri.searchVideo')"
             class="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-slate-800 placeholder:text-slate-400"
           />
-          <button type="submit" class="px-5 py-2 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[13px] font-bold transition">{{ $t('common.search') }}</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-blue-700 text-white text-[13px] font-bold transition">{{ $t('common.search') }}</button>
         </form>
       </div>
     </section>
 
-    <!-- Filter bar -->
-    <div class="bg-white border-b border-slate-100 sticky top-[64px] z-30">
-      <div class="max-w-[1280px] mx-auto px-4 py-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex-1 min-w-[180px]">
-            <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input
-              id="galeri-video-filter-search"
-              v-model="search"
-              name="q"
-              type="search"
-              :placeholder="$t('galeri.searchVideo')"
-              class="w-full bg-transparent outline-none text-[13px] text-slate-800 placeholder:text-slate-400"
-            />
-          </div>
-          <select id="galeri-video-cat" v-model="activeCat" name="kategori" class="text-[13px] border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 outline-none">
+    <!-- Filter bar (sticky saat scroll, pola Unduhan) -->
+    <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
+    <div
+      :class="[
+        'sticky top-[64px] md:top-[110px] z-20',
+        stuck
+          ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
+          : 'max-w-[1280px] mx-auto px-4 md:px-6'
+      ]"
+    >
+      <div
+        :class="stuck
+          ? 'max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
+          : '-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5'"
+      >
+        <div class="relative flex-1 min-w-0">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="galeri-video-filter-search"
+            v-model="search"
+            name="q"
+            type="search"
+            :placeholder="$t('galeri.searchVideo')"
+            aria-label="Cari video"
+            class="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-[13.5px] text-slate-700 placeholder:text-slate-400 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
+          />
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="shrink-0 h-9 px-3 rounded-lg bg-[#0F172A] text-white text-[12px] font-bold grid place-items-center whitespace-nowrap">
+            {{ filtered.length }} hasil
+          </span>
+          <select id="galeri-video-cat" v-model="activeCat" name="kategori" aria-label="Filter kategori" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="">{{ $t('galeri.allCategories') }}</option>
             <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
           </select>
-          <select id="galeri-video-year" v-model="activeYear" name="year" class="text-[13px] border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 outline-none">
+          <select id="galeri-video-year" v-model="activeYear" name="year" aria-label="Filter tahun" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="">{{ $t('galeri.allYears') }}</option>
             <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
           </select>
-          <select id="galeri-video-sort" v-model="sortBy" name="sort" class="text-[13px] border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 outline-none">
+          <select id="galeri-video-sort" v-model="sortBy" name="sort" aria-label="Urutkan" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="newest">{{ $t('galeri.sortNewest') }}</option>
             <option value="popular">{{ $t('galeri.sortPopular') }}</option>
           </select>
         </div>
-        <div class="flex gap-2 mt-3 overflow-x-auto pb-1">
-          <button
-            type="button"
-            class="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold border transition"
-            :class="!activeCat ? 'bg-[#2563EB] border-[#2563EB] text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'"
-            @click="activeCat = ''"
-          >
-            Semua <span class="opacity-70 ml-1">{{ videos.length }}</span>
-          </button>
-          <button
-            v-for="c in categories"
-            :key="c"
-            type="button"
-            class="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold border transition whitespace-nowrap"
-            :class="activeCat === c ? 'bg-[#2563EB] border-[#2563EB] text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'"
-            @click="activeCat = c"
-          >
-            {{ c }} <span class="opacity-60 ml-1">{{ countByCat(c) }}</span>
-          </button>
-        </div>
       </div>
     </div>
 
-    <div class="max-w-[1280px] mx-auto px-4 py-8">
+    <!-- Category chips -->
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-5">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Kategori:</span>
+        <button
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-bold transition"
+          :class="!activeCat ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="activeCat = ''"
+        >
+          Semua <span class="opacity-70">{{ videos.length }}</span>
+        </button>
+        <button
+          v-for="c in categories"
+          :key="c"
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold transition whitespace-nowrap"
+          :class="activeCat === c ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="activeCat = c"
+        >
+          {{ c }} <span class="opacity-70">{{ countByCat(c) }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-8">
       <!-- Featured -->
       <div v-if="featured && !activeCat && !search" class="grid lg:grid-cols-5 gap-5 rounded-2xl overflow-hidden bg-white border border-slate-100 mb-8">
         <a :href="featured.url" target="_blank" rel="noopener" class="group relative lg:col-span-3 min-h-[320px] bg-slate-900 block">
@@ -294,6 +323,7 @@ const activeCat = ref('')
 const activeYear = ref('')
 const sortBy = ref<'newest' | 'popular'>('newest')
 const page = ref(1)
+const { stuck, sentinel } = useStickyToolbar()
 const perPage = 6
 
 const { data: ytData, pending } = await useFetch<any>('/api/social/youtube')

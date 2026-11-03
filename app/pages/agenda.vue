@@ -1,13 +1,13 @@
 <template>
   <div class="min-h-screen agenda-page">
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
       <div class="absolute inset-0 tenun-pattern"></div>
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
       <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
-      <div class="absolute -left-20 top-10 w-72 h-72 rounded-full border border-white/10"></div>
+      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
 
-      <div class="relative max-w-[1160px] mx-auto px-6 py-10 md:py-14">
+      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
         <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
           <span class="opacity-50">/</span>
@@ -16,7 +16,7 @@
         </div>
 
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <h1 class="font-display font-black text-white text-[30px] md:text-[36px] leading-tight tracking-tight">
+          <h1 class="font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight">
             Agenda &amp; Kegiatan
           </h1>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-bold tracking-widest uppercase text-emerald-100">
@@ -24,12 +24,12 @@
           </span>
         </div>
 
-        <p class="mt-4 max-w-[600px] text-[14px] md:text-[15px] leading-6 text-blue-100/90 font-medium">
+        <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
           Jadwal kegiatan, rapat, festival, workshop, upacara, dan sosialisasi Dinas Pendidikan dan Kebudayaan Provinsi NTT —
           <span class="text-white font-semibold">{{ thisMonthCount }} agenda bulan ini</span> terpusat untuk masyarakat.
         </p>
 
-        <form class="mt-6 max-w-[560px]" @submit.prevent="scrollToList">
+        <form class="mt-4 max-w-[560px]" @submit.prevent="scrollToList">
           <div class="flex items-center gap-2 bg-white rounded-full p-1.5 pl-4 shadow-lg shadow-blue-900/20">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" class="shrink-0">
               <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
@@ -61,66 +61,51 @@
       </div>
     </section>
 
-    <!-- Toolbar -->
-    <div class="sticky top-[68px] z-20 bg-white/95 backdrop-blur-xl border-b border-slate-200/70">
-      <div class="max-w-[1160px] mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center gap-2">
-        <div class="relative shrink-0">
+    <!-- Toolbar (sticky saat scroll, pola Unduhan) -->
+    <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
+    <div
+      :class="[
+        'sticky top-[64px] md:top-[110px] z-20',
+        stuck
+          ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
+          : 'max-w-[1280px] mx-auto px-4 md:px-6'
+      ]"
+    >
+      <div
+        :class="stuck
+          ? 'max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
+          : '-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5'"
+      >
+        <div class="relative flex-1 min-w-0">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+          </svg>
           <input
             v-model="search"
             type="text"
             name="filter-agenda"
             aria-label="Filter agenda"
-            placeholder="Cari agenda..."
-            class="h-9 w-[150px] md:w-[180px] pl-3 pr-8 rounded-full border border-slate-200 bg-slate-50 text-[12.5px] outline-none focus:bg-white focus:border-blue-400"
+            placeholder="Cari agenda, lokasi, kategori..."
+            class="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-[13.5px] text-slate-700 placeholder:text-slate-400 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
           />
-          <svg class="absolute right-2.5 top-1/2 -translate-y-1/2" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
-            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
-          </svg>
         </div>
-
-        <div class="flex items-center gap-1.5 overflow-x-auto">
-          <button
-            v-for="cat in categoryOptions"
-            :key="cat"
-            type="button"
-            class="h-9 px-3.5 rounded-full text-[12.5px] font-semibold whitespace-nowrap transition"
-            :class="categoryFilter === cat ? 'bg-[#2563EB] text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-            @click="categoryFilter = cat"
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="shrink-0 h-9 px-3 rounded-lg bg-[#0F172A] text-white text-[12px] font-bold grid place-items-center whitespace-nowrap">
+            {{ filtered.length }} hasil
+          </span>
+          <select
+            v-model="locationFilter"
+            class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
+            aria-label="Filter lokasi"
           >
-            {{ cat }}
-          </button>
-        </div>
-
-        <div class="h-6 w-px bg-slate-200 hidden md:block"></div>
-
-        <div class="flex items-center gap-1.5 overflow-x-auto">
-          <button
-            v-for="m in monthOptions"
-            :key="m.key"
-            type="button"
-            class="h-9 px-3 rounded-full text-[12.5px] font-semibold whitespace-nowrap transition"
-            :class="monthFilter === m.key ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:bg-slate-100'"
-            @click="monthFilter = m.key"
-          >
-            {{ m.label }}
-          </button>
-        </div>
-
-        <select
-          v-model="locationFilter"
-          class="h-9 px-3 rounded-full border border-slate-200 bg-white text-[12.5px] font-medium outline-none"
-          aria-label="Filter lokasi"
-        >
-          <option value="">Semua Lokasi</option>
-          <option v-for="loc in locationOptions" :key="loc" :value="loc">{{ loc }}</option>
-        </select>
-
-        <div class="ml-auto flex items-center gap-2">
-          <div class="flex items-center bg-slate-100 rounded-full p-1">
+            <option value="">Semua Lokasi</option>
+            <option v-for="loc in locationOptions" :key="loc" :value="loc">{{ loc }}</option>
+          </select>
+          <div class="flex items-center bg-slate-100 rounded-lg p-0.5">
             <button
               type="button"
-              class="h-7 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition"
-              :class="viewMode === 'list' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-500'"
+              class="h-8 px-3 rounded-md text-[12px] font-semibold flex items-center gap-1.5 transition"
+              :class="viewMode === 'list' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400'"
               @click="viewMode = 'list'"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
@@ -128,8 +113,8 @@
             </button>
             <button
               type="button"
-              class="h-7 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition"
-              :class="viewMode === 'calendar' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-500'"
+              class="h-8 px-3 rounded-md text-[12px] font-semibold flex items-center gap-1.5 transition"
+              :class="viewMode === 'calendar' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400'"
               @click="viewMode = 'calendar'"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
@@ -138,7 +123,7 @@
           </div>
           <button
             type="button"
-            class="h-9 px-4 rounded-full border border-slate-200 text-[12.5px] font-semibold hover:bg-slate-50 transition"
+            class="h-9 px-4 rounded-lg border border-slate-200 text-[12.5px] font-semibold text-slate-600 hover:bg-slate-50 transition"
             @click="goToday"
           >
             Hari Ini
@@ -147,7 +132,45 @@
       </div>
     </div>
 
-    <div class="max-w-[1160px] mx-auto px-4 md:px-6 py-8">
+    <!-- Category + month pills -->
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-5">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Kategori:</span>
+        <button
+          v-for="cat in categoryOptions"
+          :key="cat"
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition"
+          :class="categoryFilter === cat ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="categoryFilter = cat"
+        >
+          {{ cat }}
+        </button>
+      </div>
+      <div class="mt-2 flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Bulan:</span>
+        <button
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition"
+          :class="monthFilter === 'all' ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="monthFilter = 'all'"
+        >
+          Semua
+        </button>
+        <button
+          v-for="m in monthOptions"
+          :key="m.key"
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition"
+          :class="monthFilter === m.key ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="monthFilter = m.key"
+        >
+          {{ m.label }}
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-8">
       <!-- Mendesak / Penting -->
       <section v-if="urgentItems.length" class="mb-8">
         <div class="flex items-center justify-between mb-3">
@@ -632,6 +655,7 @@ const monthFilter = ref('all')
 const locationFilter = ref('')
 const viewMode = ref<'list' | 'calendar'>('list')
 const listAnchor = ref<HTMLElement | null>(null)
+const { stuck, sentinel } = useStickyToolbar()
 
 const popularTags = ['Rakor', 'Tenun', 'Sumpah Pemuda']
 

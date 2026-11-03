@@ -346,6 +346,22 @@
                   <option value="private">Private</option>
                   <option value="password">Password Protected</option>
                 </select>
+                <div v-if="form.visibility === 'password'" class="mt-2">
+                  <input
+                    v-model="form.password"
+                    type="text"
+                    autocomplete="new-password"
+                    :placeholder="hasPassword ? 'Kosongkan bila tidak diubah' : 'Password untuk membuka berita'"
+                    class="w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
+                  />
+                  <p class="mt-1 text-[11px] text-slate-500">
+                    <span v-if="hasPassword" class="text-emerald-600 font-medium">Password sudah diset.</span>
+                    Pengunjung harus memasukkan password ini untuk membaca berita.
+                  </p>
+                </div>
+                <p v-else-if="form.visibility === 'private'" class="mt-1 text-[11px] text-slate-500">
+                  Berita disembunyikan dari daftar publik dan hanya bisa dibaca pengelola.
+                </p>
               </div>
               <div>
                 <label class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Jadwal Terbit</label>
@@ -758,7 +774,7 @@ const authorInitials = computed(() => (authorName.value || 'A').split(' ').map((
 const form = reactive({
   title: '', excerpt: '', content: '', categoryId: null as number | null,
   status: 'draft', coverImageId: null as string | null, coverIsSlider: false,
-  visibility: 'public', allowComments: true, isHeadline: false, source: 'Humas Disdikbud NTT',
+  visibility: 'public', password: '', allowComments: true, isHeadline: false, source: 'Humas Disdikbud NTT',
   isBreaking: false, scheduledAt: '', template: 'default',
   seoTitle: '', seoDescription: '', focusKeyword: '',
 })
@@ -778,6 +794,7 @@ const removedGalleryIds = ref<Set<number>>(new Set())
 const galleryError = ref('')
 const galeriOpen = ref(false)
 const previewOpen = ref(false)
+const hasPassword = ref(false)
 const lastSaved = ref<Date | null>(null)
 const excerptAuto = ref(false)
 const seoTitleAuto = ref(false)
@@ -860,6 +877,8 @@ watch(() => props.initial, (init: any) => {
   form.status = init.status || 'draft'
   form.coverImageId = init.coverImageId || null
   form.visibility = init.visibility || 'public'
+  form.password = ''
+  hasPassword.value = !!init.hasPassword
   form.allowComments = init.allowComments === undefined ? true : !!init.allowComments
   form.isHeadline = !!init.isHeadline
   form.source = init.source || 'Humas Disdikbud NTT'

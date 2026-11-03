@@ -45,6 +45,7 @@ export const berita = sqliteTable('berita', {
   isHeadline: integer('is_headline', { mode: 'boolean' }).notNull().default(false),
   allowComments: integer('allow_comments', { mode: 'boolean' }).notNull().default(true),
   visibility: text('visibility').notNull().default('public'), // public | private | password
+  passwordHash: text('password_hash'), // bcrypt, hanya dipakai saat visibility = 'password'
   template: text('template').notNull().default('default'), // default | full-width | no-sidebar
   attachmentId: text('attachment_id'), // google drive file id (pdf)
   source: text('source'),

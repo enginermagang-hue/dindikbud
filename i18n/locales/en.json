@@ -25,6 +25,27 @@
     "contact": "Contact",
     "complaint": "Complaint"
   },
+  "pengumuman": {
+    "subtitle": "Official information, circulars, and notices from the Department of Education and Culture.",
+    "searchPlaceholder": "Search title or reference number...",
+    "filterAll": "All",
+    "filterPriority": "Priority",
+    "filterType": "Type",
+    "allTypes": "All types",
+    "urgent": "Urgent",
+    "important": "Important",
+    "normal": "Regular",
+    "results": "{count} announcements",
+    "empty": "No announcements match the filters.",
+    "reset": "Reset filters",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "validUntil": "Valid until {date}",
+    "published": "Published {date}",
+    "sidebarTitle": "Announcements",
+    "viewAll": "View All"
+  },
   "header": {
     "follow": "Follow Us",
     "searchPlaceholder": "Search news, services, or information...",
@@ -177,6 +198,8 @@
       "comment": "Comment",
       "submit": "Submit Comment",
       "reply": "Reply",
+      "replyingTo": "Replying to {name}",
+      "cancel": "Cancel",
       "saveInfo": "Save name & email in browser"
     },
     "admin": {

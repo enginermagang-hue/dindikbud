@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
 
   // Ambil metadata (nama & ukuran) dari Google Drive bila tersedia
   let drive: any = null
-  try { drive = getDriveClient() } catch { drive = null }
+  try { drive = await getDriveClient() } catch { drive = null }
 
   const toInsert = []
   for (const r of pending) {

@@ -1,13 +1,13 @@
 ﻿<template>
   <div class="min-h-screen bg-white">
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
       <div class="absolute inset-0 tenun-pattern"></div>
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
       <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
       <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
 
-      <div class="relative max-w-[1160px] mx-auto px-4 md:px-6 pt-7 pb-8">
+      <div class="relative w-full max-w-[1280px] mx-auto px-4 md:px-6 py-7">
         <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
           <span class="opacity-50">/</span>
@@ -39,9 +39,21 @@
       </div>
     </section>
 
-    <!-- Search + view bar (overlaps hero) -->
-    <div class="relative z-10 max-w-[1160px] mx-auto px-4 md:px-6">
-      <div class="-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5">
+    <!-- Search + view bar (sticky saat scroll, pola Unduhan) -->
+    <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
+    <div
+      :class="[
+        'sticky top-[64px] md:top-[110px] z-20',
+        stuck
+          ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
+          : 'max-w-[1280px] mx-auto px-4 md:px-6'
+      ]"
+    >
+      <div
+        :class="stuck
+          ? 'max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
+          : '-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5'"
+      >
         <div class="relative flex-1 min-w-0">
           <svg class="absolute left-3.5 top-1/2 -translate-y-1/2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
             <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
@@ -78,11 +90,25 @@
               <option v-for="m in monthOptions" :key="m.value" :value="m.value">{{ m.label }}</option>
             </select>
           </div>
-          <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-0.5">
-            <button type="button" aria-label="Tampilan kategori" class="w-8 h-8 rounded-md grid place-items-center bg-white shadow-sm text-[#0F172A]">
+          <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-0.5" role="group" aria-label="Pilihan tampilan">
+            <button
+              type="button"
+              aria-label="Tampilan grid"
+              :aria-pressed="viewMode === 'grid'"
+              class="w-9 h-9 rounded-md grid place-items-center transition"
+              :class="viewMode === 'grid' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400 hover:text-slate-600'"
+              @click="viewMode = 'grid'"
+            >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             </button>
-            <button type="button" aria-label="Tampilan daftar" class="w-8 h-8 rounded-md grid place-items-center text-slate-400">
+            <button
+              type="button"
+              aria-label="Tampilan daftar"
+              :aria-pressed="viewMode === 'list'"
+              class="w-9 h-9 rounded-md grid place-items-center transition"
+              :class="viewMode === 'list' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400 hover:text-slate-600'"
+              @click="viewMode = 'list'"
+            >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             </button>
           </div>
@@ -91,7 +117,7 @@
     </div>
 
     <!-- Category chips -->
-    <div class="max-w-[1160px] mx-auto px-4 md:px-6 mt-5">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-5">
       <div class="flex items-center gap-2 overflow-x-auto pb-1">
         <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Kategori:</span>
         <button
@@ -134,7 +160,7 @@
     </div>
 
     <!-- Body -->
-    <main class="max-w-[1160px] mx-auto px-4 md:px-6 py-7">
+    <main class="max-w-[1280px] mx-auto px-4 md:px-6 py-7">
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
         <div class="min-w-0">
           <div v-if="pending" class="grid sm:grid-cols-2 gap-4">
@@ -143,9 +169,9 @@
           </div>
 
           <template v-else-if="pagedItems.length">
-            <!-- Featured -->
+            <!-- Featured (grid view only) -->
             <NuxtLink
-              v-if="featured"
+              v-if="viewMode === 'grid' && featured"
               :to="localePath('/berita/' + featured.slug)"
               class="group relative block rounded-[20px] overflow-hidden h-[300px] md:h-[340px]"
             >
@@ -168,6 +194,10 @@
 
               <div class="absolute inset-x-0 bottom-0 p-5 md:p-6 text-white">
                 <div class="flex items-center gap-2 text-[11.5px] font-medium text-white/80">
+                  <span v-if="featured.breakingNews" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black uppercase tracking-wide">
+                    <span class="w-1 h-1 rounded-full bg-white animate-pulse"></span>
+                    Breaking
+                  </span>
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold uppercase tracking-wide">
                     {{ featured.categoryName || 'Berita' }}
                   </span>
@@ -200,7 +230,7 @@
             </NuxtLink>
 
             <!-- Grid -->
-            <div v-if="gridItems.length" class="mt-4 grid sm:grid-cols-2 gap-4">
+            <div v-if="viewMode === 'grid' && gridItems.length" class="mt-4 grid sm:grid-cols-2 gap-4">
               <NuxtLink
                 v-for="row in gridItems"
                 :key="row.id"
@@ -214,6 +244,12 @@
                   </div>
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur text-[10px] font-black tracking-wider uppercase text-[#0F172A] shadow-sm">
                     {{ row.categoryName || 'Berita' }}
+                  </span>
+                  <span v-if="row.breakingNews" class="absolute top-3 right-3 px-2 py-1 rounded-full bg-red-500 text-white text-[9.5px] font-black tracking-wider uppercase shadow-sm">
+                    Breaking
+                  </span>
+                  <span v-else-if="row.visibility === 'password'" class="absolute top-3 right-3 w-6 h-6 rounded-full bg-black/60 backdrop-blur text-white grid place-items-center" title="Berita terkunci">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                   </span>
                 </div>
                 <div class="p-4 flex flex-col flex-1">
@@ -235,6 +271,51 @@
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                       {{ row.komentarCount || 0 }}
                     </span>
+                  </div>
+                </div>
+              </NuxtLink>
+            </div>
+
+            <!-- List -->
+            <div v-else-if="viewMode === 'list'" class="mt-4 flex flex-col gap-3">
+              <NuxtLink
+                v-for="row in pagedItems"
+                :key="row.id"
+                :to="localePath('/berita/' + row.slug)"
+                class="group flex gap-3 sm:gap-4 bg-white rounded-[18px] border border-slate-200 p-3 sm:p-4 hover:shadow-[0_16px_40px_-24px_rgba(15,23,42,0.35)] hover:border-slate-300 transition"
+              >
+                <div class="relative shrink-0 w-[120px] h-[90px] sm:w-[168px] sm:h-[112px] rounded-xl overflow-hidden">
+                  <img v-if="row.coverImageId" :src="`/api/media/${row.coverImageId}`" :alt="row.title" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500" loading="lazy" />
+                  <div v-else class="w-full h-full grid place-items-center text-white" :class="gradientClass(row.categoryName)">
+                    <span class="text-[18px] font-black opacity-30 tracking-widest">{{ categoryAbbr(row.categoryName) }}</span>
+                  </div>
+                  <span v-if="row.breakingNews" class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[8.5px] font-black tracking-wider uppercase shadow-sm">
+                    Breaking
+                  </span>
+                </div>
+                <div class="min-w-0 flex-1 flex flex-col">
+                  <div class="flex items-center gap-1.5 text-[10.5px] text-slate-500">
+                    <span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-[9.5px] font-bold uppercase tracking-wide text-slate-600">
+                      {{ row.categoryName || 'Berita' }}
+                    </span>
+                    <span>{{ formatDate(row.publishedAt || row.createdAt) }}</span>
+                    <span class="opacity-40">•</span>
+                    <span class="inline-flex items-center gap-0.5">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      {{ formatViews(row.views) }}
+                    </span>
+                    <span class="hidden sm:inline-flex items-center gap-0.5">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      {{ row.komentarCount || 0 }}
+                    </span>
+                  </div>
+                  <h3 class="mt-1 font-bold text-[13.5px] sm:text-[15px] leading-[1.35] text-[#0F172A] line-clamp-2 group-hover:text-[#2563EB] transition">
+                    {{ row.title }}
+                  </h3>
+                  <p v-if="row.excerpt" class="hidden sm:block mt-1 text-[12px] leading-5 text-slate-500 line-clamp-2">{{ row.excerpt }}</p>
+                  <div class="mt-auto pt-1.5 flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-full bg-[#0F172A] text-white grid place-items-center text-[8px] font-bold shrink-0">{{ initials(row.authorName) }}</span>
+                    <span class="text-[11px] font-medium text-slate-600 truncate">{{ row.authorName || 'Redaksi' }}</span>
                   </div>
                 </div>
               </NuxtLink>
@@ -467,6 +548,18 @@ const sort = ref<'newest' | 'oldest' | 'views'>('newest')
 const activeCategory = ref(String(route.query.kategori || ''))
 const monthFilter = ref('')
 const page = ref(1)
+const viewMode = ref<'grid' | 'list'>('grid')
+const { stuck, sentinel } = useStickyToolbar()
+
+onMounted(() => {
+  try {
+    const saved = localStorage.getItem('berita-view')
+    if (saved === 'grid' || saved === 'list') viewMode.value = saved
+  } catch { /* abaikan */ }
+})
+watch(viewMode, (v) => {
+  try { localStorage.setItem('berita-view', v) } catch { /* abaikan */ }
+})
 
 watch(search, (q) => {
   page.value = 1

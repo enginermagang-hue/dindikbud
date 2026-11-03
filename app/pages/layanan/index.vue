@@ -1,49 +1,47 @@
 <template>
   <div class="min-h-screen bg-white">
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#144d7a] to-[#2563EB]">
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
       <div class="absolute inset-0 tenun-pattern"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_15%,rgba(37,99,235,0.45),transparent_60%)]"></div>
-      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06] blur-[1px]"></div>
-      <div class="absolute -left-20 top-10 w-72 h-72 rounded-full border border-white/10"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
+      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
+      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
 
-      <div class="relative max-w-[1220px] mx-auto px-6 pt-8 pb-14">
-        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90 mb-6">
+      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
+        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
           <span class="opacity-50">/</span>
           <span class="text-white font-semibold">Layanan</span>
+          <span class="ml-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-[10px] font-bold tracking-widest uppercase text-emerald-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Sistem Online
+          </span>
         </div>
 
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur text-[10.5px] font-bold tracking-[0.14em] text-white uppercase">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Sistem Online &middot; Update Hari Ini
-        </div>
-
-        <h1 class="font-display font-black text-white text-[38px] md:text-[52px] leading-[0.95] tracking-tight mt-4">
+        <h1 class="mt-3 font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight max-w-[620px]">
           {{ t('nav.services') }}
         </h1>
-        <p class="mt-4 max-w-[640px] text-[14px] md:text-[15px] leading-6 text-blue-100/90 font-medium">
+        <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
           {{ all.length }} layanan online {{ shortDinas }} &mdash; legalisir ijazah, mutasi siswa, pendirian sekolah, PPID,
           pengaduan, beasiswa &mdash; {{ totalApplicants }} permohonan bulan ini, {{ onTimePercent }}% selesai tepat waktu.
         </p>
 
-        <div class="mt-6 flex flex-wrap items-center gap-2.5">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-[#0F172A] text-[12px] font-bold">
+        <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[11.5px]">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#0F172A] font-bold shadow-sm">
             <span class="w-5 h-5 rounded-full bg-[#0F4C75] text-white grid place-items-center text-[10px] font-black">{{ all.length }}</span>
             Layanan Online
-          </div>
-          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#10B981] text-white text-[12px] font-bold">
-            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Live &middot; {{ onTimePercent }}% SLA
-          </div>
-          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-[12px] font-semibold backdrop-blur">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live &middot; {{ onTimePercent }}% SLA
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 font-medium">
             Rata-rata {{ avgServiceTime }}
-          </div>
+          </span>
         </div>
 
-        <form class="mt-7 max-w-[520px]" @submit.prevent="submitSearch">
-          <div class="relative">
-            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <form class="mt-4 max-w-[560px]" @submit.prevent="submitSearch">
+          <div class="flex items-center gap-2 bg-white rounded-full p-1.5 pl-4">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
             </svg>
             <input
@@ -51,9 +49,9 @@
               type="search"
               aria-label="Cari layanan"
               placeholder="Cari layanan... mis. legalisir, mutasi, beasiswa"
-              class="w-full h-12 pl-12 pr-24 rounded-2xl bg-white border border-white/40 text-[13.5px] text-[#0F172A] placeholder:text-slate-400 shadow-xl shadow-[#0F172A]/20 outline-none focus:ring-2 focus:ring-white/60"
+              class="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-slate-800 placeholder:text-slate-400"
             />
-            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-bold transition">
+            <button type="submit" class="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-bold transition">
               Cari
             </button>
           </div>
@@ -74,73 +72,84 @@
       </div>
     </section>
 
-    <!-- Filter bar -->
-    <section class="relative max-w-[1220px] mx-auto px-6 -mt-3">
-      <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+    <!-- Filter bar (sticky saat scroll, pola Unduhan) -->
+    <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
+    <div
+      :class="[
+        'sticky top-[64px] md:top-[110px] z-20',
+        stuck
+          ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
+          : 'max-w-[1280px] mx-auto px-4 md:px-6'
+      ]"
+    >
+      <div
+        :class="stuck
+          ? 'max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
+          : '-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5'"
+      >
         <div class="relative flex-1 min-w-0">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
           </svg>
           <input
             v-model="search"
             type="search"
             aria-label="Cari layanan publik"
             placeholder="Cari layanan publik..."
-            class="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-slate-200 text-[13px] outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD] transition"
+            class="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-[13.5px] text-slate-700 placeholder:text-slate-400 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
           />
         </div>
-        <div class="flex items-center gap-2">
-          <select v-model="category" class="h-10 px-3 rounded-xl bg-white border border-slate-200 text-[13px] font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="shrink-0 h-9 px-3 rounded-lg bg-[#0F172A] text-white text-[12px] font-bold grid place-items-center whitespace-nowrap">
+            {{ filtered.length }} hasil
+          </span>
+          <select v-model="category" aria-label="Filter kategori" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="">Semua Kategori</option>
             <option v-for="cat in categories" :key="cat.name" :value="cat.name">{{ cat.name }}</option>
           </select>
-          <select v-model="sort" class="h-10 px-3 rounded-xl bg-white border border-slate-200 text-[13px] font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD]">
+          <select v-model="sort" aria-label="Urutkan" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="popular">Populer</option>
             <option value="newest">Terbaru</option>
             <option value="az">A - Z</option>
           </select>
-        </div>
-        <div class="flex items-center gap-3 justify-between lg:justify-end">
-          <span class="text-[12.5px] text-slate-500 whitespace-nowrap">
-            <strong class="text-[#0F172A]">{{ filtered.length }}</strong> layanan ditemukan
-          </span>
-          <div class="flex items-center gap-1 rounded-xl border border-slate-200 p-1">
-            <button type="button" aria-label="Tampilan grid" class="w-8 h-8 rounded-lg grid place-items-center transition" :class="view === 'grid' ? 'bg-[#0F4C75] text-white' : 'text-slate-400 hover:bg-slate-50'" @click="view = 'grid'">
+          <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-0.5">
+            <button type="button" aria-label="Tampilan grid" class="w-9 h-9 rounded-md grid place-items-center transition" :class="view === 'grid' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400 hover:text-slate-600'" @click="view = 'grid'">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
             </button>
-            <button type="button" aria-label="Tampilan daftar" class="w-8 h-8 rounded-lg grid place-items-center transition" :class="view === 'list' ? 'bg-[#0F4C75] text-white' : 'text-slate-400 hover:bg-slate-50'" @click="view = 'list'">
+            <button type="button" aria-label="Tampilan daftar" class="w-9 h-9 rounded-md grid place-items-center transition" :class="view === 'list' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400 hover:text-slate-600'" @click="view = 'list'">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
             </button>
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <main class="max-w-[1220px] mx-auto px-6 py-6 space-y-6">
+    <main class="max-w-[1280px] mx-auto px-4 md:px-6 py-6 space-y-6">
       <!-- Category chips -->
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Kategori:</span>
         <button
           type="button"
-          class="h-9 px-3.5 rounded-full text-[12.5px] font-bold border transition"
-          :class="!category ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-sm shadow-[#2563EB]/30' : 'bg-white border-slate-200 text-slate-600 hover:border-[#93C5FD]'"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-bold transition"
+          :class="!category ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
           @click="category = ''"
         >
-          Semua <span class="ml-1 opacity-70">{{ all.length }}</span>
+          Semua <span class="opacity-70">{{ all.length }}</span>
         </button>
         <button
           v-for="cat in categories"
           :key="cat.name"
           type="button"
-          class="h-9 px-3.5 rounded-full text-[12.5px] font-bold border transition"
-          :class="category === cat.name ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-sm shadow-[#2563EB]/30' : 'bg-white border-slate-200 text-slate-600 hover:border-[#93C5FD]'"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-bold transition whitespace-nowrap"
+          :class="category === cat.name ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
           @click="category = cat.name"
         >
-          {{ cat.name }} <span class="ml-1 opacity-70">{{ cat.count }}</span>
+          {{ cat.name }} <span class="opacity-70">{{ cat.count }}</span>
         </button>
         <button
           v-if="isFiltered"
           type="button"
-          class="h-9 px-3 rounded-full bg-slate-100 text-slate-600 text-[12.5px] font-semibold hover:bg-slate-200 transition"
+          class="shrink-0 h-8 px-3.5 rounded-full bg-slate-100 text-slate-600 text-[12px] font-semibold hover:bg-slate-200 transition"
           @click="resetFilters"
         >
           Reset filter
@@ -274,6 +283,7 @@ const search = ref(String(route.query.q || ''))
 const category = ref(String(route.query.kategori || ''))
 const sort = ref<'popular' | 'newest' | 'az'>('popular')
 const view = ref<'grid' | 'list'>('grid')
+const { stuck, sentinel } = useStickyToolbar()
 
 const terms = computed(() => popularTerms(all.value.map((r: any) => r.title)))
 

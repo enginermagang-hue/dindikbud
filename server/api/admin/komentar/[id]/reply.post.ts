@@ -30,12 +30,13 @@ export default defineEventHandler(async (event) => {
     .values({
       beritaId: parent.beritaId,
       parentId: parent.id,
-      authorName: (body.authorName || 'Admin').trim(),
+      authorName: (body.authorName || (session as any)?.user?.name || 'Admin').trim(),
       authorEmail: null,
       content: body.content.trim(),
       status: 'approved',
       ipAddress: null,
-      userAgent: null,
+      // Penanda balasan redaksi agar halaman publik bisa menampilkan badge ADMIN.
+      userAgent: `admin:${(session as any)?.user?.id ?? 'admin'}`,
     })
     .returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal menyimpan balasan' })

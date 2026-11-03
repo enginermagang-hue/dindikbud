@@ -1,14 +1,14 @@
 <template>
   <div class="min-h-screen">
     <!-- Hero -->
-    <section class="relative h-full overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#164B8A] to-[#1E3A8A] text-white py-14 sm:py-20">
-      <svg class="absolute inset-0 w-full h-full opacity-[0.08]" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="tenun" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><path d="M0 60 Q30 0 60 60 T120 60" stroke="white" stroke-width="1.2" fill="none"></path><path d="M0 30 Q30 90 60 30 T120 30" stroke="white" stroke-width="0.8" fill="none"></path><circle cx="60" cy="60" r="3" fill="white"></circle><path d="M60 10 L66 22 L54 22 Z" fill="white"></path><path d="M30 60 L36 72 L24 72 Z" fill="white" opacity="0.7"></path><rect x="55" y="85" width="10" height="10" fill="white" opacity="0.5" transform="rotate(45 60 90)"></rect></pattern></defs><rect width="100%" height="100%" fill="url(#tenun)"></rect></svg>
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A] text-white">
+      <div class="absolute inset-0 tenun-pattern"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
+      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
+      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
 
-      <div class="absolute -right-[120px] -top-[80px] w-[520px] h-[520px] rounded-full bg-white/10 blur-[1px]"></div>
-      <div class="absolute -left-[100px] -bottom-[100px] w-[400px] h-[400px] rounded-full bg-[#F59E0B]/20 blur-[40px]"></div>
-
-      <div class="relative max-w-[1280px] mx-auto px-6 pt-[32px] pb-[84px]">
-        <div class="flex items-center gap-2 text-[12.5px] text-white/70 mb-6">
+      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
+        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
           <span class="opacity-40">/</span>
           <NuxtLink :to="localePath('/visi-misi')" class="hover:text-white">Profil</NuxtLink>
@@ -18,18 +18,18 @@
 
         <div class="flex flex-wrap items-start justify-between gap-6">
           <div class="max-w-[760px]">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/20 text-[11px] font-bold tracking-wide mb-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-[11px] font-bold tracking-wide mt-4">
               <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
               Terverifikasi Museum NTT
             </span>
-            <h1 class="text-[36px] sm:text-[44px] leading-[1.05] font-extrabold text-white tracking-tight mb-4">
+            <h1 class="mt-3 font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight max-w-[620px]">
               {{ $t('nav.history') }}
             </h1>
-            <p class="mt-4 text-[16px] sm:text-[17px] leading-[1.6] text-white/85 max-w-[640px] font-medium">
+            <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
               Perjalanan panjang pendidikan dan kebudayaan di Nusa Tenggara Timur — dari Sekolah Rakyat di Kupang hingga era transformasi digital.
             </p>
 
-            <div class="mt-8 flex flex-wrap items-center gap-3">
+            <div class="mt-4 flex flex-wrap items-center gap-3">
               <div class="flex -space-x-2">
                 <div v-for="n in 3" :key="n" class="w-8 h-8 rounded-full border-2 border-[#164B8A] bg-white/90 grid place-items-center text-[11px] font-bold text-[#0F4C75]">{{ n }}</div>
               </div>

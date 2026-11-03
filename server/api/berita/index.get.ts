@@ -1,6 +1,6 @@
 import { useDb } from '../../utils/db'
 import { berita, users, kategori, komentar, beritaViewLog } from '../../db/schema'
-import { eq, desc, inArray, sql, like, or, and } from 'drizzle-orm'
+import { eq, desc, inArray, sql, like, ne, or, and } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -32,6 +32,8 @@ export default defineEventHandler(async (event) => {
       isHeadline: berita.isHeadline,
       allowComments: berita.allowComments,
       visibility: berita.visibility,
+      template: berita.template,
+      breakingNews: berita.breakingNews,
       source: berita.source,
       createdAt: berita.createdAt,
       updatedAt: berita.updatedAt,
@@ -52,6 +54,9 @@ export default defineEventHandler(async (event) => {
     conditions.push(or(eq(berita.bidang, userBidang), eq(berita.authorId, user.id)))
   } else if (status !== 'all') conditions.push(eq(berita.status, status))
   if (!penulis && status === 'all' && !user) conditions.push(eq(berita.status, 'published'))
+  // Pengunjung anonim tidak boleh melihat berita privat di daftar.
+  // Berita ber-password tetap tampil (dengan ikon gembok) agar bisa dibuka.
+  if (!user) conditions.push(ne(berita.visibility, 'private'))
   if (kategoriSlug) conditions.push(eq(kategori.slug, kategoriSlug))
   if (search) {
     const p = `%${search}%`

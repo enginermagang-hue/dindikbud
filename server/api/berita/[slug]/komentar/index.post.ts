@@ -9,7 +9,13 @@ const schema = z.object({
   authorEmail: z.string().email('Email tidak valid').optional().or(z.literal('')),
   content: z.string().min(5, 'Komentar minimal 5 karakter'),
   parentId: z.number().int().positive().optional(),
+  // Honeypot anti-bot: field tersembunyi, harus selalu kosong.
+  website: z.string().max(200).optional().or(z.literal('')),
+  // Waktu form pertama ditampilkan (ms epoch); pengisian < 3 detik dianggap bot.
+  formStartedAt: z.number().int().positive().optional(),
 })
+
+const MIN_FILL_MS = 3000
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
@@ -26,6 +32,12 @@ export default defineEventHandler(async (event) => {
 
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Berita not found' })
   if (!row.allowComments) throw createError({ statusCode: 403, statusMessage: 'Komentar tidak diizinkan' })
+
+  // Honeypot / timing check: tolak diam-diam agar bot tidak belajar.
+  if (body.website) return { ok: true, skipped: true }
+  if (body.formStartedAt && Date.now() - body.formStartedAt < MIN_FILL_MS) {
+    return { ok: true, skipped: true }
+  }
 
   let parentId: number | null = null
   if (body.parentId) {

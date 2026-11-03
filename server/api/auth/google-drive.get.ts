@@ -5,6 +5,10 @@ export default defineEventHandler(async (event) => {
   if (!session?.user) {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
+  const role = (session.user as any)?.role
+  if (!['superadmin', 'admin'].includes(role)) {
+    throw createError({ statusCode: 403, statusMessage: 'Hanya superadmin/admin yang dapat menghubungkan Drive' })
+  }
   const config = useRuntimeConfig()
   const clientId = (config.googleOauthClientId as string) || process.env.GOOGLE_OAUTH_CLIENT_ID
   const clientSecret = (config.googleOauthClientSecret as string) || process.env.GOOGLE_OAUTH_CLIENT_SECRET

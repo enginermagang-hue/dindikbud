@@ -25,6 +25,27 @@
     "contact": "Kontak",
     "complaint": "Pengaduan"
   },
+  "pengumuman": {
+    "subtitle": "Informasi resmi, edaran, dan pemberitahuan dari Dinas Pendidikan dan Kebudayaan.",
+    "searchPlaceholder": "Cari judul atau nomor pengumuman...",
+    "filterAll": "Semua",
+    "filterPriority": "Prioritas",
+    "filterType": "Jenis",
+    "allTypes": "Semua jenis",
+    "urgent": "Mendesak",
+    "important": "Penting",
+    "normal": "Biasa",
+    "results": "{count} pengumuman",
+    "empty": "Tidak ada pengumuman yang cocok dengan filter.",
+    "reset": "Atur ulang filter",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "pageOf": "Halaman {page} dari {total}",
+    "validUntil": "Berlaku hingga {date}",
+    "published": "Terbit {date}",
+    "sidebarTitle": "Pengumuman",
+    "viewAll": "Lihat Semua"
+  },
   "header": {
     "follow": "Ikuti Kami",
     "searchPlaceholder": "Cari berita, layanan, atau informasi...",
@@ -177,6 +198,8 @@
       "comment": "Komentar",
       "submit": "Kirim Komentar",
       "reply": "Balas",
+      "replyingTo": "Membalas {name}",
+      "cancel": "Batal",
       "saveInfo": "Simpan nama & email di browser"
     },
     "admin": {

@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-[1280px] mx-auto px-4 sm:px-6 -mt-7 relative z-20">
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 -mt-7 relative z-20">
     <div class="max-w-[760px] mx-auto">
       <div class="bg-white rounded-full p-1.5 shadow-[0_12px_40px_rgba(15,76,117,0.12)] border border-slate-100 flex items-center gap-1 overflow-x-auto scrollbar-none">
         <NuxtLink

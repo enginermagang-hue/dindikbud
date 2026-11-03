@@ -4,6 +4,7 @@ import { slugify } from '../../utils/slug'
 import { excerptFromHtml } from '#shared/utils/excerpt'
 import { isPenulis, requireUser, userBidang } from '../../utils/auth'
 import { logActivity } from '../../utils/activity-log'
+import bcrypt from 'bcryptjs'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -18,6 +19,15 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 403, statusMessage: 'Akun penulis belum memiliki bidang' })
   }
   const status = penulis ? 'pending' : (body.status || 'draft')
+
+  // Proteksi password: hash hanya disimpan saat visibility = 'password'.
+  const visibility = body.visibility || 'public'
+  let passwordHash: string | null = null
+  if (visibility === 'password') {
+    if (!body.password) throw createError({ statusCode: 400, statusMessage: 'Password wajib diisi untuk visibilitas password' })
+    passwordHash = await bcrypt.hash(String(body.password), 10)
+  }
+
   const [row] = await db
     .insert(berita)
     .values({
@@ -34,14 +44,15 @@ export default defineEventHandler(async (event) => {
       tags: body.tags || null,
       isHeadline: !!body.isHeadline,
       allowComments: body.allowComments === undefined ? true : !!body.allowComments,
-      visibility: body.visibility || 'public',
+      visibility,
+      passwordHash,
       template: body.template || 'default',
       source: body.source || null,
       seoTitle: body.seoTitle || null,
       seoDescription: body.seoDescription || null,
       focusKeyword: body.focusKeyword || null,
       scheduledAt: body.scheduledAt || null,
-      breakingNews: !!body.breakingNews,
+      breakingNews: !!(body.breakingNews ?? body.isBreaking),
     })
     .returning()
   if (!row) throw createError({ statusCode: 500, statusMessage: 'Gagal membuat berita' })
@@ -88,5 +99,6 @@ export default defineEventHandler(async (event) => {
     entityType: 'berita',
     entityId: row.id,
   })
-  return row
+  const { passwordHash: _passwordHash, ...safeRow } = row
+  return { ...safeRow, hasPassword: !!passwordHash }
 })

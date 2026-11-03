@@ -1,13 +1,13 @@
 <template>
   <div class="min-h-screen bg-[#F8FAFC]">
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
       <div class="absolute inset-0 tenun-pattern"></div>
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
       <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
       <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
 
-      <div class="relative max-w-[1160px] mx-auto px-4 md:px-6 pt-7 pb-8">
+      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
         <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
           <span class="opacity-50">/</span>
@@ -50,15 +50,15 @@
     <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
     <div
       :class="[
-        'sticky top-[64px] md:top-[116px] z-20',
+        'sticky top-[64px] md:top-[110px] z-20',
         stuck
           ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
-          : 'max-w-[1160px] mx-auto px-4 md:px-6'
+          : 'max-w-[1280px] mx-auto px-4 md:px-6'
       ]"
     >
       <div
         :class="stuck
-          ? 'max-w-[1160px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
+          ? 'max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
           : '-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5'"
       >
         <div class="relative flex-1 min-w-0">
@@ -113,7 +113,7 @@
     </div>
 
     <!-- Category tabs -->
-    <div class="max-w-[1160px] mx-auto px-4 md:px-6 mt-5">
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-5">
       <div class="flex items-center gap-2 overflow-x-auto pb-1">
         <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Kategori:</span>
         <button
@@ -139,7 +139,7 @@
     </div>
 
     <!-- Body -->
-    <main class="max-w-[1160px] mx-auto px-4 md:px-6 py-6 md:py-7">
+    <main class="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-7">
       <!-- Stats cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div v-for="s in statCards" :key="s.label" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex gap-3 items-center">
@@ -399,18 +399,7 @@ const categoryFilter = ref('')
 const typeFilter = ref('')
 const sort = ref<'newest' | 'popular' | 'name'>('newest')
 const view = ref<'grid' | 'list'>('list')
-const stuck = ref(false)
-const sentinel = ref<HTMLElement | null>(null)
-
-onMounted(() => {
-  if (!sentinel.value) return
-  const obs = new IntersectionObserver(
-    ([entry]) => { stuck.value = !entry.isIntersecting },
-    { threshold: 0, rootMargin: '-72px 0px 0px 0px' }
-  )
-  obs.observe(sentinel.value)
-  onUnmounted(() => obs.disconnect())
-})
+const { stuck, sentinel } = useStickyToolbar()
 const page = ref(1)
 
 watch(search, (q) => {

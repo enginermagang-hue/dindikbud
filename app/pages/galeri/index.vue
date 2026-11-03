@@ -1,28 +1,35 @@
 <template>
   <div class="min-h-screen bg-slate-50">
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#0F4C75] via-[#123e6b] to-[#1E3A8A] text-white">
-      <div class="absolute inset-0 opacity-[0.08]" style="background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);background-size:32px 32px;"></div>
-      <div class="relative max-w-[1280px] mx-auto px-4 py-10 md:py-12">
-        <nav class="flex items-center gap-2 text-[12px] text-white/70" aria-label="Breadcrumb">
+    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A] text-white">
+      <div class="absolute inset-0 tenun-pattern"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
+      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
+      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
+
+      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
+        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90" aria-label="Breadcrumb">
           <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
-          <span>/</span>
+          <span class="opacity-50">/</span>
           <NuxtLink :to="localePath('/galeri')" class="hover:text-white">Galeri</NuxtLink>
-          <span>/</span>
-          <span class="px-2 py-0.5 rounded-full bg-white/15 text-white font-semibold">Foto</span>
-        </nav>
-        <h1 class="font-display text-[32px] md:text-[40px] font-black tracking-tight mt-3">{{ $t('galeri.fotoTitle') }}</h1>
-        <p class="text-white/80 text-[13px] md:text-[14px] mt-2 max-w-[720px] leading-relaxed">
+          <span class="opacity-50">/</span>
+          <span class="text-white">Foto</span>
+          <span class="ml-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-[10px] font-bold tracking-widest uppercase text-emerald-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            {{ $t('galeri.updateDaily') }}
+          </span>
+        </div>
+        <h1 class="mt-3 font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight max-w-[620px]">{{ $t('galeri.fotoTitle') }}</h1>
+        <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
           {{ totalPhotos }} {{ $t('galeri.fotoCount').toLowerCase() }} {{ $t('galeri.fotoDesc') }} — {{ metaLine }}
         </p>
-        <div class="flex flex-wrap items-center gap-2 mt-4">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[12px] font-bold text-slate-800">
+        <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[11.5px]">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#0F4C75] font-bold shadow-sm">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>{{ totalPhotos }} {{ $t('galeri.fotoCount') }}
           </span>
-          <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[12px] font-semibold">{{ totalAlbums }} {{ $t('galeri.albumCount') }}</span>
-          <span class="px-3 py-1 rounded-full bg-blue-500 text-[12px] font-semibold">{{ $t('galeri.updateDaily') }}</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white/90 font-medium">{{ totalAlbums }} {{ $t('galeri.albumCount') }}</span>
         </div>
-        <form class="mt-5 max-w-[560px] flex items-center gap-2 bg-white rounded-full p-1.5 pl-4" @submit.prevent="applyHeroSearch">
+        <form class="mt-4 max-w-[560px] flex items-center gap-2 bg-white rounded-full p-1.5 pl-4" @submit.prevent="applyHeroSearch">
           <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
           <input
             id="galeri-foto-hero-search"
@@ -34,7 +41,7 @@
           />
           <button type="submit" class="px-5 py-2 rounded-full bg-[#2563EB] hover:bg-blue-700 text-white text-[13px] font-bold transition">{{ $t('common.search') }}</button>
         </form>
-        <div class="mt-3 flex items-center gap-2 text-[12px] text-white/60">
+        <div class="mt-3 flex items-center gap-2 text-[12px] text-blue-200/80">
           <span>Populer:</span>
           <button
             v-for="tag in popularTags"
@@ -49,63 +56,86 @@
       </div>
     </section>
 
-    <!-- Filter bar -->
-    <div class="bg-white border-b border-slate-100 sticky top-[64px] z-30">
-      <div class="max-w-[1280px] mx-auto px-4 py-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex-1 min-w-[180px]">
-            <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input
-              id="galeri-foto-filter-search"
-              name="q"
-              v-model="search"
-              type="search"
-              :placeholder="$t('galeri.searchFoto')"
-              class="w-full bg-transparent outline-none text-[13px] text-slate-800 placeholder:text-slate-400"
-            />
-          </div>
-          <select id="galeri-foto-album" v-model="activeAlbum" name="album" class="text-[13px] border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 outline-none">
+    <!-- Filter bar (sticky saat scroll, pola Unduhan) -->
+    <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
+    <div
+      :class="[
+        'sticky top-[64px] md:top-[110px] z-20',
+        stuck
+          ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
+          : 'max-w-[1280px] mx-auto px-4 md:px-6'
+      ]"
+    >
+      <div
+        :class="stuck
+          ? 'max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex flex-col md:flex-row md:items-center gap-2.5'
+          : '-mt-6 bg-white rounded-2xl border border-slate-200 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.35)] p-2.5 flex flex-col md:flex-row md:items-center gap-2.5'"
+      >
+        <div class="relative flex-1 min-w-0">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="galeri-foto-filter-search"
+            name="q"
+            v-model="search"
+            type="search"
+            :placeholder="$t('galeri.searchFoto')"
+            aria-label="Cari foto"
+            class="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/70 text-[13.5px] text-slate-700 placeholder:text-slate-400 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
+          />
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="shrink-0 h-9 px-3 rounded-lg bg-[#0F172A] text-white text-[12px] font-bold grid place-items-center whitespace-nowrap">
+            {{ sortedPhotos.length }} hasil
+          </span>
+          <select id="galeri-foto-album" v-model="activeAlbum" name="album" aria-label="Filter album" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option :value="null">{{ $t('galeri.allAlbums') }}</option>
             <option v-for="a in albums" :key="a.id" :value="a.id">{{ a.title }}</option>
           </select>
-          <select id="galeri-foto-year" v-model="activeYear" name="year" class="text-[13px] border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 outline-none">
+          <select id="galeri-foto-year" v-model="activeYear" name="year" aria-label="Filter tahun" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="">{{ $t('galeri.allYears') }}</option>
             <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
           </select>
-          <select id="galeri-foto-sort" v-model="sortBy" name="sort" class="text-[13px] border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 outline-none">
+          <select id="galeri-foto-sort" v-model="sortBy" name="sort" aria-label="Urutkan" class="h-9 pl-3 pr-8 rounded-lg border border-slate-200 bg-white text-[12.5px] font-medium text-slate-600 outline-none focus:border-blue-400 cursor-pointer">
             <option value="newest">{{ $t('galeri.newest') }}</option>
             <option value="popular">{{ $t('galeri.popular') }}</option>
             <option value="name">{{ $t('galeri.byName') }}</option>
           </select>
-          <div class="inline-flex rounded-xl border border-slate-200 p-0.5 text-[12px] font-semibold">
-            <button type="button" class="px-3 py-1.5 rounded-lg" :class="layout === 'grid' ? 'bg-slate-900 text-white' : 'text-slate-500'" @click="layout = 'grid'">⊞ {{ $t('galeri.grid') }}</button>
-            <button type="button" class="px-3 py-1.5 rounded-lg" :class="layout === 'masonry' ? 'bg-slate-900 text-white' : 'text-slate-500'" @click="layout = 'masonry'">{{ $t('galeri.masonry') }}</button>
+          <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-[12px] font-semibold">
+            <button type="button" class="h-8 px-3 rounded-md transition" :class="layout === 'grid' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400'" @click="layout = 'grid'">⊞ {{ $t('galeri.grid') }}</button>
+            <button type="button" class="h-8 px-3 rounded-md transition" :class="layout === 'masonry' ? 'bg-white shadow-sm text-[#0F172A]' : 'text-slate-400'" @click="layout = 'masonry'">{{ $t('galeri.masonry') }}</button>
           </div>
-        </div>
-        <div class="flex gap-2 mt-3 overflow-x-auto pb-1">
-          <button
-            type="button"
-            class="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold border transition"
-            :class="!activeAlbum ? 'bg-[#2563EB] border-[#2563EB] text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'"
-            @click="selectAlbum(null)"
-          >
-            Semua <span class="opacity-70 ml-1">{{ totalPhotos }}</span>
-          </button>
-          <button
-            v-for="a in albums"
-            :key="'chip-' + a.id"
-            type="button"
-            class="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold border transition whitespace-nowrap"
-            :class="activeAlbum === a.id ? 'bg-[#2563EB] border-[#2563EB] text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'"
-            @click="selectAlbum(a.id)"
-          >
-            {{ a.title }} <span class="opacity-60 ml-1">{{ a.photoCount }}</span>
-          </button>
         </div>
       </div>
     </div>
 
-    <div class="max-w-[1280px] mx-auto px-4 py-8">
+    <!-- Album chips -->
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-5">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <span class="shrink-0 text-[11px] font-black tracking-widest uppercase text-slate-400 mr-1">Album:</span>
+        <button
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-bold transition"
+          :class="!activeAlbum ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="selectAlbum(null)"
+        >
+          Semua <span class="opacity-70">{{ totalPhotos }}</span>
+        </button>
+        <button
+          v-for="a in albums"
+          :key="'chip-' + a.id"
+          type="button"
+          class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-semibold transition whitespace-nowrap"
+          :class="activeAlbum === a.id ? 'bg-[#2563EB] text-white shadow-md shadow-blue-600/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+          @click="selectAlbum(a.id)"
+        >
+          {{ a.title }} <span class="opacity-70">{{ a.photoCount }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-8">
       <!-- Albums -->
       <div v-if="!activeAlbum && !search">
         <div class="flex items-end justify-between mb-4">
@@ -250,6 +280,7 @@ const layout = ref<'grid' | 'masonry'>('grid')
 const search = ref('')
 const heroQuery = ref('')
 const debouncedSearch = ref('')
+const { stuck, sentinel } = useStickyToolbar()
 const lightbox = reactive({ open: false, index: 0 })
 
 let timer: ReturnType<typeof setTimeout> | null = null

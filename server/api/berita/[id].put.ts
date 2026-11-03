@@ -5,6 +5,7 @@ import { slugify } from '../../utils/slug'
 import { excerptFromHtml } from '#shared/utils/excerpt'
 import { canPublish, isPenulis, requireUser, sameBidang, userBidang } from '../../utils/auth'
 import { logActivity } from '../../utils/activity-log'
+import bcrypt from 'bcryptjs'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -16,9 +17,20 @@ export default defineEventHandler(async (event) => {
   }
   const db = useDb()
   const penulis = isPenulis(user)
+  const [existing] = await db
+    .select({
+      authorId: berita.authorId,
+      bidang: berita.bidang,
+      status: berita.status,
+      visibility: berita.visibility,
+      passwordHash: berita.passwordHash,
+    })
+    .from(berita)
+    .where(eq(berita.id, id))
+    .limit(1)
+  if (!existing) throw createError({ statusCode: 404, statusMessage: 'Berita not found' })
+
   if (penulis) {
-    const [existing] = await db.select({ authorId: berita.authorId, bidang: berita.bidang, status: berita.status }).from(berita).where(eq(berita.id, id)).limit(1)
-    if (!existing) throw createError({ statusCode: 404, statusMessage: 'Berita not found' })
     const bidang = userBidang(user)
     if (!bidang || (existing.bidang && !sameBidang(existing.bidang, bidang) && existing.authorId !== user.id)) {
       throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
@@ -26,7 +38,7 @@ export default defineEventHandler(async (event) => {
     if (body.status === 'published' || (body.status && body.status !== 'draft' && body.status !== 'pending')) {
       throw createError({ statusCode: 403, statusMessage: 'Penulis tidak dapat mempublish' })
     }
-    if (body.isHeadline || body.breakingNews) {
+    if (body.isHeadline || body.breakingNews || body.isBreaking) {
       throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
     }
   } else if (body.status === 'published' && !canPublish(user)) {
@@ -34,6 +46,18 @@ export default defineEventHandler(async (event) => {
   }
   const slug = body.slug || slugify(body.title)
   const status = penulis ? (body.status === 'draft' ? 'draft' : 'pending') : (body.status || 'draft')
+
+  // Proteksi password: kosongkan hash bila visibility bukan 'password';
+  // pertahankan hash lama bila field password dikosongkan saat edit.
+  const visibility = body.visibility || 'public'
+  let passwordHash: string | null = existing.passwordHash
+  if (visibility === 'password') {
+    if (body.password) passwordHash = await bcrypt.hash(String(body.password), 10)
+    if (!passwordHash) throw createError({ statusCode: 400, statusMessage: 'Password wajib diisi untuk visibilitas password' })
+  } else {
+    passwordHash = null
+  }
+
   const [row] = await db
     .update(berita)
     .set({
@@ -49,14 +73,15 @@ export default defineEventHandler(async (event) => {
       tags: body.tags || null,
       isHeadline: !!body.isHeadline,
       allowComments: body.allowComments === undefined ? true : !!body.allowComments,
-      visibility: body.visibility || 'public',
+      visibility,
+      passwordHash,
       template: body.template || 'default',
       source: body.source || null,
       seoTitle: body.seoTitle || null,
       seoDescription: body.seoDescription || null,
       focusKeyword: body.focusKeyword || null,
       scheduledAt: body.scheduledAt || null,
-      breakingNews: !!body.breakingNews,
+      breakingNews: !!(body.breakingNews ?? body.isBreaking),
       updatedAt: new Date().toISOString(),
     })
     .where(eq(berita.id, id))
@@ -114,5 +139,6 @@ export default defineEventHandler(async (event) => {
     entityType: 'berita',
     entityId: id,
   })
-  return row
+  const { passwordHash: _passwordHash, ...safeRow } = row
+  return { ...safeRow, hasPassword: !!passwordHash }
 })

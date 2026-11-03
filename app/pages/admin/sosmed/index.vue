@@ -18,6 +18,41 @@
     <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
     <p v-if="success" class="text-sm text-emerald-600">{{ success }}</p>
     <p v-if="testResult" class="text-sm text-blue-600">{{ testResult }}</p>
+    <p v-if="driveMsg" class="text-sm" :class="driveMsgOk ? 'text-emerald-600' : 'text-amber-600'">{{ driveMsg }}</p>
+
+    <!-- Google Drive integration -->
+    <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-50 text-amber-600 dark:bg-amber-500/15 shrink-0">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-[14px] font-semibold">Google Drive (Penyimpanan File)</h2>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" :class="driveStatus?.connected ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'">
+                {{ driveStatus?.connected ? 'Connected' : 'Not Connected' }}
+              </span>
+            </div>
+            <p class="text-[12px] text-[var(--text-muted)] mt-0.5">
+              Sumber: {{ driveSourceLabel }}<span v-if="driveStatus?.connectedAt"> · Terhubung: {{ driveStatus.connectedAt }}</span>
+              <span v-else> · Upload & galeri membutuhkan koneksi ini.</span>
+            </p>
+          </div>
+        </div>
+        <div v-if="canManageDrive" class="flex items-center gap-2 shrink-0">
+          <button type="button" class="h-9 px-4 rounded-xl bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700" @click="connectDrive">
+            {{ driveStatus?.connected ? 'Hubungkan Ulang' : 'Hubungkan' }}
+          </button>
+          <button v-if="driveStatus?.connected && driveStatus?.hasDbToken" type="button" class="h-9 px-3 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[13px] font-medium hover:bg-red-100" :disabled="driveBusy" @click="disconnectDrive">
+            {{ driveBusy ? '...' : 'Putuskan' }}
+          </button>
+        </div>
+      </div>
+      <p class="text-[11.5px] text-[var(--text-muted)] mt-3">
+        Token tersimpan otomatis di database saat Anda menghubungkan akun — tidak perlu edit <code>.env</code> manual atau restart server. Jika koneksi kadaluarsa, cukup klik Hubungkan Ulang.
+      </p>
+    </div>
 
     <!-- Status cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -387,12 +422,60 @@ const error = ref('')
 const success = ref('')
 
 const { data: settingsData } = await useFetch<any>('/api/settings')
+const { data: me } = await useFetch<any>('/api/auth/me')
+const canManageDrive = computed(() => ['superadmin', 'admin'].includes((me.value as any)?.user?.role))
+const { data: driveStatus, refresh: refreshDrive } = await useFetch<any>('/api/admin/drive/status')
 const { data: igPreview, refresh: refreshIg } = await useFetch<any>('/api/social/instagram')
 const { data: ytPreview, refresh: refreshYt } = await useFetch<any>('/api/social/youtube')
 const { data: fbPreview, refresh: refreshFb } = await useFetch<any>('/api/social/facebook')
 
 const testResult = ref('')
 const testing = ref(false)
+
+const route = useRoute()
+const driveBusy = ref(false)
+const driveMsg = ref('')
+const driveMsgOk = ref(true)
+const driveSourceLabel = computed(() => {
+  const s = driveStatus.value?.source
+  if (s === 'db') return 'database'
+  if (s === 'env') return '.env (fallback)'
+  if (s === 'service-account') return 'service account'
+  return '—'
+})
+
+function connectDrive() {
+  window.location.href = '/api/auth/google-drive'
+}
+
+async function disconnectDrive() {
+  driveBusy.value = true
+  driveMsg.value = ''
+  try {
+    await $fetch('/api/admin/drive/disconnect', { method: 'POST' })
+    await refreshDrive()
+    driveMsgOk.value = true
+    driveMsg.value = 'Koneksi Google Drive (database) diputus.'
+  } catch (e: any) {
+    driveMsgOk.value = false
+    driveMsg.value = e?.data?.statusMessage || e?.message || 'Gagal memutuskan koneksi'
+  } finally {
+    driveBusy.value = false
+  }
+}
+
+if (route.query.drive === 'connected') {
+  driveMsgOk.value = true
+  driveMsg.value = 'Google Drive berhasil terhubung. Token tersimpan otomatis.'
+  refreshDrive()
+} else if (route.query.drive === 'connected_no_refresh') {
+  driveMsgOk.value = false
+  driveMsg.value = 'Terhubung, tetapi Google tidak mengembalikan refresh token baru. Token lama tetap dipakai.'
+  refreshDrive()
+} else if (route.query.drive) {
+  driveMsgOk.value = false
+  driveMsg.value = `Koneksi Drive dibatalkan: ${route.query.drive}`
+}
 
 async function testConnection(platform: string) {
   testing.value = true

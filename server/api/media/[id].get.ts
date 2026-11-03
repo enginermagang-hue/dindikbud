@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   if (!id) throw createError({ statusCode: 400, statusMessage: 'File id required' })
   const download = getQuery(event).download === '1'
 
-  const drive = getDriveClient()
+  const drive = await getDriveClient()
 
   let name = ''
   let mime = 'application/octet-stream'

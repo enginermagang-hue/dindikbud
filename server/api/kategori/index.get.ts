@@ -18,6 +18,8 @@ export default defineEventHandler(async () => {
       createdAt: kategori.createdAt,
       updatedAt: kategori.updatedAt,
       count: sql<number>`(SELECT COUNT(*) FROM berita WHERE berita.category_id = kategori.id)`,
+      // Jumlah yang benar-benar tampil di publik (admin tetap memakai `count`).
+      publishedCount: sql<number>`(SELECT COUNT(*) FROM berita WHERE berita.category_id = kategori.id AND berita.status = 'published' AND berita.visibility <> 'private')`,
     })
     .from(kategori)
     .orderBy(asc(kategori.order), asc(kategori.id))

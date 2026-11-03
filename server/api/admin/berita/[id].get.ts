@@ -33,5 +33,6 @@ export default defineEventHandler(async (event) => {
     })
     .from(beritaGaleri)
     .where(eq(beritaGaleri.beritaId, id))
-  return { ...row, categoryIds: detail.map(d => d.kategoriId), attachments: lampiran, gallery: galeri }
+  const { passwordHash, ...safe } = row
+  return { ...safe, hasPassword: !!passwordHash, categoryIds: detail.map(d => d.kategoriId), attachments: lampiran, gallery: galeri }
 })

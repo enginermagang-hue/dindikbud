@@ -91,7 +91,7 @@ const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=A
 const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&limit=4')
 
 const announcements = computed(() =>
-  (pengumumanData.value || []).filter((r: any) => r.tampilHomepage !== false).slice(0, 4)
+  (pengumumanData.value || []).filter((r: any) => !r.hidePublic && r.tampilHomepage !== false).slice(0, 4)
 )
 const agendaItems = computed(() => (agendaData.value || []).slice(0, 4))
 

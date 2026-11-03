@@ -1,76 +1,110 @@
 <template>
-  <section class="mt-12 pt-8 border-t border-gray-200 dark:border-neutral-800">
-    <h2 class="text-2xl font-bold mb-6">{{ $t('comments.title') }}</h2>
+  <section class="mt-10 pt-8 border-t border-slate-200">
+    <h2 class="font-display font-black text-[20px] text-[#0F172A]">
+      {{ $t('comments.title') }}
+      <span v-if="total" class="text-slate-400 font-bold text-[15px]">({{ total }})</span>
+    </h2>
 
-    <p v-if="!allowComments" class="text-gray-500 text-sm">
+    <p v-if="!allowComments" class="mt-3 text-slate-500 text-[13px]">
       {{ $t('comments.disabled') }}
     </p>
 
     <template v-else>
       <!-- Form komentar -->
       <form
-        v-if="showForm"
+        ref="formEl"
         @submit.prevent="submitComment"
-        class="space-y-3 mb-8"
+        class="mt-5 rounded-[16px] bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3 no-print"
       >
+        <div
+          v-if="replyTarget"
+          class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[12px]"
+        >
+          <span class="text-slate-600">
+            {{ $t('comments.form.replyingTo', { name: replyTarget.authorName }) }}
+          </span>
+          <button type="button" class="font-bold text-blue-600 hover:text-blue-800 shrink-0" @click="replyTarget = null">
+            {{ $t('comments.form.cancel') }}
+          </button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-600 mb-1">{{ $t('comments.form.name') }} *</label>
+            <label class="block text-[12px] font-bold text-slate-600 mb-1">{{ $t('comments.form.name') }} *</label>
             <input
               v-model="form.name"
               type="text"
               required
               minlength="3"
-              class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-blue-500 dark:bg-neutral-800 dark:border-neutral-700 dark:text-gray-200"
+              autocomplete="name"
+              placeholder="Nama lengkap"
+              class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
             />
           </div>
           <div>
-            <label class="block text-xs text-gray-600 mb-1">{{ $t('comments.form.email') }}</label>
+            <label class="block text-[12px] font-bold text-slate-600 mb-1">{{ $t('comments.form.email') }}</label>
             <input
               v-model="form.email"
               type="email"
-              class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-blue-500 dark:bg-neutral-800 dark:border-neutral-700 dark:text-gray-200"
+              autocomplete="email"
+              placeholder="email@contoh.com"
+              class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
             />
           </div>
         </div>
         <div>
-          <label class="block text-xs text-gray-600 mb-1">{{ $t('comments.form.comment') }} *</label>
+          <label class="block text-[12px] font-bold text-slate-600 mb-1">{{ $t('comments.form.comment') }} *</label>
           <textarea
+            ref="contentEl"
             v-model="form.content"
             required
             minlength="5"
             rows="3"
-            class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm outline-none focus:border-blue-500 dark:bg-neutral-800 dark:border-neutral-700 dark:text-gray-200 resize-y"
+            placeholder="Tulis komentar Anda..."
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition resize-y"
           ></textarea>
         </div>
-        <div class="flex items-center gap-2">
-          <input
-            id="remember"
-            type="checkbox"
-            v-model="form.saveInfo"
-            class="rounded border-gray-300 text-blue-600 focus:ring-blue-600"
-          />
-          <label for="remember" class="text-xs text-gray-600 cursor-pointer">
-            {{ $t('comments.form.saveInfo') }}
+        <!-- Honeypot anti-bot: disembunyikan dari manusia, diisi oleh bot. -->
+        <input
+          v-model="form.website"
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="absolute -left-[9999px] top-auto w-px h-px opacity-0"
+        />
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input
+              id="remember-comment"
+              type="checkbox"
+              v-model="form.saveInfo"
+              class="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+            />
+            <span class="text-[12px] text-slate-500">{{ $t('comments.form.saveInfo') }}</span>
           </label>
+          <button
+            type="submit"
+            :disabled="submitting"
+            class="ml-auto h-10 px-5 rounded-full bg-blue-600 text-white text-[13px] font-bold hover:bg-blue-700 disabled:opacity-50 transition"
+          >
+            {{ submitting ? $t('common.loading') : $t('comments.form.submit') }}
+          </button>
         </div>
-        <button
-          type="submit"
-          :disabled="loading"
-          class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition"
-        >
-          {{ loading ? $t('common.loading') : $t('comments.form.submit') }}
-        </button>
-        <p v-if="error" class="text-sm text-red-600 mt-2">{{ error }}</p>
+        <p v-if="error" class="text-[12.5px] text-red-600">{{ error }}</p>
+        <p v-if="success" class="text-[12.5px] text-emerald-600">{{ success }}</p>
       </form>
 
       <!-- List komentar -->
-      <div v-if="pending" class="text-gray-500 text-sm">{{ $t('common.loading') }}</div>
+      <div v-if="pending" class="mt-6 space-y-3">
+        <div class="h-16 rounded-2xl bg-slate-100 animate-pulse"></div>
+        <div class="h-16 rounded-2xl bg-slate-100 animate-pulse"></div>
+      </div>
 
-      <div v-else>
+      <div v-else class="mt-6">
         <div
           v-if="!comments.length"
-          class="text-gray-500 text-sm py-6 text-center border border-dashed border-gray-200 dark:border-neutral-700 rounded-lg"
+          class="text-slate-500 text-[13px] py-6 text-center border border-dashed border-slate-200 rounded-2xl"
         >
           {{ $t('comments.noComments') }}
         </div>
@@ -79,47 +113,52 @@
           <li
             v-for="c in comments"
             :key="c.id"
-            class="border-b border-gray-200 dark:border-neutral-800 pb-3"
+            class="rounded-[16px] border border-slate-200 bg-white p-4"
           >
             <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-neutral-700 flex items-center justify-center shrink-0 text-xs font-bold text-gray-600">
-                {{ c.authorName?.[0]?.toUpperCase() || '?' }}
+              <div
+                class="w-9 h-9 rounded-full grid place-items-center shrink-0 text-[12px] font-black"
+                :class="c.isAdmin ? 'bg-[#0F172A] text-white' : 'bg-gradient-to-br from-slate-200 to-slate-300 text-slate-600'"
+              >
+                {{ (c.authorName || '?').trim().charAt(0).toUpperCase() }}
               </div>
               <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                  <span class="font-medium text-gray-700 dark:text-gray-300">{{ c.authorName }}</span>
-                  <span>{{ formatDate(c.createdAt) }}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-[13px] text-[#0F172A]">{{ c.authorName }}</span>
+                  <span v-if="c.isAdmin" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-black tracking-wide">ADMIN</span>
+                  <span class="text-[11px] text-slate-400">• {{ formatDate(c.createdAt) }}</span>
                 </div>
-                <p class="mt-1 text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words">
+                <p class="mt-1 text-[13.5px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
                   {{ c.content }}
                 </p>
                 <button
                   type="button"
                   @click="replyTo(c)"
-                  class="mt-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
+                  class="mt-1.5 text-[12px] text-blue-600 hover:text-blue-800 font-semibold"
                 >
                   {{ $t('comments.form.reply') }}
                 </button>
 
-                <!-- Reply nested -->
-                <div
-                  v-if="c.replies && c.replies.length"
-                  class="ml-6 mt-2 space-y-2"
-                >
+                <!-- Balasan -->
+                <div v-if="c.replies && c.replies.length" class="mt-3 space-y-2.5">
                   <div
                     v-for="r in c.replies"
                     :key="r.id"
-                    class="flex items-start gap-2"
+                    class="flex items-start gap-2.5 ml-2 sm:ml-4 pl-3 border-l-2 border-blue-200"
                   >
-                    <div class="w-6 h-6 rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center shrink-0 text-xs font-bold text-gray-500">
-                      {{ r.authorName?.[0]?.toUpperCase() || '?' }}
+                    <div
+                      class="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[11px] font-black"
+                      :class="r.isAdmin ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-500'"
+                    >
+                      {{ (r.authorName || '?').trim().charAt(0).toUpperCase() }}
                     </div>
                     <div class="flex-1 min-w-0">
-                      <div class="flex items-center gap-2 text-xs text-gray-500">
-                        <span class="font-medium text-gray-600 dark:text-gray-400">{{ r.authorName }}</span>
-                        <span>{{ formatDate(r.createdAt) }}</span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-bold text-[12.5px] text-[#0F172A]">{{ r.authorName }}</span>
+                        <span v-if="r.isAdmin" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-black tracking-wide">ADMIN</span>
+                        <span class="text-[11px] text-slate-400">• {{ formatDate(r.createdAt) }}</span>
                       </div>
-                      <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap break-words">
+                      <p class="mt-0.5 text-[13px] leading-relaxed text-slate-600 whitespace-pre-wrap break-words">
                         {{ r.content }}
                       </p>
                     </div>
@@ -140,10 +179,10 @@ interface Comment {
   beritaId: number
   parentId: number | null
   authorName: string
-  authorEmail: string | null
   content: string
   status: string
   createdAt: string
+  isAdmin?: boolean
   replies?: Comment[]
 }
 
@@ -163,84 +202,98 @@ const form = reactive({
   name: '',
   email: '',
   content: '',
+  website: '',
   saveInfo: false,
 })
 
-const loading = ref(false)
+const submitting = ref(false)
 const error = ref('')
-const pending = ref(false)
-const showForm = ref(true)
+const success = ref('')
+const replyTarget = ref<Comment | null>(null)
+const formEl = ref<HTMLFormElement | null>(null)
+const contentEl = ref<HTMLTextAreaElement | null>(null)
+const formStartedAt = ref(0)
 
-const { data, pending: fetchPending, refresh } = await useFetch<{
+const { data, pending, refresh } = await useFetch<{
   comments: Comment[]
   allowComments: boolean
+  total: number
 }>('/api/berita/' + (props.slug || props.beritaId) + '/komentar')
 
 const comments = computed(() => data.value?.comments || [])
+const total = computed(() => data.value?.total ?? comments.value.length)
 const allowComments = computed(() => data.value?.allowComments ?? props.allowComments)
-
-pending.value = fetchPending.value
 
 // Restore saved info from localStorage
 onMounted(() => {
-  const saved = localStorage.getItem('comment_info')
-  if (saved) {
-    try {
+  formStartedAt.value = Date.now()
+  try {
+    const saved = localStorage.getItem('comment_info')
+    if (saved) {
       const info = JSON.parse(saved)
       form.name = info.name || ''
       form.email = info.email || ''
-    } catch {}
-  }
+    }
+  } catch {}
 })
 
 function formatDate(input: string) {
   if (!input) return ''
   const d = new Date(input)
+  if (Number.isNaN(d.getTime())) return String(input)
   return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-let replyParent: Comment | null = null
-let replyContent = ''
-
 function replyTo(c: Comment) {
-  replyParent = c
-  replyContent = ''
+  replyTarget.value = c
+  success.value = ''
+  error.value = ''
+  nextTick(() => {
+    formEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    contentEl.value?.focus()
+  })
 }
 
 async function submitComment() {
-  if (!form.name.trim() || !form.content.trim()) return
+  if (!form.name.trim() || !form.content.trim() || submitting.value) return
 
-  loading.value = true
+  submitting.value = true
   error.value = ''
+  success.value = ''
 
-  // Save info if checkbox checked
   if (form.saveInfo) {
-    localStorage.setItem('comment_info', JSON.stringify({ name: form.name, email: form.email }))
+    try {
+      localStorage.setItem('comment_info', JSON.stringify({ name: form.name, email: form.email }))
+    } catch {}
   }
 
   try {
-    await $fetch('/api/berita/' + (props.slug || props.beritaId) + '/komentar', {
+    const res = await $fetch<any>('/api/berita/' + (props.slug || props.beritaId) + '/komentar', {
       method: 'POST',
       body: {
         authorName: form.name.trim(),
         authorEmail: form.email.trim() || undefined,
         content: form.content.trim(),
-        parentId: replyParent?.id,
+        parentId: replyTarget.value?.id,
+        website: form.website || undefined,
+        formStartedAt: formStartedAt.value || undefined,
       },
     })
     form.content = ''
-    if (!replyParent) {
+    form.website = ''
+    if (!replyTarget.value) {
       form.name = ''
       form.email = ''
     }
-    replyParent = null
-    replyContent = ''
+    replyTarget.value = null
+    formStartedAt.value = Date.now()
     emit('new-comment')
     await refresh()
+    if (res?.skipped) success.value = 'Komentar berhasil dikirim'
   } catch (e: any) {
     error.value = e?.data?.statusMessage || e?.message || 'Gagal mengirim komentar'
   } finally {
-    loading.value = false
+    submitting.value = false
   }
 }
 </script>
