@@ -2,7 +2,7 @@ import { useDb } from './db'
 import { activityLogs } from '../db/schema'
 
 export const ACTIVITY_AKSI = ['login', 'logout', 'create', 'update', 'delete', 'publish', 'lainnya'] as const
-export const ACTIVITY_MODUL = ['berita', 'galeri', 'layanan', 'pengumuman', 'agenda', 'unduhan', 'komentar', 'pengguna', 'pengaturan', 'auth', 'sistem'] as const
+export const ACTIVITY_MODUL = ['berita', 'galeri', 'layanan', 'pengumuman', 'agenda', 'unduhan', 'komentar', 'ppid', 'pengguna', 'pengaturan', 'auth', 'sistem'] as const
 
 export interface LogActivityInput {
   userId?: number | null

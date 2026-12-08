@@ -272,6 +272,10 @@ const groups = [
         { to: '/admin/layanan/ajuan', label: 'Permohonan Layanan' },
         { to: '/admin/layanan/ulasan', label: 'Ulasan Layanan', badge: ulasanPendingCount || undefined },
       ] },
+      { to: '/admin/ppid', label: 'PPID', roles: ['superadmin', 'admin', 'editor'], icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>', children: [
+        { to: '/admin/ppid', label: 'Daftar Informasi' },
+        { to: '/admin/ppid/permohonan', label: 'Permohonan PPID' },
+      ] },
       { to: '/admin/slider', label: 'Slider & Banner', roles: ['superadmin', 'admin', 'editor'], icon: '<rect x="2" y="5" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
       { to: '/admin/galeri', label: 'Galeri', roles: ['superadmin', 'admin', 'editor', 'penulis'], icon: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L7 21"/>' },
       { to: '/admin/agenda', label: 'Agenda', roles: ['superadmin', 'admin', 'editor'], icon: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>' },

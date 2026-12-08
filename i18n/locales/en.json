@@ -46,6 +46,28 @@
     "sidebarTitle": "Announcements",
     "viewAll": "View All"
   },
+  "ppid": {
+    "subtitle": "Public Information Service of the Education and Culture Office of East Nusa Tenggara.",
+    "ajukan": "Submit Request",
+    "cekTiket": "Check Ticket Status",
+    "layananPermohonan": "Public Information Request",
+    "layananPengaduan": "Report / Complaint",
+    "layananBantuan": "Education Assistance Information",
+    "dipTitle": "List of Public Information",
+    "kategoriBerkala": "Periodic Information",
+    "kategoriSertaMerta": "Immediate Information",
+    "kategoriSetiapSaat": "Information Available Anytime",
+    "kategoriPengadaan": "Goods and Services Procurement",
+    "statistikTitle": "Service Statistics",
+    "totalPermohonan": "Total Requests",
+    "rataWaktu": "Average Completion Time",
+    "trenBulanan": "Monthly Request Trend",
+    "kontakTitle": "Contact Us",
+    "faqTitle": "Frequently Asked",
+    "download": "Download",
+    "view": "View",
+    "empty": "No documents in this category yet."
+  },
   "header": {
     "follow": "Follow Us",
     "searchPlaceholder": "Search news, services, or information...",

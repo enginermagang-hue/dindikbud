@@ -90,67 +90,6 @@
           </div>
         </div>
 
-        <!-- Gambar Utama / Thumbnail -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-          <h3 class="font-semibold text-[14px] mb-4 flex items-center gap-2">
-            <svg class="w-4 h-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-            Gambar Utama / Thumbnail
-          </h3>
-          <div v-if="coverPreview" class="mb-3 relative">
-            <img :src="coverPreview" alt="cover" class="w-full h-48 object-cover rounded-lg border border-slate-200" />
-            <button type="button" class="absolute top-2 right-2 px-2 py-1 rounded-md bg-red-500 text-white text-[11px] font-medium hover:bg-red-600" @click="removeCover">Hapus</button>
-          </div>
-          <div id="cover-upload" data-hs-file-upload='{ "url": "/api/upload", "paramName": "file", "acceptedFiles": "image/*", "maxFiles": 1, "maxFilesize": 2, "singleton": true }' class="mt-2">
-            <div data-hs-file-upload-preview class="hidden">
-              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                <div class="mb-1 flex justify-between items-center">
-                  <div class="flex items-center gap-x-3">
-                    <span class="size-10 flex justify-center items-center bg-white border border-slate-200 text-slate-500 rounded-lg">
-                      <img class="rounded-lg hidden" src="data:," alt="" data-dz-thumbnail />
-                    </span>
-                    <div>
-                      <p class="text-sm font-medium text-slate-800">
-                        <span class="truncate inline-block max-w-75 align-bottom" data-hs-file-upload-file-name></span>.<span data-hs-file-upload-file-ext></span>
-                      </p>
-                      <p class="text-xs text-slate-500" data-hs-file-upload-file-size data-hs-file-upload-file-success></p>
-                    </div>
-                  </div>
-                  <button type="button" class="text-slate-400 hover:text-red-500 focus:outline-hidden" data-hs-file-upload-remove>
-                    <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
-                  </button>
-                </div>
-                <div class="flex items-center gap-x-3 whitespace-nowrap">
-                  <div class="flex w-full h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-hs-file-upload-progress-bar>
-                    <div class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition-all duration-500 hs-file-upload-complete:bg-emerald-500" style="width: 0" data-hs-file-upload-progress-bar-pane></div>
-                  </div>
-                  <div class="w-10 text-end">
-                    <span class="text-sm text-slate-700"><span data-hs-file-upload-progress-bar-value>0</span>%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="cursor-pointer p-10 flex justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
-              <div class="text-center">
-                <svg class="shrink-0 w-12 h-12 text-slate-400 mx-auto" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
-                <div class="mt-3 text-sm text-slate-600">
-                  <span class="font-medium text-blue-600">Seret gambar ke sini</span> atau klik untuk upload
-                </div>
-                <p class="mt-1 text-xs text-slate-400">Rekomendasi: 1200&ndash;630px, JPG/PNG max 2MB, rasio 16:9</p>
-              </div>
-            </div>
-            <div class="mt-3 space-y-2 empty:mt-0" data-hs-file-upload-previews></div>
-            <p v-if="coverError" class="mt-2 text-xs text-red-500">{{ coverError }}</p>
-          </div>
-          <label class="mt-4 flex items-center gap-2 text-[12.5px] text-slate-600">
-            <input type="checkbox" v-model="form.coverIsSlider" class="rounded" />
-            Jadikan gambar utama tampil di slider homepage
-          </label>
-        </div>
-
         <!-- Editor -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
@@ -316,6 +255,7 @@
       <!-- ============ RIGHT COLUMN ============ -->
       <div class="xl:w-[360px] shrink-0">
         <div class="sticky top-[80px] space-y-4">
+
           <!-- Publikasi -->
           <div class="bg-white rounded-xl border border-blue-200 shadow-sm overflow-hidden">
             <div class="p-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center gap-2">
@@ -398,6 +338,68 @@
                 Ajukan Review
               </button>
             </div>
+          </div>
+
+
+          <!-- Gambar Utama / Thumbnail -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <h3 class="font-semibold text-[13px] mb-3 flex items-center gap-2">
+              <svg class="w-[14px] h-[14px] text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+              Gambar Utama / Thumbnail
+            </h3>
+            <div v-if="coverPreview" class="mb-3 relative">
+              <img :src="coverPreview" alt="cover" class="w-full h-40 object-cover rounded-lg border border-slate-200" @error="onCoverImgError" />
+              <button type="button" class="absolute top-2 right-2 px-2 py-1 rounded-md bg-red-500 text-white text-[11px] font-medium hover:bg-red-600" @click="removeCover">Hapus</button>
+            </div>
+            <div id="cover-upload" data-hs-file-upload='{ "url": "/api/upload", "paramName": "file", "acceptedFiles": "image/*", "maxFiles": 1, "maxFilesize": 2, "singleton": true }' class="mt-2">
+              <div data-hs-file-upload-preview class="hidden">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <div class="mb-1 flex justify-between items-center">
+                    <div class="flex items-center gap-x-3">
+                      <span class="size-10 flex justify-center items-center bg-white border border-slate-200 text-slate-500 rounded-lg">
+                        <img class="rounded-lg hidden" src="data:," alt="" data-dz-thumbnail />
+                      </span>
+                      <div>
+                        <p class="text-sm font-medium text-slate-800">
+                          <span class="truncate inline-block max-w-75 align-bottom" data-hs-file-upload-file-name></span>.<span data-hs-file-upload-file-ext></span>
+                        </p>
+                        <p class="text-xs text-slate-500" data-hs-file-upload-file-size data-hs-file-upload-file-success></p>
+                      </div>
+                    </div>
+                    <button type="button" class="text-slate-400 hover:text-red-500 focus:outline-hidden" data-hs-file-upload-remove>
+                      <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-x-3 whitespace-nowrap">
+                    <div class="flex w-full h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-hs-file-upload-progress-bar>
+                      <div class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition-all duration-500 hs-file-upload-complete:bg-emerald-500" style="width: 0" data-hs-file-upload-progress-bar-pane></div>
+                    </div>
+                    <div class="w-10 text-end">
+                      <span class="text-sm text-slate-700"><span data-hs-file-upload-progress-bar-value>0</span>%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="cursor-pointer p-6 flex justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
+                <div class="text-center">
+                  <svg class="shrink-0 w-10 h-10 text-slate-400 mx-auto" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+                  <div class="mt-2 text-sm text-slate-600">
+                    <span class="font-medium text-blue-600">Klik atau seret gambar</span>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-400">atau tempel (Ctrl+V) gambar di sini</p>
+                </div>
+              </div>
+              <div class="mt-3 space-y-2 empty:mt-0" data-hs-file-upload-previews></div>
+              <p v-if="coverError" class="mt-2 text-xs text-red-500">{{ coverError }}</p>
+            </div>
+            <label class="mt-3 flex items-center gap-2 text-[12px] text-slate-600">
+              <input type="checkbox" v-model="form.coverIsSlider" class="rounded" />
+              Tampilkan di slider homepage
+            </label>
           </div>
 
           <!-- Kategori Detail -->
@@ -1024,14 +1026,82 @@ function insertImageBlock() {
   editorInstance.chain().focus().setImage({ src: url }).run()
 }
 
-async function removeCover() {
+// --- Preview gambar utama: render lokal instan, lalu URL permanen setelah upload ---
+let coverObjectUrl: string | null = null
+
+function revokeCoverObjectUrl() {
+  if (coverObjectUrl) {
+    try { URL.revokeObjectURL(coverObjectUrl) } catch (e) {}
+    coverObjectUrl = null
+  }
+}
+
+function setCoverPreviewFromFile(file: File) {
+  revokeCoverObjectUrl()
+  try {
+    coverObjectUrl = URL.createObjectURL(file)
+    coverPreview.value = coverObjectUrl
+    coverError.value = ''
+  } catch (e) {}
+}
+
+const MAX_COVER_MB = 2
+
+function parseUploadResponse(res: any) {
+  try { return typeof res === 'string' ? JSON.parse(res) : res } catch (e) { return null }
+}
+
+function applyCoverResult(r: any) {
+  if (!r?.id) return
+  form.coverImageId = r.id
+  coverPreview.value = r.imageLink || r.thumbnail || `/api/media/${r.id}`
+  revokeCoverObjectUrl()
+  coverError.value = ''
+}
+
+async function uploadCoverFile(file: File) {
+  if (file.size > MAX_COVER_MB * 1024 * 1024) {
+    coverError.value = `Gambar melebihi batas ${MAX_COVER_MB}MB`
+    return
+  }
+  setCoverPreviewFromFile(file)
+  startUpload()
+  try {
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await fetch('/api/upload', { method: 'POST', body: fd, credentials: 'include' })
+    if (!res.ok) throw new Error(`Upload gagal (${res.status})`)
+    applyCoverResult(await res.json())
+  } catch (e: any) {
+    coverError.value = e?.message || 'Upload gagal'
+  } finally {
+    finishUpload()
+  }
+}
+
+// Tempel gambar (Ctrl+V) dari clipboard ke area Gambar Utama
+function onDocumentPaste(e: ClipboardEvent) {
+  const items = Array.from(e.clipboardData?.items || [])
+  const imgItem = items.find((it) => it.kind === 'file' && it.type.startsWith('image/'))
+  if (!imgItem) return
+  const file = imgItem.getAsFile()
+  if (!file) return
+  e.preventDefault()
+  uploadCoverFile(file)
+}
+
+function onCoverImgError() {
+  if (form.coverImageId) {
+    coverError.value = 'Preview gagal dimuat. Coba unggah ulang.'
+  }
+}
+
+function removeCover() {
   form.coverImageId = null
+  revokeCoverObjectUrl()
   coverPreview.value = ''
   coverError.value = ''
-  try {
-    getCoverInstance()?.destroy?.()
-    getAttachmentInstance()?.destroy?.()
-  } catch (e) {}
+  try { getCoverInstance()?.dropzone?.removeAllFiles?.(true) } catch (e) {}
 }
 
 function getCoverInstance() {
@@ -1040,20 +1110,40 @@ function getCoverInstance() {
   return col.find((c: any) => c?.element?.el === el)?.element
 }
 
+// Pasang listener Dropzone cover sekali saat instance tersedia:
+// addedfile -> preview lokal instan; success -> simpan ID; error -> pesan.
+let coverListenersBound = false
+function bindCoverListeners() {
+  if (coverListenersBound) return
+  const cDz = getCoverInstance()?.dropzone
+  if (!cDz) return
+  coverListenersBound = true
+  cDz.on('addedfile', (file: any) => {
+    if (file) setCoverPreviewFromFile(file)
+  })
+  cDz.on('success', (file: any) => {
+    applyCoverResult(parseUploadResponse(file?.xhr?.response))
+  })
+  cDz.on('error', (file: any, msg: any) => {
+    coverError.value = (typeof msg === 'string' && msg) || file?.error || 'Upload gagal'
+    if (!form.coverImageId) {
+      revokeCoverObjectUrl()
+      coverPreview.value = ''
+    }
+    try { cDz.removeFile(file) } catch (e) {}
+  })
+}
+
 onMounted(() => {
+  document.addEventListener('paste', onDocumentPaste)
   const poll = setInterval(() => {
+    bindCoverListeners()
     const cInst = getCoverInstance()
     const cDz = cInst?.dropzone
     if (cDz && cDz.files.length) {
       const f = cDz.files[0]
       if (f.status === 'success' && f.xhr && f.xhr.status === 200 && !form.coverImageId) {
-        try {
-          const res = f.xhr.response
-          const r = typeof res === 'string' ? JSON.parse(res) : res
-          form.coverImageId = r.id
-          coverPreview.value = r.imageLink || r.thumbnail
-          coverError.value = ''
-        } catch (e) { console.error('cover parse', e) }
+        applyCoverResult(parseUploadResponse(f.xhr.response))
       }
       if (f.status === 'error') {
         coverError.value = f.error || 'Upload gagal'
@@ -1126,6 +1216,8 @@ watch(galeriOpen, async (open) => {
 
 onUnmounted(() => {
   if (autoFillTimer) clearTimeout(autoFillTimer)
+  document.removeEventListener('paste', onDocumentPaste)
+  revokeCoverObjectUrl()
   try {
     getCoverInstance()?.destroy?.()
     getAttachmentInstance()?.destroy?.()

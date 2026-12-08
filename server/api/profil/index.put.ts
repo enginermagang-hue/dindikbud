@@ -2,7 +2,7 @@ import { useDb } from '../../utils/db'
 import { profil } from '../../db/schema'
 import { eq, sql } from 'drizzle-orm'
 
-const KEYS = ['visi', 'misi', 'sejarah', 'struktur', 'tugas_fungsi']
+const KEYS = ['visi', 'misi', 'sejarah', 'struktur', 'tugas_fungsi', 'ppid_tentang', 'ppid_kontak']
 
 export default defineEventHandler(async (event) => {
   const session = await getUserSession(event)

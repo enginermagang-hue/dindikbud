@@ -318,6 +318,54 @@ export const faq = sqliteTable('faq', {
   updatedAt: text('updated_at'),
 })
 
+export const ppidDokumen = sqliteTable('ppid_dokumen', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  kategori: text('kategori').notNull(), // berkala | serta-merta | setiap-saat | pengadaan
+  grup: text('grup'), // "RENCANA KERJA", "INFORMASI KEUANGAN", dst
+  subGrup: text('sub_grup'), // unit kerja / label kolom
+  title: text('title').notNull(),
+  description: text('description'),
+  tahun: text('tahun'),
+  driveFileId: text('drive_file_id'),
+  fileName: text('file_name'),
+  mimeType: text('mime_type'),
+  fileSize: integer('file_size'),
+  externalUrl: text('external_url'), // tautan luar bila dokumen bukan di Drive
+  order: integer('order').default(0),
+  status: text('status').notNull().default('published'), // draft | published
+  downloadsCount: integer('downloads_count').notNull().default(0),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const ppidLampiran = sqliteTable('ppid_lampiran', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  ppidDokumenId: integer('ppid_dokumen_id').notNull().references(() => ppidDokumen.id, { onDelete: 'cascade' }),
+  fileId: text('file_id').notNull(),
+  name: text('name'),
+  size: integer('size'),
+  mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
+export const ppidPermohonan = sqliteTable('ppid_permohonan', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  ticketNo: text('ticket_no').notNull().unique(),
+  jenis: text('jenis').notNull().default('permohonan'), // permohonan | pengaduan | bantuan
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone'),
+  identityNo: text('identity_no'),
+  alamat: text('alamat'),
+  rincian: text('rincian').notNull(),
+  tujuan: text('tujuan'),
+  caraPeroleh: text('cara_peroleh'), // salinan digital | cetak | ...
+  status: text('status').notNull().default('baru'), // baru | diproses | selesai | ditolak
+  note: text('note'),
+  createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+})
+
 export const profil = sqliteTable('profil', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   key: text('key').notNull().unique(), // visi, misi, sejarah, struktur, tugas_fungsi

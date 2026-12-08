@@ -46,6 +46,28 @@
     "sidebarTitle": "Pengumuman",
     "viewAll": "Lihat Semua"
   },
+  "ppid": {
+    "subtitle": "Layanan Informasi Publik Dinas Pendidikan dan Kebudayaan Provinsi Nusa Tenggara Timur.",
+    "ajukan": "Ajukan Permohonan",
+    "cekTiket": "Cek Status Tiket",
+    "layananPermohonan": "Permohonan Informasi Publik",
+    "layananPengaduan": "Pelaporan / Pengaduan",
+    "layananBantuan": "Informasi Bantuan Pendidikan",
+    "dipTitle": "Daftar Informasi Publik",
+    "kategoriBerkala": "Informasi Berkala",
+    "kategoriSertaMerta": "Informasi Serta Merta",
+    "kategoriSetiapSaat": "Informasi Setiap Saat",
+    "kategoriPengadaan": "Pengadaan Barang dan Jasa",
+    "statistikTitle": "Statistik Layanan",
+    "totalPermohonan": "Total Permohonan",
+    "rataWaktu": "Rata-rata Waktu Selesai",
+    "trenBulanan": "Tren Permohonan per Bulan",
+    "kontakTitle": "Kontak Kami",
+    "faqTitle": "Pertanyaan Umum",
+    "download": "Unduh",
+    "view": "Lihat",
+    "empty": "Belum ada dokumen pada kategori ini."
+  },
   "header": {
     "follow": "Ikuti Kami",
     "searchPlaceholder": "Cari berita, layanan, atau informasi...",
