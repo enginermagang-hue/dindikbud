@@ -33,19 +33,19 @@
 
     <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm p-4 mb-4">
       <div class="flex flex-col xl:flex-row gap-3">
-        <input v-model="q" placeholder="Cari nama, email, NIP..." class="flex-1 h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-        <select v-model="roleFilter" class="h-10 px-3 rounded-xl border border-slate-200 text-[13px]">
+        <AdminFormInput v-model="q" type="search" placeholder="Cari nama, email, NIP..." aria-label="Cari pengguna" class="flex-1" />
+        <AdminFormSelect v-model="roleFilter" class="w-auto" aria-label="Filter role">
           <option value="">Semua Role</option>
           <option v-for="r in roles" :key="r" :value="r">{{ r }}</option>
-        </select>
-        <select v-model="statusFilter" class="h-10 px-3 rounded-xl border border-slate-200 text-[13px]">
+        </AdminFormSelect>
+        <AdminFormSelect v-model="statusFilter" class="w-auto" aria-label="Filter status">
           <option value="">Semua Status</option>
           <option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
-        </select>
-        <select v-model="bidangFilter" class="h-10 px-3 rounded-xl border border-slate-200 text-[13px]">
+        </AdminFormSelect>
+        <AdminFormSelect v-model="bidangFilter" class="w-auto" aria-label="Filter bidang">
           <option value="">Semua Bidang</option>
           <option v-for="b in bidangs" :key="b" :value="b">{{ b }}</option>
-        </select>
+        </AdminFormSelect>
         <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1">
           <button type="button" @click="view='table'" :class="view==='table'?'bg-white shadow text-blue-600':'text-slate-400'" class="h-8 w-8 rounded-lg flex items-center justify-center">≡</button>
           <button type="button" @click="view='grid'" :class="view==='grid'?'bg-white shadow text-blue-600':'text-slate-400'" class="h-8 w-8 rounded-lg flex items-center justify-center">▦</button>
@@ -126,52 +126,42 @@
       <div class="relative w-full max-w-lg bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <h3 class="text-[16px] font-bold">{{ modal.editing ? 'Ubah Pengguna' : 'Tambah Pengguna' }}</h3>
         <div class="space-y-3">
-          <div>
-            <label class="text-[12px] font-semibold text-slate-500">Nama</label>
-            <input v-model="form.name" type="text" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-          </div>
-          <div v-if="!modal.editing">
-            <label class="text-[12px] font-semibold text-slate-500">Email</label>
-            <input v-model="form.email" type="email" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-          </div>
-          <div>
-            <label class="text-[12px] font-semibold text-slate-500">Password {{ modal.editing ? '(kosongkan bila tidak diubah)' : '' }}</label>
-            <input v-model="form.password" type="password" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-          </div>
-          <div>
-            <label class="text-[12px] font-semibold text-slate-500">Role</label>
-            <select v-model="form.role" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400">
+          <AdminFormField label="Nama">
+            <AdminFormInput v-model="form.name" />
+          </AdminFormField>
+          <AdminFormField v-if="!modal.editing" label="Email">
+            <AdminFormInput v-model="form.email" type="email" />
+          </AdminFormField>
+          <AdminFormField :label="modal.editing ? 'Password (kosongkan bila tidak diubah)' : 'Password'">
+            <AdminFormInput v-model="form.password" type="password" />
+          </AdminFormField>
+          <AdminFormField label="Role">
+            <AdminFormSelect v-model="form.role">
               <option value="penulis">Penulis (petugas bidang)</option>
               <option value="editor">Editor</option>
               <option value="admin">Admin</option>
               <option v-if="me?.role === 'superadmin'" value="superadmin">Superadmin</option>
-            </select>
-          </div>
-          <div v-if="form.role === 'penulis'">
-            <label class="text-[12px] font-semibold text-slate-500">Bidang *</label>
-            <input v-model="form.bidang" type="text" placeholder="mis. Bidang PAUD" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-          </div>
-          <div>
-            <label class="text-[12px] font-semibold text-slate-500">Status</label>
-            <select v-model="form.status" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400">
+            </AdminFormSelect>
+          </AdminFormField>
+          <AdminFormField v-if="form.role === 'penulis'" label="Bidang" required>
+            <AdminFormInput v-model="form.bidang" placeholder="mis. Bidang PAUD" />
+          </AdminFormField>
+          <AdminFormField label="Status">
+            <AdminFormSelect v-model="form.status">
               <option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[12px] font-semibold text-slate-500">No HP</label>
-            <input v-model="form.hp" type="text" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-          </div>
-          <div>
-            <label class="text-[12px] font-semibold text-slate-500">Jabatan</label>
-            <input v-model="form.jabatan" type="text" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-          </div>
+            </AdminFormSelect>
+          </AdminFormField>
+          <AdminFormField label="No HP">
+            <AdminFormInput v-model="form.hp" type="tel" />
+          </AdminFormField>
+          <AdminFormField label="Jabatan">
+            <AdminFormInput v-model="form.jabatan" />
+          </AdminFormField>
         </div>
         <p v-if="modal.error" class="text-[12.5px] text-red-600">{{ modal.error }}</p>
         <div class="flex justify-end gap-2">
-          <button type="button" @click="closeModal" class="h-10 px-5 rounded-xl border border-slate-200 text-[13px] font-semibold">Batal</button>
-          <button type="button" @click="save" :disabled="saving" class="h-10 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold disabled:opacity-50">
-            {{ saving ? 'Menyimpan...' : 'Simpan' }}
-          </button>
+          <AdminFormButton variant="secondary" @click="closeModal">Batal</AdminFormButton>
+          <AdminFormButton :loading="saving" @click="save">{{ saving ? 'Menyimpan...' : 'Simpan' }}</AdminFormButton>
         </div>
       </div>
     </div>

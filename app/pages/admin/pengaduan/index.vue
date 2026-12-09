@@ -9,15 +9,15 @@
         <button v-if="selected.size" type="button" @click="removeSelected" class="h-9 px-3 rounded-xl bg-red-50 text-red-600 border border-red-200 text-[13px] font-medium flex items-center gap-1.5 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20 transition-colors shrink-0">
           Hapus ({{ selected.size }})
         </button>
-        <select v-model="statusFilter" class="h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+        <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
           <option value="">Semua Status</option>
           <option value="baru">Baru</option>
           <option value="diproses">Diproses</option>
           <option value="selesai">Selesai</option>
           <option value="ditolak">Ditolak</option>
-        </select>
+        </AdminFormSelect>
         <div class="relative">
-          <input v-model="search" type="text" placeholder="Cari pengaduan..." class="h-9 pl-3 pr-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 focus:bg-[var(--surface)] transition-all w-full sm:w-60" />
+          <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari pengaduan..." aria-label="Cari pengaduan" class="w-full sm:w-60" />
         </div>
       </div>
     </div>
@@ -28,7 +28,7 @@
           <thead>
             <tr class="bg-[var(--surface-2)]/60">
               <th class="w-10 px-4 py-3">
-                <input type="checkbox" class="w-4 h-4 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" />
+                <input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" />
               </th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Ticket</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Subjek</th>
@@ -41,7 +41,7 @@
           <tbody class="divide-y divide-[var(--border)]">
             <tr v-for="row in paginated" :key="row.id" class="hover:bg-[var(--surface-2)]/50 cursor-pointer" @click="modal?.open(row)">
               <td class="px-4 py-3.5" @click.stop>
-                <input type="checkbox" class="w-4 h-4 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+                <input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih pengaduan ${row.id}`" @change="toggleRow(row.id)" />
               </td>
               <td class="px-4 py-3.5 text-[12.5px] font-medium whitespace-nowrap">{{ row.ticketNo }}</td>
               <td class="px-4 py-3.5">
@@ -78,11 +78,13 @@
 
       <div class="p-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-            <option :value="5">5</option>
-            <option :value="10">10</option>
-            <option :value="25">25</option>
-          </select>
+          <AdminFormSelect
+            v-model="pageSize"
+            size="sm"
+            class="w-auto"
+            :options="[{ value: 5, label: '5' }, { value: 10, label: '10' }, { value: 25, label: '25' }]"
+            aria-label="Baris per halaman"
+          />
           <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">
@@ -100,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const { data, refresh } = await useFetch<any[]>('/api/pengaduan')
 const items = computed(() => data.value || [])

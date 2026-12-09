@@ -17,14 +17,18 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button type="button" class="h-10 px-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] inline-flex items-center gap-2">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <AdminFormButton variant="secondary">
+          <template #icon>
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </template>
           Export CSV
-        </button>
-        <button type="button" class="h-10 px-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] inline-flex items-center gap-2">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </AdminFormButton>
+        <AdminFormButton variant="secondary">
+          <template #icon>
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </template>
           Import
-        </button>
+        </AdminFormButton>
         <NuxtLink to="/admin/berita/baru" class="h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[13.5px] font-semibold inline-flex items-center gap-2 shadow-[0_4px_12px_rgba(37,99,235,0.25)]">
           <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
           Tulis Berita Baru
@@ -38,80 +42,81 @@
         <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm overflow-hidden">
           <div class="p-4 lg:p-5 space-y-4">
             <!-- Search -->
-            <div class="relative">
-              <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input v-model="search" type="text" placeholder="Cari judul berita, penulis, atau kata kunci..." class="w-full h-[44px] pl-11 pr-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50/60 dark:bg-[var(--surface-2)] focus:bg-white dark:focus:bg-[var(--surface)] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none text-[14px] placeholder:text-slate-400 transition" />
-              <button v-if="search" type="button" @click="search = ''" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]">
-                <svg class="w-4 h-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-              </button>
-            </div>
+            <AdminFormInput
+              v-model="search"
+              type="search"
+              placeholder="Cari judul berita, penulis, atau kata kunci..."
+              aria-label="Cari berita"
+            >
+              <template #prefix>
+                <svg class="h-[18px] w-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </template>
+            </AdminFormInput>
             <!-- Filter dropdowns -->
             <div class="flex flex-wrap gap-2.5">
               <div class="relative">
-                <button type="button" @click="toggleDrop('kategori')" class="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]">
-                  <svg class="w-4 h-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <AdminFormButton variant="secondary" size="sm" :aria-expanded="openDrop === 'kategori'" @click="toggleDrop('kategori')">
+                  <template #icon>
+                    <svg class="h-4 w-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                  </template>
                   {{ kategoriFilter === 'Semua' ? 'Semua Kategori' : kategoriFilter }}
-                  <svg class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div v-if="openDrop === 'kategori'" class="absolute z-20 mt-2 w-[220px] bg-white dark:bg-[var(--surface)] border border-slate-200 dark:border-[var(--border)] rounded-xl shadow-xl p-1.5">
-                  <button v-for="k in kategoriOptions" :key="k" type="button" @click="kategoriFilter = k; openDrop = null" class="w-full text-left px-3 py-2 rounded-lg text-[13px]" :class="kategoriFilter === k ? 'bg-slate-900 text-white' : 'hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] text-slate-700 dark:text-white'">{{ k === 'Semua' ? 'Semua Kategori' : k }}</button>
+                  <svg class="h-4 w-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </AdminFormButton>
+                <div v-if="openDrop === 'kategori'" class="absolute z-20 mt-2 w-[220px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xl">
+                  <button v-for="k in kategoriOptions" :key="k" type="button" class="w-full rounded-lg px-3 py-2 text-left text-[13px]" :class="kategoriFilter === k ? 'bg-blue-600 text-white' : 'text-[var(--text)] hover:bg-[var(--surface-2)]'" @click="kategoriFilter = k; openDrop = null">{{ k === 'Semua' ? 'Semua Kategori' : k }}</button>
                 </div>
               </div>
               <div class="relative">
-                <button type="button" @click="toggleDrop('penulis')" class="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]">
-                  <svg class="w-4 h-4 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <AdminFormButton variant="secondary" size="sm" :aria-expanded="openDrop === 'penulis'" @click="toggleDrop('penulis')">
+                  <template #icon>
+                    <svg class="h-4 w-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  </template>
                   {{ penulisFilter === 'Semua' ? 'Semua Penulis' : penulisFilter }}
-                  <svg class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div v-if="openDrop === 'penulis'" class="absolute z-20 mt-2 w-[220px] bg-white dark:bg-[var(--surface)] border border-slate-200 dark:border-[var(--border)] rounded-xl shadow-xl p-1.5">
-                  <button v-for="p in penulisOptions" :key="p" type="button" @click="penulisFilter = p; openDrop = null" class="w-full text-left px-3 py-2 rounded-lg text-[13px]" :class="penulisFilter === p ? 'bg-slate-900 text-white' : 'hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] text-slate-700 dark:text-white'">{{ p === 'Semua' ? 'Semua Penulis' : p }}</button>
+                  <svg class="h-4 w-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </AdminFormButton>
+                <div v-if="openDrop === 'penulis'" class="absolute z-20 mt-2 w-[220px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xl">
+                  <button v-for="p in penulisOptions" :key="p" type="button" class="w-full rounded-lg px-3 py-2 text-left text-[13px]" :class="penulisFilter === p ? 'bg-blue-600 text-white' : 'text-[var(--text)] hover:bg-[var(--surface-2)]'" @click="penulisFilter = p; openDrop = null">{{ p === 'Semua' ? 'Semua Penulis' : p }}</button>
                 </div>
               </div>
-              <select v-model="statusFilter" class="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white outline-none focus:border-blue-500">
+              <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
                 <option value="">Semua Status</option>
                 <option value="published">Published</option>
                 <option value="pending">Menunggu review</option>
                 <option value="draft">Draft</option>
                 <option value="scheduled">Scheduled</option>
                 <option value="archived">Archived</option>
-              </select>
-              <select v-model="sortFilter" class="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white outline-none focus:border-blue-500">
+              </AdminFormSelect>
+              <AdminFormSelect v-model="sortFilter" size="sm" class="w-auto" aria-label="Urutkan">
                 <option value="newest">Urutkan: Terbaru</option>
                 <option value="oldest">Urutkan: Terlama</option>
                 <option value="views">Urutkan: Paling Banyak Dilihat</option>
                 <option value="az">Urutkan: A-Z</option>
-              </select>
+              </AdminFormSelect>
               <div class="flex items-center gap-2">
-                <div class="relative">
-                  <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                  <input v-model="dateFrom" type="date" class="h-9 w-[140px] pl-8 pr-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] text-slate-700 dark:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" />
-                </div>
-                <span class="text-slate-400 text-[13px]">—</span>
-                <div class="relative">
-                  <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                  <input v-model="dateTo" type="date" class="h-9 w-[140px] pl-8 pr-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] text-slate-700 dark:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none" />
-                </div>
+                <AdminFormInput v-model="dateFrom" type="date" size="sm" class="w-[140px]" aria-label="Tanggal mulai" />
+                <span class="text-[13px] text-[var(--text-muted)]">—</span>
+                <AdminFormInput v-model="dateTo" type="date" size="sm" class="w-[140px]" aria-label="Tanggal akhir" />
               </div>
-              <div class="flex rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] overflow-hidden">
-                <button type="button" @click="viewMode = 'list'" class="h-7 px-3 rounded-lg inline-flex items-center gap-1.5 text-[12px] font-medium transition" :class="viewMode === 'list' ? 'bg-white dark:bg-[var(--surface)] shadow-sm border border-slate-200 dark:border-[var(--border)] text-slate-900 dark:text-white' : 'text-slate-500 dark:text-[var(--text-muted)]'">
-                  <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              <div class="flex overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-2)]">
+                <button type="button" class="inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium transition" :class="viewMode === 'list' ? 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm' : 'text-[var(--text-muted)]'" @click="viewMode = 'list'">
+                  <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
                   List View
                 </button>
-                <button type="button" @click="viewMode = 'grid'" class="h-7 px-3 rounded-lg inline-flex items-center gap-1.5 text-[12px] font-medium transition" :class="viewMode === 'grid' ? 'bg-white dark:bg-[var(--surface)] shadow-sm border border-slate-200 dark:border-[var(--border)] text-slate-900 dark:text-white' : 'text-slate-500 dark:text-[var(--text-muted)]'">
-                  <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <button type="button" class="inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium transition" :class="viewMode === 'grid' ? 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm' : 'text-[var(--text-muted)]'" @click="viewMode = 'grid'">
+                  <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                   Grid
                 </button>
               </div>
-              <button type="button" @click="resetFilters" class="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]">Reset Filter</button>
+              <AdminFormButton variant="secondary" size="sm" @click="resetFilters">Reset Filter</AdminFormButton>
             </div>
 
             <!-- Bulk action bar -->
-            <div v-if="selected.size" class="flex items-center gap-2 px-3 py-2.5 bg-slate-50 dark:bg-[var(--surface-2)]/60 border border-slate-200 dark:border-[var(--border)] rounded-xl">
-              <span class="text-[12px] font-medium text-slate-700 dark:text-white">{{ selected.size }} dipilih</span>
-              <button v-if="!isPenulis" type="button" @click="bulkPublish" class="h-7 px-3 rounded-full bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700">Publish</button>
-              <button v-if="!isPenulis" type="button" @click="bulkDraft" class="h-7 px-3 rounded-full bg-slate-700 text-white text-[11px] font-bold hover:bg-slate-800">Pindahkan ke Draft</button>
-              <button type="button" @click="bulkDelete" class="h-7 px-3 rounded-full bg-red-600 text-white text-[11px] font-bold hover:bg-red-700">Hapus</button>
-              <button type="button" @click="selected.clear()" class="ml-auto h-7 px-3 rounded-full border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[11px] font-bold hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]">Batal</button>
+            <div v-if="selected.size" class="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5">
+              <span class="text-[12px] font-medium text-[var(--text)]">{{ selected.size }} dipilih</span>
+              <AdminFormButton v-if="!isPenulis" size-class="h-7 rounded-full px-3 text-[11px]" @click="bulkPublish">Publish</AdminFormButton>
+              <AdminFormButton v-if="!isPenulis" variant="secondary" size-class="h-7 rounded-full px-3 text-[11px]" @click="bulkDraft">Pindahkan ke Draft</AdminFormButton>
+              <AdminFormButton variant="danger" size-class="h-7 rounded-full px-3 text-[11px]" @click="bulkDelete">Hapus</AdminFormButton>
+              <AdminFormButton variant="secondary" size-class="ml-auto h-7 rounded-full px-3 text-[11px]" @click="selected.clear()">Batal</AdminFormButton>
             </div>
 
             <!-- List view (table) -->
@@ -120,7 +125,7 @@
                 <table class="min-w-[900px] w-full divide-y divide-slate-100 dark:divide-[var(--border)]">
                   <thead>
                     <tr class="bg-[#F8FAFC] dark:bg-[var(--surface-2)]/60 border-b border-slate-200 dark:border-[var(--border)] text-[11px] font-semibold tracking-widest text-slate-500 uppercase">
-                      <th class="w-10 px-4 py-3"><input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600/20" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" /></th>
+                      <th class="w-10 px-4 py-3"><input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" /></th>
                       <th class="px-4 py-3 min-w-[360px] text-left">Berita</th>
                       <th class="px-4 py-3 text-left">Kategori</th>
                       <th class="px-4 py-3 text-left">Penulis</th>
@@ -132,7 +137,7 @@
                   </thead>
                   <tbody class="divide-y divide-slate-100 dark:divide-[var(--border)]">
                     <tr v-for="row in paginated" :key="row.id" class="group hover:bg-[#F8FAFC] dark:hover:bg-[var(--surface-2)]/50 transition">
-                      <td class="px-4 py-4"><input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600/20" :checked="selected.has(row.id)" @change="toggleRow(row.id)" /></td>
+                      <td class="px-4 py-4"><input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih ${row.title}`" @change="toggleRow(row.id)" /></td>
                       <td class="px-4 py-4">
                         <div class="flex gap-3">
                           <div class="w-[64px] h-[64px] rounded-xl shrink-0 flex items-center justify-center text-white font-bold text-[20px] relative overflow-hidden" :class="thumbClass(row.categoryName)">
@@ -229,7 +234,7 @@
                 <div class="h-[132px] relative p-4 flex flex-col justify-between text-white" :class="thumbClass(row.categoryName)">
                   <div class="flex justify-between items-start">
                     <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] font-medium border border-white/20">{{ row.categoryName || 'Kategori' }}</span>
-                    <input type="checkbox" class="w-4 h-4 rounded border-white/30 bg-white/20 text-white" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+                    <input type="checkbox" class="h-4 w-4 cursor-pointer rounded border-white/30 bg-white/20 text-white focus:ring-2 focus:ring-white/40" :checked="selected.has(row.id)" :aria-label="`Pilih ${row.title}`" @change="toggleRow(row.id)" />
                   </div>
                   <div class="text-[36px] font-bold leading-none opacity-20">{{ (row.title || '?').charAt(0) }}</div>
                   <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
@@ -263,7 +268,7 @@
             <div v-if="paginated.length" class="p-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-2">
                 <span class="text-[12.5px] text-[var(--text-muted)]">Baris per halaman:</span>
-                <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+                <AdminFormSelect v-model.number="pageSize" size="sm" class="w-auto" aria-label="Baris per halaman">
                   <option :value="10">10</option>
                   <option :value="12">12</option>
                   <option :value="25">25</option>
@@ -320,6 +325,8 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const { data: meData } = await useFetch('/api/auth/me')
 const me = computed(() => (meData.value as any)?.user)

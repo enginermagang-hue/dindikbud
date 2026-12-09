@@ -72,8 +72,8 @@
           <h3 class="text-[14px] font-semibold">Daftar Slider ({{ filtered.length }})</h3>
           <p class="text-[12.5px] text-[var(--text-muted)] mt-0.5">Seret handle atau gunakan tombol ↑↓ untuk ubah urutan</p>
         </div>
-        <div class="relative w-full sm:w-64">
-          <input v-model="search" type="text" placeholder="Cari judul slider..." class="w-full h-9 pl-3 pr-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+        <div class="w-full sm:w-64">
+          <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari judul slider..." aria-label="Cari slider" />
         </div>
       </div>
 

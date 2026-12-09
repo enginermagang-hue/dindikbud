@@ -29,16 +29,17 @@
             </div>
             <div class="flex gap-2">
               <div class="relative flex-1 sm:w-[280px]">
-                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input v-model="search" type="text" placeholder="Cari kategori, slug, deskripsi..." class="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 placeholder:text-slate-400 bg-white dark:bg-[var(--surface)] text-slate-900 dark:text-white" />
+                <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari kategori, slug, deskripsi..." aria-label="Cari kategori">
+                  <template #prefix>
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </template>
+                </AdminFormInput>
               </div>
-              <div class="relative">
-                <select v-model="statusFilter" class="h-9 pl-3 pr-8 rounded-xl border border-slate-200 dark:border-[var(--border)] text-[13px] bg-white dark:bg-[var(--surface)] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600/20">
-                  <option value="Semua">Semua Status</option>
-                  <option value="Aktif">Aktif</option>
-                  <option value="Arsip">Arsip</option>
-                </select>
-              </div>
+              <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
+                <option value="Semua">Semua Status</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Arsip">Arsip</option>
+              </AdminFormSelect>
             </div>
           </div>
 
@@ -55,7 +56,7 @@
                 <tr class="bg-[#F9FAFB] dark:bg-[var(--surface-2)]/60 border-b border-slate-200 dark:border-[var(--border)] text-[11px] tracking-wide font-semibold text-slate-500 dark:text-[var(--text-muted)]">
                   <th class="px-4 py-3 w-[52px]">
                     <div class="flex items-center gap-2">
-                      <input type="checkbox" class="rounded border-slate-300 text-blue-600" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" />
+                      <input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" />
                     </div>
                   </th>
                   <th class="px-4 py-3">KATEGORI</th>
@@ -71,7 +72,7 @@
                   <td class="px-4 py-3">
                     <div class="flex items-center gap-2">
                       <svg class="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
-                      <input type="checkbox" class="rounded border-slate-300 text-blue-600" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+                      <input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih ${row.name}`" @change="toggleRow(row.id)" />
                     </div>
                   </td>
                   <td class="px-4 py-3 min-w-[260px]">
@@ -119,7 +120,16 @@
                     </span>
                   </td>
                   <td class="px-4 py-3">
-                    <input type="number" min="1" max="20" :value="row.order ?? 0" @change="updateOrder(row, ($event.target as HTMLInputElement).value)" class="w-[56px] h-8 rounded-lg border border-slate-200 dark:border-[var(--border)] text-center text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 bg-white dark:bg-[var(--surface)] text-slate-900 dark:text-white" />
+                    <AdminFormInput
+                      :model-value="row.order ?? 0"
+                      type="number"
+                      min="1"
+                      max="20"
+                      size="sm"
+                      class="w-[56px]"
+                      :aria-label="`Urutan ${row.name}`"
+                      @change="updateOrder(row, ($event.target as HTMLInputElement).value)"
+                    />
                   </td>
                   <td class="px-4 py-3">
                     <div class="hs-dropdown relative inline-flex [--scope:window] [--placement:bottom-right] [--auto-close:inside]">
@@ -153,11 +163,13 @@
           <!-- Pagination -->
           <div class="p-4 border-t border-slate-200 dark:border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-                <option :value="5">5</option>
-                <option :value="10">10</option>
-                <option :value="25">25</option>
-              </select>
+              <AdminFormSelect
+                v-model="pageSize"
+                size="sm"
+                class="w-auto"
+                :options="[{ value: 5, label: '5' }, { value: 10, label: '10' }, { value: 25, label: '25' }]"
+                aria-label="Baris per halaman"
+              />
               <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
             </div>
             <div class="flex items-center gap-1">
@@ -221,51 +233,43 @@
             </button>
           </div>
           <div class="p-5 space-y-4">
-            <div>
-              <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Nama</label>
-              <input v-model="form.name" required class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]" />
-            </div>
-            <div>
-              <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Slug (opsional)</label>
-              <input v-model="form.slug" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]" />
-            </div>
-            <div>
-              <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Deskripsi (1 baris)</label>
-              <input v-model="form.description" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]" />
-            </div>
+            <AdminFormField label="Nama">
+              <AdminFormInput v-model="form.name" required />
+            </AdminFormField>
+            <AdminFormField label="Slug (opsional)">
+              <AdminFormInput v-model="form.slug" />
+            </AdminFormField>
+            <AdminFormField label="Deskripsi (1 baris)">
+              <AdminFormInput v-model="form.description" />
+            </AdminFormField>
             <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Warna Badge</label>
+              <AdminFormField label="Warna Badge">
                 <div class="flex items-center gap-2">
                   <input type="color" v-model="form.color" class="w-10 h-9 rounded-lg border border-[var(--border)] cursor-pointer" />
-                  <input v-model="form.color" class="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]" />
+                  <AdminFormInput v-model="form.color" class="flex-1" />
                 </div>
-              </div>
-              <div>
-                <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Icon Kategori</label>
-                <select v-model="form.icon" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]">
+              </AdminFormField>
+              <AdminFormField label="Icon Kategori">
+                <AdminFormSelect v-model="form.icon">
                   <option value="tag">Tag</option>
                   <option value="book">Buku</option>
                   <option value="calendar">Kalender</option>
                   <option value="users">Pengguna</option>
                   <option value="file">File</option>
                   <option value="star">Bintang</option>
-                </select>
-              </div>
+                </AdminFormSelect>
+              </AdminFormField>
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Urutan Tampil</label>
-                <input v-model.number="form.order" type="number" min="1" max="20" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]" />
-                <p class="text-[11px] text-slate-400 mt-1">1 = paling atas di website</p>
-              </div>
-              <div>
-                <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Status</label>
-                <select v-model="form.status" class="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-[var(--text)]">
+              <AdminFormField label="Urutan Tampil" hint="1 = paling atas di website">
+                <AdminFormInput v-model.number="form.order" type="number" min="1" max="20" />
+              </AdminFormField>
+              <AdminFormField label="Status">
+                <AdminFormSelect v-model="form.status">
                   <option value="Aktif">Aktif</option>
                   <option value="Arsip">Arsip</option>
-                </select>
-              </div>
+                </AdminFormSelect>
+              </AdminFormField>
             </div>
             <div>
               <label class="block text-[13px] font-medium mb-1 text-[var(--text)]">Gambar Header Kategori (opsional)</label>
@@ -280,11 +284,8 @@
             <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
           </div>
           <div class="flex justify-end items-center gap-x-2 py-3 px-5 border-t border-[var(--border)]">
-            <button type="button" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] hover:bg-[var(--border)] text-[13px] font-medium transition-colors text-[var(--text)]" data-hs-overlay="#hs-kategori-modal">Batal</button>
-            <button type="button" @click="save" :disabled="loading" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 disabled:opacity-50 transition-colors inline-flex items-center gap-2">
-              <svg v-if="loading" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path></svg>
-              {{ loading ? 'Menyimpan...' : 'Simpan' }}
-            </button>
+            <AdminFormButton variant="secondary" data-hs-overlay="#hs-kategori-modal">Batal</AdminFormButton>
+            <AdminFormButton :loading="loading" @click="save">{{ loading ? 'Menyimpan...' : 'Simpan' }}</AdminFormButton>
           </div>
         </div>
       </div>
@@ -293,6 +294,8 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const triggerBtn = ref<HTMLButtonElement | null>(null)
 const { data, refresh } = await useFetch<any[]>('/api/kategori')

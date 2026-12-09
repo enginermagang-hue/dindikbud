@@ -6,14 +6,14 @@
         <p class="text-[12.5px] text-[var(--text-muted)] mt-0.5">{{ filtered.length }} permohonan ditemukan</p>
       </div>
       <div class="flex items-center gap-2">
-        <select v-model="statusFilter" class="h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+        <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
           <option value="">Semua Status</option>
           <option value="baru">Baru</option>
           <option value="diproses">Diproses</option>
           <option value="selesai">Selesai</option>
           <option value="ditolak">Ditolak</option>
-        </select>
-        <input v-model="search" type="text" placeholder="Cari tiket / nama..." class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all w-full sm:w-56" />
+        </AdminFormSelect>
+        <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari tiket / nama..." aria-label="Cari permohonan" class="w-full sm:w-56" />
       </div>
     </div>
 
@@ -67,11 +67,13 @@
 
       <div class="p-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-            <option :value="5">5</option>
-            <option :value="10">10</option>
-            <option :value="25">25</option>
-          </select>
+          <AdminFormSelect
+            v-model="pageSize"
+            size="sm"
+            class="w-auto"
+            :options="[{ value: 5, label: '5' }, { value: 10, label: '10' }, { value: 25, label: '25' }]"
+            aria-label="Baris per halaman"
+          />
           <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} &middot; {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">
@@ -139,19 +141,17 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Status</label>
-                <select v-model="editStatus" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD]">
+              <AdminFormField label="Status">
+                <AdminFormSelect v-model="editStatus">
                   <option value="baru">Baru</option>
                   <option value="diproses">Diproses</option>
                   <option value="selesai">Selesai</option>
                   <option value="ditolak">Ditolak</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Catatan Petugas</label>
-                <input v-model="editNote" type="text" placeholder="Opsional" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD]" />
-              </div>
+                </AdminFormSelect>
+              </AdminFormField>
+              <AdminFormField label="Catatan Petugas">
+                <AdminFormInput v-model="editNote" placeholder="Opsional" />
+              </AdminFormField>
             </div>
 
             <p v-if="detailError" class="px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-[12.5px] text-red-700">{{ detailError }}</p>

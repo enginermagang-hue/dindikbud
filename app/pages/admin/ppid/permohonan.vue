@@ -6,14 +6,14 @@
         <p class="text-[12.5px] text-[var(--text-muted)] mt-0.5">{{ filtered.length }} permohonan</p>
       </div>
       <div class="flex items-center gap-2">
-        <select v-model="statusFilter" class="h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+        <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
           <option value="">Semua Status</option>
           <option value="baru">Baru</option>
           <option value="diproses">Diproses</option>
           <option value="selesai">Selesai</option>
           <option value="ditolak">Ditolak</option>
-        </select>
-        <input v-model="search" type="text" placeholder="Cari permohonan..." class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 w-full sm:w-60" />
+        </AdminFormSelect>
+        <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari permohonan..." aria-label="Cari permohonan" class="w-full sm:w-60" />
       </div>
     </div>
 

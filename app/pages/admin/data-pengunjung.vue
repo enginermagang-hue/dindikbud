@@ -14,23 +14,27 @@
         <p class="mt-1 text-[13.5px] text-slate-500 dark:text-[var(--text-muted)]">Analitik traffic website Dinas Pendidikan dan Kebudayaan NTT</p>
       </div>
       <div class="flex items-center gap-2 shrink-0 flex-wrap">
-        <select v-model="range" @change="applyRange" class="h-9 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium text-slate-700 dark:text-white outline-none focus:border-blue-500">
+        <AdminFormSelect v-model="range" size="sm" class="w-auto" aria-label="Rentang data" @change="applyRange">
           <option value="7d">7 Hari Terakhir</option>
           <option value="30d">Bulan Ini</option>
           <option value="prev30d">Bulan Lalu</option>
           <option value="custom">Rentang Kustom</option>
-        </select>
-        <input v-model="dateFrom" type="date" class="h-9 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] text-slate-700 dark:text-white focus:border-blue-500 outline-none" />
+        </AdminFormSelect>
+        <AdminFormInput v-model="dateFrom" type="date" size="sm" class="w-auto" aria-label="Dari tanggal" />
         <span class="text-slate-400 text-[13px]">—</span>
-        <input v-model="dateTo" type="date" class="h-9 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] text-slate-700 dark:text-white focus:border-blue-500 outline-none" />
-        <button type="button" @click="refreshAll" :disabled="refreshing" class="h-9 px-4 rounded-xl bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
-          <svg v-if="refreshing" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path></svg>
+        <AdminFormInput v-model="dateTo" type="date" size="sm" class="w-auto" aria-label="Sampai tanggal" />
+        <AdminFormButton :disabled="refreshing" size="sm" @click="refreshAll">
+          <template #icon>
+            <svg v-if="refreshing" class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"></path></svg>
+          </template>
           {{ refreshing ? 'Memuat...' : 'Refresh' }}
-        </button>
-        <button type="button" @click="printReport" class="h-9 px-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-slate-700 dark:text-white text-[13px] font-semibold hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition inline-flex items-center gap-2">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </AdminFormButton>
+        <AdminFormButton variant="secondary" size="sm" @click="printReport">
+          <template #icon>
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          </template>
           Cetak Laporan
-        </button>
+        </AdminFormButton>
       </div>
     </div>
 

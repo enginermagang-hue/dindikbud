@@ -24,11 +24,11 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2 mb-4">
-      <select v-model="kategoriFilter" class="h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+      <AdminFormSelect v-model="kategoriFilter" size="sm" class="w-auto" aria-label="Filter kategori">
         <option value="">Semua Kategori</option>
         <option v-for="k in kategoriOptions" :key="k.slug" :value="k.slug">{{ k.label }}</option>
-      </select>
-      <input v-model="search" type="text" placeholder="Cari dokumen..." class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 w-full sm:w-64" />
+      </AdminFormSelect>
+      <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari dokumen..." aria-label="Cari dokumen" class="w-full sm:w-64" />
     </div>
 
     <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">

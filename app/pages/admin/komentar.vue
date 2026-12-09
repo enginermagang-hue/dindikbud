@@ -43,41 +43,44 @@
     <!-- Filters -->
     <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm p-3 lg:p-4 mb-4 space-y-3 min-w-0">
       <div class="flex flex-col lg:flex-row gap-3">
-        <div class="flex-1 relative">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input v-model="search" type="text" placeholder="Cari komentar, nama, email, berita..." class="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50/60 dark:bg-[var(--surface-2)] focus:bg-white dark:focus:bg-[var(--surface)] text-[13.5px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition" />
+        <div class="flex-1">
+          <AdminFormInput v-model="search" type="search" placeholder="Cari komentar, nama, email, berita..." aria-label="Cari komentar">
+            <template #prefix>
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </template>
+          </AdminFormInput>
         </div>
-        <div class="flex flex-wrap gap-2 items-center">
-          <select v-model="statusFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+        <div class="flex flex-wrap items-center gap-2">
+          <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
             <option value="all">Semua Status</option>
             <option value="pending">Menunggu</option>
             <option value="approved">Disetujui</option>
             <option value="rejected">Ditolak</option>
             <option value="spam">Spam</option>
-          </select>
-          <select v-model="beritaFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500 max-w-[180px]">
+          </AdminFormSelect>
+          <AdminFormSelect v-model="beritaFilter" size="sm" class="w-auto max-w-[180px]" aria-label="Filter berita">
             <option value="all">Semua Berita</option>
             <option v-for="b in beritaOptions" :key="b.id" :value="b.id">{{ b.title.slice(0,30) }}</option>
-          </select>
-          <select v-model="sentimentFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+          </AdminFormSelect>
+          <AdminFormSelect v-model="sentimentFilter" size="sm" class="w-auto" aria-label="Filter sentimen">
             <option value="all">Sentimen</option>
             <option value="positif">Positif</option>
             <option value="negatif">Negatif</option>
             <option value="netral">Netral</option>
-          </select>
-          <select v-model="dateFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+          </AdminFormSelect>
+          <AdminFormSelect v-model="dateFilter" size="sm" class="w-auto" aria-label="Filter tanggal">
             <option value="all">Semua Tanggal</option>
             <option value="today">Hari ini</option>
             <option value="week">Minggu ini</option>
-          </select>
-          <select v-model="sortFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+          </AdminFormSelect>
+          <AdminFormSelect v-model="sortFilter" size="sm" class="w-auto" aria-label="Urutkan">
             <option value="newest">Terbaru</option>
             <option value="oldest">Terlama</option>
             <option value="reported">Paling Dilaporkan</option>
-          </select>
-          <div class="flex rounded-xl border border-slate-200 dark:border-[var(--border)] overflow-hidden">
-            <button type="button" @click="viewMode = 'list'" class="w-10 h-10 flex items-center justify-center text-[14px]" :class="viewMode === 'list' ? 'bg-slate-900 text-white' : 'bg-white dark:bg-[var(--surface)] text-slate-600 dark:text-white hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'">☰</button>
-            <button type="button" @click="viewMode = 'table'" class="w-10 h-10 flex items-center justify-center text-[14px]" :class="viewMode === 'table' ? 'bg-slate-900 text-white' : 'bg-white dark:bg-[var(--surface)] text-slate-600 dark:text-white hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'">⊞</button>
+          </AdminFormSelect>
+          <div class="flex overflow-hidden rounded-xl border border-[var(--border)]">
+            <button type="button" class="flex h-9 w-10 items-center justify-center text-[14px]" :class="viewMode === 'list' ? 'bg-blue-600 text-white' : 'bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-2)]'" aria-label="Tampilan daftar" @click="viewMode = 'list'">☰</button>
+            <button type="button" class="flex h-9 w-10 items-center justify-center text-[14px]" :class="viewMode === 'table' ? 'bg-blue-600 text-white' : 'bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-2)]'" aria-label="Tampilan tabel" @click="viewMode = 'table'">⊞</button>
           </div>
         </div>
       </div>
@@ -116,7 +119,7 @@
       <div v-for="c in paginated" :key="c.id" class="group bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-[var(--border)] min-w-0" :class="c.status === 'pending' ? 'border-l-4 border-l-amber-400 bg-yellow-50/[0.4] dark:bg-amber-500/5' : (c.status === 'spam' ? 'opacity-70 bg-slate-50 dark:bg-[var(--surface-2)]' : (c.status === 'rejected' ? 'border-red-200 dark:border-red-500/20' : ''))">
         <div class="p-4 lg:p-5">
           <div class="flex items-start gap-3">
-            <input type="checkbox" class="mt-1.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600/20" :checked="selected.has(c.id)" @change="toggleRow(c.id)" />
+            <input type="checkbox" class="mt-1.5" :class="checkboxClass" :checked="selected.has(c.id)" :aria-label="`Pilih komentar ${c.authorName}`" @change="toggleRow(c.id)" />
             <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-[12px] shrink-0" :style="{ backgroundColor: avatarColor(c.authorName) }">{{ initials(c.authorName) }}</div>
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
@@ -163,11 +166,11 @@
       <!-- Pagination -->
       <div v-if="paginated.length" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+          <AdminFormSelect v-model.number="pageSize" size="sm" class="w-auto" aria-label="Baris per halaman">
             <option :value="10">10</option>
             <option :value="25">25</option>
             <option :value="50">50</option>
-          </select>
+          </AdminFormSelect>
           <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">
@@ -184,7 +187,7 @@
         <table class="min-w-[900px] w-full divide-y divide-[var(--border)]">
           <thead>
             <tr class="bg-[var(--surface-2)]/60">
-              <th class="w-10 px-4 py-3"><input type="checkbox" class="w-4 h-4 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" /></th>
+              <th class="w-10 px-4 py-3"><input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" /></th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Berita</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Komentar</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">Status</th>
@@ -194,7 +197,7 @@
           </thead>
           <tbody class="divide-y divide-[var(--border)]">
             <tr v-for="row in paginated" :key="row.id" class="hover:bg-[var(--surface-2)]/50 group">
-              <td class="px-4 py-3.5"><input type="checkbox" class="w-4 h-4 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" :checked="selected.has(row.id)" @change="toggleRow(row.id)" /></td>
+              <td class="px-4 py-3.5"><input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih komentar ${row.authorName}`" @change="toggleRow(row.id)" /></td>
               <td class="px-4 py-3.5 text-[13px]">
                 <NuxtLink v-if="row.beritaTitle" :to="`/admin/berita/${row.beritaId}/edit`" class="text-blue-600 hover:underline font-medium">{{ row.beritaTitle }}</NuxtLink>
                 <span v-else class="text-[var(--text-muted)]">—</span>
@@ -219,9 +222,9 @@
       </div>
       <div v-if="paginated.length" class="p-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+          <AdminFormSelect v-model.number="pageSize" size="sm" class="w-auto" aria-label="Baris per halaman">
             <option :value="10">10</option><option :value="25">25</option><option :value="50">50</option>
-          </select>
+          </AdminFormSelect>
           <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">
@@ -379,6 +382,8 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 const { data, pending, refresh } = await useFetch<any[]>('/api/admin/komentar', { query: { status: 'all', limit: 200 } })

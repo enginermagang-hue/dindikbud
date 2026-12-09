@@ -89,19 +89,19 @@
           </button>
         </div>
         <div class="flex flex-col lg:flex-row gap-3">
-          <div class="flex-1 relative">
-            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-            <input v-model="search" type="text" placeholder="Cari pertanyaan, jawaban, atau tag..." class="w-full h-[42px] pl-10 pr-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50/60 dark:bg-[var(--surface-2)] focus:bg-white dark:focus:bg-[var(--surface)] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none text-[14px] transition" />
+          <div class="flex-1">
+            <AdminFormInput v-model="search" type="search" placeholder="Cari pertanyaan, jawaban, atau tag..." aria-label="Cari FAQ">
+              <template #prefix>
+                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+              </template>
+            </AdminFormInput>
           </div>
           <div class="flex items-center gap-2">
-            <div class="relative">
-              <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-              <select v-model="statusFilter" class="h-[42px] pl-9 pr-8 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10">
-                <option value="Semua">Semua Status</option>
-                <option value="Aktif">Aktif</option>
-                <option value="Nonaktif">Nonaktif</option>
-              </select>
-            </div>
+            <AdminFormSelect v-model="statusFilter" class="w-auto" aria-label="Filter status">
+              <option value="Semua">Semua Status</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </AdminFormSelect>
             <div class="flex items-center rounded-xl border border-slate-200 dark:border-[var(--border)] p-1 bg-slate-50 dark:bg-[var(--surface-2)]">
               <button type="button" @click="viewMode = 'accordion'" class="h-[32px] px-3 rounded-lg inline-flex items-center gap-1.5 text-[13px] font-medium transition" :class="viewMode === 'accordion' ? 'bg-white dark:bg-[var(--surface)] shadow-sm border border-slate-200 dark:border-[var(--border)] text-slate-900 dark:text-white' : 'text-slate-500'">
                 <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -207,7 +207,7 @@
           <thead>
             <tr class="border-b border-slate-100 dark:border-[var(--border)]">
               <th class="w-10 px-4 py-3">
-                <input type="checkbox" class="w-4 h-4 rounded border-slate-200 text-blue-600" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" />
+                <input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" />
               </th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Pertanyaan</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Kategori</th>
@@ -221,7 +221,7 @@
           <tbody class="divide-y divide-slate-100 dark:divide-[var(--border)]">
             <tr v-for="row in paginated" :key="row.id" class="hover:bg-slate-50/50 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
               <td class="px-4 py-3.5">
-                <input type="checkbox" class="w-4 h-4 rounded border-slate-200 text-blue-600" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+                <input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih ${row.question}`" @change="toggleRow(row.id)" />
               </td>
               <td class="px-4 py-3.5">
                 <div class="font-medium text-[13.5px] text-slate-900 dark:text-white max-w-[260px] line-clamp-2">{{ row.question }}</div>
@@ -268,11 +268,13 @@
       <!-- Pagination -->
       <div class="p-4 border-t border-slate-100 dark:border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-            <option :value="5">5</option>
-            <option :value="10">10</option>
-            <option :value="25">25</option>
-          </select>
+          <AdminFormSelect
+            v-model="pageSize"
+            size="sm"
+            class="w-auto"
+            :options="[{ value: 5, label: '5' }, { value: 10, label: '10' }, { value: 25, label: '25' }]"
+            aria-label="Baris per halaman"
+          />
           <span class="text-[12.5px] text-slate-500">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">
@@ -328,6 +330,8 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const { data, refresh } = await useFetch<any[]>('/api/faq')
 const items = computed(() => data.value || [])

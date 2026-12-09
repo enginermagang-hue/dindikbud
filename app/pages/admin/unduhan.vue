@@ -78,16 +78,19 @@
     <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm">
       <div class="p-4 lg:p-5 border-b border-slate-100 dark:border-[var(--border)] space-y-4">
         <div class="flex flex-col lg:flex-row gap-3">
-          <div class="flex-1 relative">
-            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-            <input v-model="search" type="text" placeholder="Cari dokumen, nomor peraturan, kata kunci..." class="w-full h-[42px] pl-10 pr-4 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50/60 dark:bg-[var(--surface-2)] focus:bg-white dark:focus:bg-[var(--surface)] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none text-[14px] transition" />
+          <div class="flex-1">
+            <AdminFormInput v-model="search" type="search" placeholder="Cari dokumen, nomor peraturan, kata kunci..." aria-label="Cari dokumen">
+              <template #prefix>
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+              </template>
+            </AdminFormInput>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <select v-model="categoryFilter" class="h-[42px] px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+          <div class="flex flex-wrap items-center gap-2">
+            <AdminFormSelect v-model="categoryFilter" size="sm" class="w-auto" aria-label="Filter kategori">
               <option value="Semua">Semua Kategori</option>
               <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
-            </select>
-            <select v-model="typeFilter" class="h-[42px] px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+            </AdminFormSelect>
+            <AdminFormSelect v-model="typeFilter" size="sm" class="w-auto" aria-label="Filter jenis">
               <option value="Semua">Semua Jenis</option>
               <option value="PDF">PDF</option>
               <option value="Word">Word</option>
@@ -95,12 +98,12 @@
               <option value="ZIP">ZIP</option>
               <option value="PPT">PPT</option>
               <option value="Lainnya">Lainnya</option>
-            </select>
-            <select v-model="statusFilter" class="h-[42px] px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none focus:border-blue-500">
+            </AdminFormSelect>
+            <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
               <option value="Semua">Semua Status</option>
               <option value="aktif">Aktif</option>
               <option value="nonaktif">Nonaktif</option>
-            </select>
+            </AdminFormSelect>
           </div>
         </div>
         <div class="flex items-center justify-between">
@@ -115,7 +118,7 @@
           <thead>
             <tr class="border-b border-slate-100 dark:border-[var(--border)] bg-slate-50/60 dark:bg-[var(--surface-2)]/60">
               <th class="w-10 px-4 py-3">
-                <input type="checkbox" class="w-4 h-4 rounded border-slate-200 text-blue-600" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" />
+                <input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" />
               </th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Dokumen</th>
               <th class="px-4 py-3 text-left text-[11px] font-semibold tracking-widest text-slate-500 uppercase">Kategori</th>
@@ -130,7 +133,7 @@
           <tbody class="divide-y divide-slate-100 dark:divide-[var(--border)]">
             <tr v-for="row in paginated" :key="row.id" class="hover:bg-slate-50/50 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
               <td class="px-4 py-3.5">
-                <input type="checkbox" class="w-4 h-4 rounded border-slate-200 text-blue-600" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+                <input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih ${row.title}`" @change="toggleRow(row.id)" />
               </td>
               <td class="px-4 py-3.5">
                 <div class="flex items-center gap-2 min-w-0">
@@ -183,11 +186,11 @@
       <!-- Pagination -->
       <div class="p-4 border-t border-slate-100 dark:border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+          <AdminFormSelect v-model.number="pageSize" size="sm" class="w-auto" aria-label="Baris per halaman">
             <option :value="5">5</option>
             <option :value="10">10</option>
             <option :value="25">25</option>
-          </select>
+          </AdminFormSelect>
           <span class="text-[12.5px] text-slate-500">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">
@@ -211,6 +214,8 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const { data, refresh } = await useFetch<any[]>('/api/downloads')
 const items = computed(() => data.value || [])

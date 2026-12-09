@@ -38,15 +38,18 @@
 
     <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm overflow-hidden">
       <div class="p-4 lg:p-5 border-b border-slate-100 dark:border-[var(--border)] flex flex-col sm:flex-row sm:items-center gap-3">
-        <div class="relative flex-1 max-w-[360px]">
-          <input v-model="search" type="search" placeholder="Cari email atau nama..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <div class="flex-1 max-w-[360px]">
+          <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari email atau nama..." aria-label="Cari pelanggan">
+            <template #prefix>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </template>
+          </AdminFormInput>
         </div>
-        <select v-model="statusFilter" class="h-9 px-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] focus:outline-none">
+        <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
           <option value="Semua">Semua Status</option>
           <option value="aktif">Aktif</option>
           <option value="nonaktif">Nonaktif</option>
-        </select>
+        </AdminFormSelect>
       </div>
 
       <div class="overflow-x-auto">

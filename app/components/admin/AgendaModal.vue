@@ -1,216 +1,175 @@
 <template>
-  <button ref="triggerBtn" type="button" class="hidden" :data-hs-overlay="`#${overlayId}`">open</button>
-  <div :id="overlayId" class="hs-overlay hidden size-full fixed top-0 start-0 z-[90] overflow-x-hidden overflow-y-auto pointer-events-none hs-overlay-backdrop-open:bg-black/50">
-    <div class="hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500 mt-0 opacity-0 ease-out transition-all sm:max-w-[720px] sm:w-full m-3 sm:mx-auto min-h-[calc(100%-3.5rem)] flex items-center">
-      <div class="w-full flex flex-col bg-[var(--surface)] border border-[var(--border)] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.5)] rounded-[20px] pointer-events-auto overflow-hidden max-h-[96vh]">
-        <div class="px-6 py-5 border-b border-[var(--border)] flex items-center justify-between shrink-0">
-          <div>
-            <h3 class="text-[16px] font-bold text-[var(--text)]">{{ editId ? 'Edit Agenda' : 'Tambah Agenda Baru' }}</h3>
-            <p class="text-[12px] text-[var(--text-secondary)] mt-0.5">Lengkapi detail kegiatan dinas — {{ form.startAt ? new Date(form.startAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'pilih tanggal' }}</p>
-          </div>
-          <button ref="closeBtn" type="button" class="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" :data-hs-overlay="`#${overlayId}`" aria-label="Close">
-            <svg class="shrink-0 w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-          </button>
+  <AdminModal
+    ref="modal"
+    :title="editId ? 'Edit Agenda' : 'Tambah Agenda Baru'"
+    :subtitle="subtitle"
+    size="lg"
+    body-class="space-y-5"
+    @close="resetForm"
+  >
+    <AdminFormField label="Judul Agenda" required>
+      <AdminFormInput v-model="form.title" placeholder="Contoh: Rakor Pendidikan se-NTT" />
+    </AdminFormField>
+
+    <AdminFormGrid :columns="2">
+      <AdminFormField label="Kategori">
+        <AdminFormSelect v-model="form.category">
+          <option value="">Pilih kategori</option>
+          <option value="Rapat">Rapat</option>
+          <option value="Sosialisasi">Sosialisasi</option>
+          <option value="Pelatihan">Pelatihan</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Seminar">Seminar</option>
+          <option value="Upacara">Upacara</option>
+          <option value="Festival Budaya">Festival Budaya</option>
+          <option value="Kunjungan">Kunjungan</option>
+          <option value="Lomba">Lomba</option>
+          <option value="Lainnya">Lainnya</option>
+        </AdminFormSelect>
+      </AdminFormField>
+
+      <AdminFormField label="Prioritas">
+        <AdminFormSelect v-model="form.priority">
+          <option value="biasa">Biasa</option>
+          <option value="penting">Penting</option>
+          <option value="mendesak">Mendesak</option>
+        </AdminFormSelect>
+      </AdminFormField>
+    </AdminFormGrid>
+
+    <AdminFormGrid :columns="2">
+      <AdminFormField label="Mulai" required>
+        <AdminFormInput v-model="form.startAt" type="datetime-local" />
+      </AdminFormField>
+
+      <AdminFormField label="Selesai">
+        <AdminFormInput v-model="form.endAt" type="datetime-local" />
+      </AdminFormField>
+    </AdminFormGrid>
+
+    <AdminFormGrid :columns="2">
+      <AdminFormField label="Lokasi">
+        <AdminFormInput v-model="form.location" placeholder="Aula El Tari Kupang" />
+      </AdminFormField>
+
+      <AdminFormField label="Tautan Peta">
+        <AdminFormInput v-model="form.mapsLink" type="url" placeholder="https://maps.google.com/..." />
+      </AdminFormField>
+    </AdminFormGrid>
+
+    <AdminFormGrid :columns="3">
+      <AdminFormField label="Penanggung Jawab (PIC)">
+        <AdminFormInput v-model="form.organizer" placeholder="Admin Disdikbud" />
+      </AdminFormField>
+
+      <AdminFormField label="Peserta (jumlah)">
+        <AdminFormInput v-model.number="form.participants" type="number" min="0" placeholder="0" />
+      </AdminFormField>
+
+      <AdminFormField label="Zona Waktu">
+        <AdminFormSelect v-model="form.timezone">
+          <option value="WIB">WIB</option>
+          <option value="WITA">WITA</option>
+          <option value="WIT">WIT</option>
+        </AdminFormSelect>
+      </AdminFormField>
+    </AdminFormGrid>
+
+    <AdminFormField label="Deskripsi Kegiatan">
+      <AdminFormTextarea v-model="form.description" :rows="4" placeholder="Jelaskan tujuan, rangkaian acara, dan output kegiatan..." />
+    </AdminFormField>
+
+    <AdminFormGrid :columns="2">
+      <AdminFormField label="Pengingat">
+        <AdminFormSelect v-model="form.reminder">
+          <option value="">Tidak ada</option>
+          <option value="1 jam sebelum">1 jam sebelum</option>
+          <option value="1 hari sebelum">1 hari sebelum</option>
+          <option value="2 hari sebelum">2 hari sebelum</option>
+        </AdminFormSelect>
+      </AdminFormField>
+
+      <AdminFormField label="Warna Kalender">
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button
+            v-for="c in colors"
+            :key="c"
+            type="button"
+            class="h-8 w-8 rounded-full border-2 transition"
+            :class="form.color === c ? 'scale-110 border-[var(--text)]' : 'border-transparent'"
+            :style="{ backgroundColor: c }"
+            :aria-label="`Pilih warna ${c}`"
+            :aria-pressed="form.color === c"
+            @click="form.color = c"
+          />
         </div>
+      </AdminFormField>
+    </AdminFormGrid>
 
-        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-          <!-- Judul -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Judul Agenda <span class="text-red-500">*</span></label>
-            <input v-model="form.title" type="text" placeholder="Contoh: Rakor Pendidikan se-NTT" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
-          </div>
+    <AdminFormGrid :columns="2">
+      <AdminFormField label="Link Online Meeting">
+        <AdminFormInput v-model="form.linkOnline" type="url" placeholder="https://meet.google.com/..." />
+      </AdminFormField>
 
-          <!-- Kategori + Prioritas -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Kategori</label>
-              <select v-model="form.category" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
-                <option value="">Pilih kategori</option>
-                <option value="Rapat">Rapat</option>
-                <option value="Sosialisasi">Sosialisasi</option>
-                <option value="Pelatihan">Pelatihan</option>
-                <option value="Workshop">Workshop</option>
-                <option value="Seminar">Seminar</option>
-                <option value="Upacara">Upacara</option>
-                <option value="Festival Budaya">Festival Budaya</option>
-                <option value="Kunjungan">Kunjungan</option>
-                <option value="Lomba">Lomba</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Prioritas</label>
-              <select v-model="form.priority" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
-                <option value="biasa">Biasa</option>
-                <option value="penting">Penting</option>
-                <option value="mendesak">Mendesak</option>
-              </select>
-            </div>
-          </div>
+      <AdminFormField label="Anggaran">
+        <AdminFormInput v-model="form.budget" placeholder="Rp 0" />
+      </AdminFormField>
+    </AdminFormGrid>
 
-          <!-- Tanggal & Waktu -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Tanggal & Waktu <span class="text-red-500">*</span></label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="text-[11px] text-[var(--text-secondary)] mb-1 block">Mulai</label>
-                <input v-model="form.startAt" type="datetime-local" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
-              </div>
-              <div>
-                <label class="text-[11px] text-[var(--text-secondary)] mb-1 block">Selesai</label>
-                <input v-model="form.endAt" type="datetime-local" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
-              </div>
-            </div>
-          </div>
+    <AdminFormField label="Lampiran Surat Undangan (PDF)" hint="PDF max 5MB">
+      <AdminFormUpload
+        ref="uploader"
+        v-model="attachments"
+        accept="application/pdf"
+        :max-size-mb="5"
+        drop-label="Seret file atau klik untuk upload"
+        @error="error = $event"
+      />
+    </AdminFormField>
 
-          <!-- Lokasi -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Lokasi</label>
-            <input v-model="form.location" type="text" placeholder="Aula El Tari Kupang" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
-            <input v-model="form.mapsLink" type="url" placeholder="https://maps.google.com/... (opsional)" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[13px] outline-none focus:border-blue-500" />
-          </div>
+    <AdminFormField label="Checklist Persiapan" hint="Ketik item lalu Enter.">
+      <AdminFormTags v-model="form.checklist" placeholder="Tambah item" />
+    </AdminFormField>
 
-          <!-- PIC + Peserta + Zona Waktu -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Penanggung Jawab (PIC)</label>
-              <input v-model="form.organizer" type="text" placeholder="Admin Disdikbud" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
-            </div>
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Peserta (jumlah)</label>
-              <input v-model.number="form.participants" type="number" min="0" placeholder="0" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
-            </div>
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Zona Waktu</label>
-              <select v-model="form.timezone" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
-                <option value="WIB">WIB</option>
-                <option value="WITA">WITA</option>
-                <option value="WIT">WIT</option>
-              </select>
-            </div>
-          </div>
+    <AdminFormGrid :columns="2">
+      <AdminFormToggle v-model="form.showInPublic" label="Tampilkan di Website Publik" />
+      <AdminFormToggle v-model="form.showInSlider" label="Tampilkan di Slider Beranda" />
+    </AdminFormGrid>
 
-          <!-- Deskripsi -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Deskripsi Kegiatan</label>
-            <textarea v-model="form.description" rows="4" placeholder="Jelaskan tujuan, rangkaian acara, dan output kegiatan..." class="w-full min-h-[96px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] p-3 text-[13.5px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 resize-none"></textarea>
-          </div>
+    <AdminFormField label="Status">
+      <AdminFormSelect v-model="form.status">
+        <option value="terjadwal">Terjadwal</option>
+        <option value="berlangsung">Berlangsung</option>
+        <option value="selesai">Selesai</option>
+        <option value="dibatalkan">Dibatalkan</option>
+      </AdminFormSelect>
+    </AdminFormField>
 
-          <!-- Pengingat + Warna -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Pengingat</label>
-              <select v-model="form.reminder" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
-                <option value="">Tidak ada</option>
-                <option value="1 jam sebelum">1 jam sebelum</option>
-                <option value="1 hari sebelum">1 hari sebelum</option>
-                <option value="2 hari sebelum">2 hari sebelum</option>
-              </select>
-            </div>
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Warna Kalender</label>
-              <div class="flex gap-2">
-                <button v-for="c in colors" :key="c" type="button" @click="form.color = c" class="w-8 h-8 rounded-full border-2 transition" :class="form.color === c ? 'border-slate-900 dark:border-white scale-110' : 'border-transparent'" :style="{ backgroundColor: c }"></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Link Online + Anggaran -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Link Online Meeting (opsional)</label>
-              <input v-model="form.linkOnline" type="url" placeholder="https://meet.google.com/..." class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[13px] outline-none focus:border-blue-500" />
-            </div>
-            <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Anggaran (opsional)</label>
-              <input v-model="form.budget" type="text" placeholder="Rp 0" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[13px] outline-none focus:border-blue-500" />
-            </div>
-          </div>
-
-          <!-- Lampiran PDF -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Lampiran Surat Undangan (PDF)</label>
-            <div class="rounded-xl border-2 border-dashed border-[var(--border)] p-4 text-center">
-              <div v-if="uploading" class="text-[13px] text-[var(--text-secondary)]">Mengupload...</div>
-              <div v-else-if="form.attachmentDriveId" class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-[18px]">📄</span>
-                  <span class="text-[13px] text-[var(--text)] truncate">Lampiran terupload</span>
-                </div>
-                <button type="button" class="text-[12px] text-red-500 hover:underline" @click="form.attachmentDriveId = ''">Hapus</button>
-              </div>
-              <div v-else>
-                <p class="text-[13px] text-[var(--text-secondary)] mb-2">Seret file atau klik untuk upload</p>
-                <label class="inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-blue-600 text-white text-[13px] font-semibold cursor-pointer hover:bg-blue-700">
-                  Pilih File (PDF)
-                  <input type="file" accept="application/pdf" class="hidden" @change="onFile" />
-                </label>
-                <p class="text-[11px] text-[var(--text-muted)] mt-2">PDF max 5MB</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Checklist -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Checklist Persiapan</label>
-            <div class="min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-2 flex flex-wrap gap-1.5 items-center">
-              <span v-for="(t, i) in form.checklist" :key="i" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-medium">
-                {{ t }} <button type="button" @click="form.checklist.splice(i, 1)" class="text-white/70 hover:text-white">×</button>
-              </span>
-              <input v-model="checklistInput" type="text" @keydown.enter.prevent="addChecklist" placeholder="Tambah item" class="flex-1 min-w-[120px] h-7 outline-none text-[13px] px-1 bg-transparent text-[var(--text)] placeholder:text-[var(--text-muted)]" />
-            </div>
-          </div>
-
-          <!-- Toggles -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] cursor-pointer">
-              <span class="text-[13px] font-medium">Tampilkan di Website Publik</span>
-              <input type="checkbox" v-model="form.showInPublic" class="w-4 h-4 accent-blue-600" />
-            </label>
-            <label class="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] cursor-pointer">
-              <span class="text-[13px] font-medium">Tampilkan di Slider Beranda</span>
-              <input type="checkbox" v-model="form.showInSlider" class="w-4 h-4 accent-blue-600" />
-            </label>
-          </div>
-
-          <!-- Status -->
-          <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Status</label>
-            <select v-model="form.status" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
-              <option value="terjadwal">Terjadwal</option>
-              <option value="berlangsung">Berlangsung</option>
-              <option value="selesai">Selesai</option>
-              <option value="dibatalkan">Dibatalkan</option>
-            </select>
-          </div>
-
-          <p v-if="error" class="text-[12.5px] text-red-500">{{ error }}</p>
-        </div>
-
-        <div class="px-6 py-4 border-t border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-end gap-2 shrink-0">
-          <button type="button" class="h-10 px-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px] font-semibold hover:bg-[var(--surface-2)]" :data-hs-overlay="`#${overlayId}`" :disabled="saving || uploading">Batal</button>
-          <button type="button" class="h-10 px-6 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-[13px] font-semibold inline-flex items-center gap-2" :disabled="saving || uploading" @click="save">
-            {{ saving ? 'Menyimpan...' : (editId ? 'Simpan Agenda' : 'Tambah Agenda') }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+    <template #footer>
+      <AdminFormActions
+        :saving="saving"
+        :error="error"
+        :save-text="editId ? 'Simpan Agenda' : 'Tambah Agenda'"
+        @save="save"
+        @cancel="modal?.close()"
+      />
+    </template>
+  </AdminModal>
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import type { UploadedFile } from '~/utils/form-styles'
+
 const emit = defineEmits<{ saved: [] }>()
 
-const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-const overlayId = `hs-agenda-${uid}`
-const triggerBtn = ref<HTMLButtonElement | null>(null)
-const closeBtn = ref<HTMLButtonElement | null>(null)
+const modal = ref<{ open: (data?: unknown) => void, close: () => void } | null>(null)
+const uploader = ref<{ reset: () => void } | null>(null)
 
 const editId = ref<number | null>(null)
 const error = ref('')
 const saving = ref(false)
-const uploading = ref(false)
-const checklistInput = ref('')
+const attachments = ref<UploadedFile[]>([])
 
 const colors = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b']
 
@@ -230,12 +189,30 @@ const form = reactive({
   timezone: 'WITA',
   linkOnline: '',
   mapsLink: '',
-  attachmentDriveId: '',
   budget: '',
   showInSlider: false,
   showInPublic: true,
   checklist: [] as string[],
 })
+
+const subtitle = computed(() => {
+  const date = form.startAt
+    ? new Date(form.startAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    : 'pilih tanggal'
+  return `Lengkapi detail kegiatan dinas — ${date}`
+})
+
+// Lampiran adalah satu berkas tunggal; model unggah selalu array.
+watch(attachments, (files) => {
+  if (files.length > 1) attachments.value = files.slice(-1)
+})
+
+function resetForm() {
+  editId.value = null
+  error.value = ''
+  attachments.value = []
+  uploader.value?.reset()
+}
 
 function open(row?: any) {
   editId.value = row?.id || null
@@ -254,42 +231,15 @@ function open(row?: any) {
   form.timezone = row?.timezone || 'WITA'
   form.linkOnline = row?.linkOnline || ''
   form.mapsLink = row?.mapsLink || ''
-  form.attachmentDriveId = row?.attachmentDriveId || ''
   form.budget = row?.budget || ''
   form.showInSlider = !!row?.showInSlider
   form.showInPublic = row?.showInPublic != null ? !!row.showInPublic : true
   form.checklist = row?.checklist ? String(row.checklist).split(',').map((s: string) => s.trim()).filter(Boolean) : []
+  attachments.value = row?.attachmentDriveId
+    ? [{ id: row.attachmentDriveId, name: 'Lampiran terupload' }]
+    : []
   error.value = ''
-  checklistInput.value = ''
-  ;(window as any).HSStaticMethods?.autoInit?.()
-  triggerBtn.value?.click()
-}
-
-function addChecklist() {
-  const v = checklistInput.value.trim()
-  if (!v) return
-  if (!form.checklist.includes(v)) form.checklist.push(v)
-  checklistInput.value = ''
-}
-
-async function onFile(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-  if (file.size > 5 * 1024 * 1024) { error.value = 'File melebihi 5MB'; return }
-  uploading.value = true
-  error.value = ''
-  try {
-    const fd = new FormData()
-    fd.append('file', file)
-    const res: any = await $fetch('/api/upload', { method: 'POST', body: fd })
-    form.attachmentDriveId = res.id
-  } catch (e: any) {
-    error.value = e?.data?.statusMessage || e?.message || 'Gagal upload'
-  } finally {
-    uploading.value = false
-  }
-  input.value = ''
+  modal.value?.open()
 }
 
 async function save() {
@@ -316,7 +266,7 @@ async function save() {
       timezone: form.timezone,
       linkOnline: form.linkOnline.trim() || null,
       mapsLink: form.mapsLink.trim() || null,
-      attachmentDriveId: form.attachmentDriveId || null,
+      attachmentDriveId: attachments.value[0]?.id ?? null,
       budget: form.budget.trim() || null,
       showInSlider: form.showInSlider,
       showInPublic: form.showInPublic,
@@ -328,7 +278,7 @@ async function save() {
       await $fetch('/api/agenda', { method: 'POST', body: payload })
     }
     emit('saved')
-    closeBtn.value?.click()
+    modal.value?.close()
   } catch (e: any) {
     error.value = e?.data?.statusMessage || e?.message || 'Gagal menyimpan agenda'
   } finally {

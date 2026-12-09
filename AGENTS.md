@@ -36,6 +36,37 @@
 - Jangan menambah `?locale=` di `useFetch` halaman publik: cookie `i18n_redirected` sudah membawa locale ke request API (SSR lewat middleware, client lewat cookie browser)
 - Tests live in `test/unit/` (node env) and `test/nuxt/` (nuxt env); a file belongs to exactly one project, so `@nuxt/test-utils/runtime` helpers only work under `test/nuxt/`
 
+## Admin form components
+
+**Aturan: setiap elemen form di `/admin` wajib memakai komponen bersama di `app/components/admin/form/`.** Class kontrol mentah (`border`, `bg-…`, `h-9`, `focus:ring-…`) hanya boleh untuk tata letak (grid, jarak, ukuran wrapper). Jangan menambah `tailwind.config`, `cva`, atau komponen form baru sebelum memeriksa daftar ini.
+
+Satu sumber token: `app/utils/form-styles.ts` (`controlClass`, `textareaClass`, `checkboxClass`, `labelClass`, `buttonClass`, `sectionCardClass`, `actionBarClass`). Warna wajib variabel tema (`--surface`, `--surface-2`, `--border`, `--text`, `--text-secondary`, `--text-muted`); jangan `bg-white`/`slate-*`.
+
+| Komponen | Props utama | Kapan dipakai |
+|---|---|---|
+| `AdminFormField` | `label`, `hint`, `error`, `required`, `for`, `maxlength`, `length` | Membungkus satu kontrol: label + hint/error + `id`/`aria-describedby` otomatis |
+| `AdminFormInput` | `type`, `size` (`sm`/`md`/`lg`), `v-model`, `#prefix`, `#suffix` | Semua input teks/angka/tanggal/waktu/cari. `class` mendarat di wrapper |
+| `AdminFormTextarea` | `rows`, `size`, `v-model` | Teks multi-baris (bukan artikel: pakai `AdminFormRichText`) |
+| `AdminFormSelect` | `options`, `placeholder`, `size`, `v-model` | Dropdown; root adalah `<select>` sehingga `class` untuk lebar |
+| `AdminFormToggle` | `v-model`, label | Saklar on/off |
+| `AdminFormCheckbox` | `v-model`, `value` (untuk model array) | Centang berlabel; tanpa label di tabel pakai `checkboxClass` |
+| `AdminFormTags` | `v-model` (array string) | Input tag/chip |
+| `AdminFormOptionCards` | `v-model`, `:options` (`OptionCard[]`) | Pilihan berbentuk kartu |
+| `AdminFormButton` | `variant` (`primary`/`secondary`/`ghost`/`danger`/`warning`/`link`), `size`, `loading`, `block`, `sizeClass`, `#icon` | Semua tombol aksi form/modal |
+| `AdminFormSection` | `title`, `description`, `#header`, `#actions` | Kartu section dalam form panjang |
+| `AdminFormGrid` | `cols` | Grid field responsif |
+| `AdminFormActions` | — | Baris tombol simpan/batal |
+| `AdminFormUpload` | `v-model`, `accept`, `multiple`, `showExisting`, event `uploaded`/`uploading`/`error`/`remove`, expose `pick()`/`reset()` | Unggah berkas (membungkus Preline `data-hs-file-upload`) |
+| `AdminFormRichText` | `v-model`, `preset` (`full`/`basic`), `upload-url` | Artikel/HTML (CKEditor); satu-satunya tempat impor `ckeditor5` |
+| `AdminModal` | `v-model:open`, `size` | Kerangka modal (Preline overlay memiliki scroll-lock & Escape) |
+
+Pengecualian yang disengaja (jangan dimigrasi tanpa alasan baru):
+- `<input type="checkbox">` tanpa label di dalam tabel (pilih baris / pilih semua) memakai `:class="checkboxClass"` — sudah token bersama, bukan class lokal.
+- `<input type="color">`, `<input type="file">` tersembunyi, dan `<input class="sr-only">` untuk toggle saklar buatan sendiri.
+- Checkbox di atas kartu bergradasi gelap (`berita/index.vue`, grid view) memakai class putih lokal agar tetap terlihat; jangan dipakai di tempat lain.
+- Toggle segmented view-mode (list/grid/accordion) bukan kontrol form.
+- Halaman `admin/profil/index.vue`, `admin/sosmed/index.vue`, dan bagian non-filter `admin/komentar.vue` belum dimigrasi (lihat `.scratch/admin-form-components/spec.md`).
+
 ## Agent skills
 
 Engineering skills from `mattpocock/skills` are vendored under `.agents/skills/` (project) and `~/.agents/skills/` (global). Lockfile: `skills-lock.json`. Update with `npx skills@latest update -p` / `-g`.

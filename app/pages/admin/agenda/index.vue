@@ -63,26 +63,29 @@
 
     <!-- Filters -->
     <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm p-3 lg:p-4 mb-5 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
-      <div class="relative flex-1">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input v-model="search" type="text" placeholder="Cari agenda, lokasi, penanggung jawab..." class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50/60 dark:bg-[var(--surface-2)] focus:bg-white dark:focus:bg-[var(--surface)] text-[13.5px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition" />
+      <div class="flex-1">
+        <AdminFormInput v-model="search" type="search" placeholder="Cari agenda, lokasi, penanggung jawab..." aria-label="Cari agenda">
+          <template #prefix>
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </template>
+        </AdminFormInput>
       </div>
       <div class="flex gap-2 flex-wrap items-center">
-        <select v-model="categoryFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none">
+        <AdminFormSelect v-model="categoryFilter" class="w-auto" aria-label="Filter kategori">
           <option value="Semua">Semua Kategori</option>
           <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
-        </select>
-        <select v-model="statusFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none">
+        </AdminFormSelect>
+        <AdminFormSelect v-model="statusFilter" class="w-auto" aria-label="Filter status">
           <option value="Semua">Semua Status</option>
           <option value="terjadwal">Terjadwal</option>
           <option value="berlangsung">Berlangsung</option>
           <option value="selesai">Selesai</option>
           <option value="dibatalkan">Dibatalkan</option>
-        </select>
-        <select v-model="organizerFilter" class="h-10 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium outline-none">
+        </AdminFormSelect>
+        <AdminFormSelect v-model="organizerFilter" class="w-auto" aria-label="Filter PIC">
           <option value="Semua">Semua PIC</option>
           <option v-for="o in organizers" :key="o" :value="o">{{ o }}</option>
-        </select>
+        </AdminFormSelect>
         <div class="flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50 dark:bg-[var(--surface-2)] text-[13px] font-medium">
           <button type="button" @click="prevMonth" class="px-2 hover:bg-white dark:hover:bg-[var(--surface)] rounded-lg">‹</button>
           <span class="px-2 text-slate-700 dark:text-[var(--text)]">{{ monthName }} {{ currentYear }}</span>

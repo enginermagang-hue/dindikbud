@@ -35,37 +35,31 @@
 
         <div v-if="tab==='Profil'">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="text-[12px] font-semibold text-slate-500">Nama</label>
-              <input v-model="form.name" :disabled="!editing" class="mt-1 w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400 disabled:opacity-60" />
-            </div>
-            <div>
-              <label class="text-[12px] font-semibold text-slate-500">No HP</label>
-              <input v-model="form.hp" :disabled="!editing" class="mt-1 w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400 disabled:opacity-60" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="text-[12px] font-semibold text-slate-500">Bidang</label>
-              <input v-model="form.bidang" :disabled="!editing" class="mt-1 w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400 disabled:opacity-60" />
-            </div>
+            <AdminFormField label="Nama">
+              <AdminFormInput v-model="form.name" :disabled="!editing" />
+            </AdminFormField>
+            <AdminFormField label="No HP">
+              <AdminFormInput v-model="form.hp" type="tel" :disabled="!editing" />
+            </AdminFormField>
+            <AdminFormField label="Bidang" class="sm:col-span-2">
+              <AdminFormInput v-model="form.bidang" :disabled="!editing" />
+            </AdminFormField>
           </div>
-          <button type="button" @click="saveProfile" :disabled="saving" class="mt-4 h-10 px-5 rounded-xl bg-blue-600 text-white text-[13px] font-semibold disabled:opacity-50">Simpan Perubahan</button>
+          <AdminFormButton class="mt-4" :loading="saving" @click="saveProfile">Simpan Perubahan</AdminFormButton>
         </div>
 
         <div v-else-if="tab==='Keamanan'">
           <div class="space-y-3 max-w-md">
-            <div>
-              <label class="text-[12px] font-semibold text-slate-500">Password Lama</label>
-              <input v-model="pw.old" type="password" class="mt-1 w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-            </div>
-            <div>
-              <label class="text-[12px] font-semibold text-slate-500">Password Baru</label>
-              <input v-model="pw.neu" type="password" class="mt-1 w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-            </div>
-            <div>
-              <label class="text-[12px] font-semibold text-slate-500">Konfirmasi</label>
-              <input v-model="pw.conf" type="password" class="mt-1 w-full h-10 px-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-blue-400" />
-            </div>
-            <button type="button" @click="changePassword" class="h-10 px-5 rounded-xl bg-blue-600 text-white text-[13px] font-semibold">Ganti Password</button>
+            <AdminFormField label="Password Lama">
+              <AdminFormInput v-model="pw.old" type="password" />
+            </AdminFormField>
+            <AdminFormField label="Password Baru">
+              <AdminFormInput v-model="pw.neu" type="password" />
+            </AdminFormField>
+            <AdminFormField label="Konfirmasi">
+              <AdminFormInput v-model="pw.conf" type="password" />
+            </AdminFormField>
+            <AdminFormButton @click="changePassword">Ganti Password</AdminFormButton>
           </div>
         </div>
 

@@ -69,56 +69,55 @@
             <div class="p-4 border-b border-[var(--border)] flex flex-col gap-4">
               <!-- Row 1: Searchbar + View Toggle -->
               <div class="flex items-center gap-3">
-                <div class="flex-1 relative">
-                  <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                  <input v-model="search" type="text" placeholder="Cari pengumuman, nomor surat, atau kata kunci..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                <div class="flex-1">
+                  <AdminFormInput v-model="search" type="search" placeholder="Cari pengumuman, nomor surat, atau kata kunci..." aria-label="Cari pengumuman">
+                    <template #prefix>
+                      <svg class="h-[18px] w-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </template>
+                  </AdminFormInput>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" @click="viewMode = 'table'" class="p-2.5 rounded-lg border transition-colors" :class="viewMode === 'table' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-[var(--text-muted)] border-[var(--border)]'">
+                  <button type="button" class="rounded-lg border p-2.5 transition-colors" :class="viewMode === 'table' ? 'border-blue-600 bg-blue-600 text-white' : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'" aria-label="Tampilan tabel" @click="viewMode = 'table'">
                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
                   </button>
-                  <button type="button" @click="viewMode = 'card'" class="p-2.5 rounded-lg border transition-colors" :class="viewMode === 'card' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-[var(--text-muted)] border-[var(--border)]'">
+                  <button type="button" class="rounded-lg border p-2.5 transition-colors" :class="viewMode === 'card' ? 'border-blue-600 bg-blue-600 text-white' : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'" aria-label="Tampilan kartu" @click="viewMode = 'card'">
                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                   </button>
                 </div>
               </div>
               <!-- Row 2: Select Filters -->
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div>
-                  <label class="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide">Jenis Pengumuman</label>
-                  <select v-model="jenisFilter" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+              <AdminFormGrid :columns="4">
+                <AdminFormField label="Jenis Pengumuman">
+                  <AdminFormSelect v-model="jenisFilter">
                     <option value="">Semua Jenis</option>
                     <option v-for="j in jenisOptions" :key="j" :value="j">{{ j }}</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide">Status Publikasi</label>
-                  <select v-model="statusFilter" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                  </AdminFormSelect>
+                </AdminFormField>
+                <AdminFormField label="Status Publikasi">
+                  <AdminFormSelect v-model="statusFilter">
                     <option value="">Semua Status</option>
                     <option value="Aktif">Aktif</option>
                     <option value="Draft">Draft</option>
                     <option value="Scheduled">Scheduled</option>
                     <option value="Kadaluarsa">Kadaluarsa</option>
                     <option value="Diarsipkan">Diarsipkan</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide">Prioritas</label>
-                  <select v-model="prioritasFilter" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                  </AdminFormSelect>
+                </AdminFormField>
+                <AdminFormField label="Prioritas">
+                  <AdminFormSelect v-model="prioritasFilter">
                     <option value="">Semua Prioritas</option>
                     <option value="BIASA">BIASA</option>
                     <option value="PENTING">PENTING</option>
                     <option value="MENDESAK">MENDESAK</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide">Rentang Tanggal</label>
-                  <div class="mt-1 grid grid-cols-2 gap-2">
-                    <input v-model="dariFilter" type="date" class="w-full rounded-lg border border-[var(--border)] bg-white px-2 py-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-                    <input v-model="sampaiFilter" type="date" class="w-full rounded-lg border border-[var(--border)] bg-white px-2 py-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+                  </AdminFormSelect>
+                </AdminFormField>
+                <AdminFormField label="Rentang Tanggal">
+                  <div class="grid grid-cols-2 gap-2">
+                    <AdminFormInput v-model="dariFilter" type="date" aria-label="Dari tanggal" />
+                    <AdminFormInput v-model="sampaiFilter" type="date" aria-label="Sampai tanggal" />
                   </div>
-                </div>
-              </div>
+                </AdminFormField>
+              </AdminFormGrid>
               <div v-if="hasActiveFilters" class="flex flex-wrap items-center gap-2">
                 <button type="button" @click="clearFilters" class="text-[12px] text-blue-600 hover:underline">Reset semua</button>
               </div>
@@ -132,7 +131,7 @@
                 <thead class="bg-[#F8FAFC] border-b border-[var(--border)]">
                   <tr class="text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">
                     <th class="px-3 py-3 w-10">
-                      <input type="checkbox" class="w-4 h-4 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" :checked="allSelected" :indeterminate.prop="someSelected" @change="toggleAll" />
+                      <input type="checkbox" :class="checkboxClass" :checked="allSelected" :indeterminate.prop="someSelected" aria-label="Pilih semua" @change="toggleAll" />
                     </th>
                     <th class="px-3 py-3 min-w-[280px]">Pengumuman</th>
                     <th class="px-3 py-3">Jenis</th>
@@ -147,7 +146,7 @@
                 <tbody class="divide-y divide-[var(--border)]">
                   <tr v-for="row in paginated" :key="row.id" :class="['hover:bg-[var(--surface-2)]/80', row.prioritas === 'PENTING' ? 'bg-[#FEF2F2]/60' : '', (row.daysLeft != null && row.daysLeft >= 0 && row.daysLeft <= 7 && (row.effStatus || row.status) === 'Aktif' && !row.permanen) ? 'bg-[#FFFBEB]' : '']">
                     <td class="px-3 py-3">
-                      <input type="checkbox" class="w-4 h-4 rounded border-[var(--border)] text-blue-600 focus:ring-blue-600/20" :checked="selected.has(row.id)" @change="toggleRow(row.id)" />
+                      <input type="checkbox" :class="checkboxClass" :checked="selected.has(row.id)" :aria-label="`Pilih ${row.title}`" @change="toggleRow(row.id)" />
                     </td>
                     <td class="px-3 py-3">
                       <div class="flex items-start gap-2">
@@ -244,11 +243,11 @@
           <!-- Pagination -->
           <div class="p-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+              <AdminFormSelect v-model.number="pageSize" size="sm" class="w-auto" aria-label="Baris per halaman">
                 <option :value="5">5</option>
                 <option :value="10">10</option>
                 <option :value="25">25</option>
-              </select>
+              </AdminFormSelect>
               <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
             </div>
             <div class="flex items-center gap-1">
@@ -291,6 +290,7 @@ const loading = ref(false)
 const error = ref('')
 
 const jenisOptions = ['Edaran Resmi', 'Jadwal Kegiatan', 'Libur & Cuti', 'Lomba & Seleksi', 'Bantuan Dana', 'Informasi PPID', 'Siaran Pers', 'Informasi Publik']
+
 const search = ref('')
 const statusFilter = ref('')
 const jenisFilter = ref('')

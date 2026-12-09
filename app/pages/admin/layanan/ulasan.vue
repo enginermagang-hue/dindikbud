@@ -9,13 +9,13 @@
         </p>
       </div>
       <div class="flex items-center gap-2">
-        <select v-model="statusFilter" class="h-9 px-2 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+        <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
           <option value="">Semua Status</option>
           <option value="pending">Menunggu</option>
           <option value="approved">Disetujui</option>
           <option value="rejected">Ditolak</option>
-        </select>
-        <input v-model="search" type="text" placeholder="Cari pengulas / komentar..." class="h-9 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all w-full sm:w-56" />
+        </AdminFormSelect>
+        <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari pengulas / komentar..." aria-label="Cari ulasan" class="w-full sm:w-56" />
       </div>
     </div>
 
@@ -87,11 +87,13 @@
 
       <div class="p-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <select v-model.number="pageSize" class="h-8 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
-            <option :value="5">5</option>
-            <option :value="10">10</option>
-            <option :value="25">25</option>
-          </select>
+          <AdminFormSelect
+            v-model="pageSize"
+            size="sm"
+            class="w-auto"
+            :options="[{ value: 5, label: '5' }, { value: 10, label: '10' }, { value: 25, label: '25' }]"
+            aria-label="Baris per halaman"
+          />
           <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} &middot; {{ filtered.length }} hasil</span>
         </div>
         <div class="flex items-center gap-1">

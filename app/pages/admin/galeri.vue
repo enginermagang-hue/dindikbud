@@ -118,21 +118,21 @@
               <div class="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                 <button v-if="selected.size" type="button" class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-[12px] font-medium hover:bg-red-100" @click="askDeleteSelected">Hapus ({{ selected.size }})</button>
                 <button v-if="selected.size" type="button" class="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-[12px] font-medium hover:bg-slate-50" @click="showMoveAlbum = true">Pindah Album</button>
-                <select v-model="albumFilter" class="h-9 px-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+                <AdminFormSelect v-model="albumFilter" size="sm" class="w-auto" aria-label="Filter album">
                   <option value="">Semua Album</option>
                   <option v-for="a in albums" :key="a.id" :value="String(a.id)">{{ a.title }}</option>
-                </select>
-                <select v-model="statusFilter" class="h-9 px-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+                </AdminFormSelect>
+                <AdminFormSelect v-model="statusFilter" size="sm" class="w-auto" aria-label="Filter status">
                   <option value="Semua">Status: Semua</option>
                   <option value="aktif">Aktif</option>
                   <option value="arsip">Arsip</option>
-                </select>
-                <select v-model="sortBy" class="h-9 px-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all">
+                </AdminFormSelect>
+                <AdminFormSelect v-model="sortBy" size="sm" class="w-auto" aria-label="Urutkan">
                   <option value="terbaru">Terbaru</option>
                   <option value="terlama">Terlama</option>
                   <option value="nama">Nama</option>
                   <option value="populer">Populer</option>
-                </select>
+                </AdminFormSelect>
                 <div class="flex items-center rounded-xl border border-slate-200 dark:border-[var(--border)] p-1 bg-slate-50 dark:bg-[var(--surface-2)]">
                   <button type="button" @click="viewMode = 'grid'" class="w-8 h-8 rounded-lg flex items-center justify-center transition" :class="viewMode === 'grid' ? 'bg-white dark:bg-[var(--surface)] shadow-sm text-slate-900 dark:text-white' : 'text-slate-400'">
                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
@@ -142,7 +142,7 @@
                   </button>
                 </div>
                 <div class="relative flex-1 sm:flex-none">
-                  <input v-model="search" type="text" placeholder="Cari foto..." class="h-9 pl-3 pr-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all w-full sm:w-56" />
+                  <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari foto..." aria-label="Cari foto" class="w-full sm:w-56" />
                 </div>
               </div>
             </div>
@@ -169,7 +169,7 @@
                 <img :src="`/api/media/${p.driveFileId}`" :alt="p.altText || p.caption || ''" class="w-full h-full object-cover" loading="lazy" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <label class="absolute top-2 left-2 w-6 h-6 rounded-md bg-black/50 flex items-center justify-center cursor-pointer">
-                  <input type="checkbox" class="w-3.5 h-3.5 accent-blue-600" :checked="selected.has(p.id)" @change="toggleSelect(p.id)" />
+                  <input type="checkbox" :class="checkboxClass" :checked="selected.has(p.id)" :aria-label="`Pilih ${p.title || p.caption || 'foto'}`" @change="toggleSelect(p.id)" />
                 </label>
                 <div class="absolute bottom-2 left-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   <p class="text-[11.5px] text-white truncate">{{ p.title || p.caption || 'Tanpa judul' }}</p>
@@ -190,7 +190,7 @@
             <!-- List view -->
             <div v-else class="space-y-2">
               <div v-for="p in filtered" :key="p.id" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-[var(--border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition">
-                <input type="checkbox" class="w-4 h-4 accent-blue-600" :checked="selected.has(p.id)" @change="toggleSelect(p.id)" />
+                <input type="checkbox" :class="checkboxClass" :checked="selected.has(p.id)" :aria-label="`Pilih ${p.title || p.caption || 'foto'}`" @change="toggleSelect(p.id)" />
                 <img :src="`/api/media/${p.driveFileId}`" :alt="p.altText || p.caption || ''" class="w-14 h-14 rounded-lg object-cover shrink-0" loading="lazy" />
                 <div class="flex-1 min-w-0">
                   <div class="font-medium text-[13.5px] text-slate-900 dark:text-white truncate">{{ p.title || p.caption || 'Tanpa judul' }}</div>
@@ -262,10 +262,10 @@
     <div v-if="showMoveAlbum" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
       <div class="bg-white dark:bg-[var(--surface)] rounded-2xl p-5 w-full max-w-sm shadow-xl">
         <h3 class="text-[15px] font-semibold mb-3 text-slate-900 dark:text-white">Pindah Album</h3>
-        <select v-model="moveTargetAlbum" class="w-full h-9 px-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--border)] text-[13px] mb-4">
+        <AdminFormSelect v-model="moveTargetAlbumModel" size="sm" class="mb-4" aria-label="Album tujuan">
           <option :value="null">Tanpa Album</option>
           <option v-for="a in albums" :key="a.id" :value="a.id">{{ a.title }}</option>
-        </select>
+        </AdminFormSelect>
         <div class="flex justify-end gap-2">
           <button type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-medium" @click="showMoveAlbum = false">Batal</button>
           <button type="button" class="px-4 py-2 rounded-xl bg-[#2563eb] text-white text-[13px] font-semibold" @click="runMoveAlbum">Pindahkan</button>
@@ -326,6 +326,8 @@
 </template>
 
 <script setup lang="ts">
+import { checkboxClass } from '~/utils/form-styles'
+
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
 useSeoMeta({ title: 'Galeri - Admin' })
@@ -351,6 +353,13 @@ const deleting = ref(false)
 const showMoveAlbum = ref(false)
 const showStorageModal = ref(false)
 const moveTargetAlbum = ref<number | null>(null)
+/** `AdminFormSelect` mengembalikan string; kembalikan ke angka/null seperti select sebelumnya. */
+const moveTargetAlbumModel = computed({
+  get: () => moveTargetAlbum.value,
+  set: (v: string | number | null) => {
+    moveTargetAlbum.value = v === '' || v == null ? null : Number(v)
+  },
+})
 
 const confirm = reactive({
   open: false,

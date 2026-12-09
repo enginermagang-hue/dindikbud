@@ -58,39 +58,34 @@
     <!-- Filter -->
     <div class="bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200 dark:border-[var(--border)] shadow-sm p-4 mb-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-        <div class="lg:col-span-2">
-          <label class="text-[12px] font-semibold text-slate-500">Cari</label>
-          <input v-model="searchInput" type="text" placeholder="Cari deskripsi atau nama pengguna..." class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-2)] text-[13px] outline-none focus:border-blue-400" />
-        </div>
-        <div>
-          <label class="text-[12px] font-semibold text-slate-500">Pengguna</label>
-          <select v-model="filters.userId" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-2)] text-[13px] outline-none focus:border-blue-400">
+        <AdminFormField label="Cari" class="lg:col-span-2">
+          <AdminFormInput v-model="searchInput" type="search" placeholder="Cari deskripsi atau nama pengguna..." />
+        </AdminFormField>
+        <AdminFormField label="Pengguna">
+          <AdminFormSelect v-model="filters.userId">
             <option value="">Semua Pengguna</option>
             <option v-for="u in usersList" :key="u.userId" :value="String(u.userId)">{{ u.userName }} ({{ u.userRole || '-' }})</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-[12px] font-semibold text-slate-500">Modul</label>
-          <select v-model="filters.modul" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-2)] text-[13px] outline-none focus:border-blue-400">
+          </AdminFormSelect>
+        </AdminFormField>
+        <AdminFormField label="Modul">
+          <AdminFormSelect v-model="filters.modul">
             <option value="">Semua Modul</option>
             <option v-for="m in MODUL_OPTIONS" :key="m.value" :value="m.value">{{ m.label }}</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-[12px] font-semibold text-slate-500">Aksi</label>
-          <select v-model="filters.aksi" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-2)] text-[13px] outline-none focus:border-blue-400">
+          </AdminFormSelect>
+        </AdminFormField>
+        <AdminFormField label="Aksi">
+          <AdminFormSelect v-model="filters.aksi">
             <option value="">Semua Aksi</option>
             <option v-for="a in AKSI_OPTIONS" :key="a.value" :value="a.value">{{ a.label }}</option>
-          </select>
-        </div>
-        <div class="lg:col-span-2">
-          <label class="text-[12px] font-semibold text-slate-500">Tanggal</label>
-          <div class="mt-1 flex items-center gap-2">
-            <input v-model="filters.from" type="date" class="w-full h-10 px-2 rounded-lg border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-2)] text-[12.5px] outline-none focus:border-blue-400" />
-            <span class="text-slate-400 text-[12px]">s.d.</span>
-            <input v-model="filters.to" type="date" class="w-full h-10 px-2 rounded-lg border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-2)] text-[12.5px] outline-none focus:border-blue-400" />
+          </AdminFormSelect>
+        </AdminFormField>
+        <AdminFormField label="Tanggal" class="lg:col-span-2">
+          <div class="flex items-center gap-2">
+            <AdminFormInput v-model="filters.from" type="date" aria-label="Dari tanggal" />
+            <span class="text-[12px] text-[var(--text-muted)]">s.d.</span>
+            <AdminFormInput v-model="filters.to" type="date" aria-label="Sampai tanggal" />
           </div>
-        </div>
+        </AdminFormField>
       </div>
 
       <!-- Chip filter by tipe aksi -->
