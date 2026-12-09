@@ -5,6 +5,9 @@
 .nitro
 .cache
 dist
+# Written by @nuxt/test-utils at test time; pins the setup version of the
+# installed package, so it is derived state, not source.
+.nuxtrc
 
 # Node dependencies
 node_modules
