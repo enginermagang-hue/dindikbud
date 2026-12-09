@@ -123,10 +123,10 @@ export function groupJamOperasional(rows: JamOperasionalRow[]): { days: string; 
   const out: { days: string; mulai: string; selesai: string; aktif: boolean }[] = []
   let start = 0
   for (let i = 1; i <= ordered.length; i++) {
-    if (i === ordered.length || sig(ordered[i]) !== sig(ordered[start])) {
+    if (i === ordered.length || sig(ordered[i]!) !== sig(ordered[start]!)) {
       const group = ordered.slice(start, i)
-      const first = group[0]
-      const last = group[group.length - 1]
+      const first = group[0]!
+      const last = group[group.length - 1]!
       out.push({
         days: group.length === 1 ? first.hari : `${first.hari}-${last.hari}`,
         mulai: first.mulai,
@@ -145,8 +145,8 @@ export function isJamBuka(rows: JamOperasionalRow[], now: Date = new Date()): bo
     const hari = HARI_ORDER[(wita.getDay() + 6) % 7]
     const row = (rows || []).find((r) => r && r.hari === hari)
     if (!row || !row.aktif || !row.mulai || !row.selesai) return false
-    const [h1, m1] = row.mulai.split(':').map(Number)
-    const [h2, m2] = row.selesai.split(':').map(Number)
+    const [h1 = 0, m1 = 0] = row.mulai.split(':').map(Number)
+    const [h2 = 0, m2 = 0] = row.selesai.split(':').map(Number)
     const mins = wita.getHours() * 60 + wita.getMinutes()
     return mins >= h1 * 60 + m1 && mins <= h2 * 60 + m2
   } catch {
@@ -182,14 +182,14 @@ export function wazeUrl(query: string): string {
 
 export function wilayahRoman(wilayah: string): string {
   const m = (wilayah || '').match(/([IVXLC]+)\s*$/i)
-  return m ? m[1].toUpperCase() : (wilayah || '').trim()
+  return m ? (m[1] ?? '').toUpperCase() : (wilayah || '').trim()
 }
 
 export function nameInitials(name: string): string {
   const parts = (name || '').trim().split(/\s+/).filter(Boolean)
   if (!parts.length) return ''
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[0][0] + parts[1][0]).toUpperCase()
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase()
+  return ((parts[0]![0] ?? '') + (parts[1]![0] ?? '')).toUpperCase()
 }
 
 export function cabangInitials(c: CabangDinasItem): string {

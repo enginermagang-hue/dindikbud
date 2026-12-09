@@ -17,7 +17,7 @@ export function safeMapsEmbed(raw?: string | null): string {
   if (!raw) return ''
 
   const srcMatch = raw.match(/src\s*=\s*["']([^"']+)["']/i)
-  const candidate = (srcMatch ? srcMatch[1] : raw).trim()
+  const candidate = (srcMatch?.[1] ?? raw).trim()
 
   let url: URL
   try {

@@ -39,6 +39,7 @@ export function useStickyToolbar(rootMarginTop = `-${HEADER_HEIGHT}px`) {
     if (!sentinel.value) return
     const obs = new IntersectionObserver(
       ([entry]) => {
+        if (!entry) return
         stuck.value = !entry.isIntersecting
       },
       { threshold: 0, rootMargin: `${rootMarginTop} 0px 0px 0px` },
