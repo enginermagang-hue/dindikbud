@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { slider } from '../../db/schema'
 import { and, eq, like, or, asc } from 'drizzle-orm'
+import { applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -34,6 +35,10 @@ export default defineEventHandler(async (event) => {
   if (conditions.length) qb = qb.where(conditions.length === 1 ? conditions[0] : and(...conditions) as any) as any
 
   const rows = await qb.orderBy(asc(slider.order), asc(slider.id)).limit(limit).offset(offset)
+  // Slider publik mengikuti bahasa halaman; panel admin tetap bahasa asli.
+  const localized = publicMode
+    ? await applyTranslations(rows, 'slider', resolveContentLocale(event))
+    : rows
 
   const normalize = (r: any) => ({
     ...r,
@@ -42,7 +47,7 @@ export default defineEventHandler(async (event) => {
   })
   // public schedule filtering in JS (scheduleAlways OR within range)
   if (publicMode) {
-    return rows
+    return localized
       .filter((r: any) => {
         if (r.scheduleAlways) return true
         const s = r.scheduleStart ? new Date(r.scheduleStart).getTime() : null
@@ -54,5 +59,5 @@ export default defineEventHandler(async (event) => {
       })
       .map(normalize)
   }
-  return rows.map(normalize)
+  return localized.map(normalize)
 })

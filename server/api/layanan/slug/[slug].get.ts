@@ -2,6 +2,7 @@ import { useDb } from '../../../utils/db'
 import { ajuanLayanan, layanan, layananLampiran, layananUlasan } from '../../../db/schema'
 import { and, count, desc, eq } from 'drizzle-orm'
 import { parseLayananMeta, readProcedure } from '../../../utils/layanan'
+import { applyTranslations, resolveContentLocale } from '../../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
@@ -53,18 +54,19 @@ export default defineEventHandler(async (event) => {
     .from(ajuanLayanan)
     .where(eq(ajuanLayanan.layananId, row.id))
 
-  const meta = parseLayananMeta(row.meta)
+  const [localized = row] = await applyTranslations([row], 'layanan', resolveContentLocale(event))
+  const meta = parseLayananMeta(localized.meta)
   const totalReviews = reviews.length
 
   return {
-    ...row,
+    ...localized,
     meta: {
       ...meta,
       rating: totalReviews ? Number((sum / totalReviews).toFixed(1)) : meta.rating,
       reviewCount: totalReviews || meta.reviewCount,
       applicants: Number(ajuanCount?.total || 0) || meta.applicants,
     },
-    procedure: readProcedure(row.procedure),
+    procedure: readProcedure(localized.procedure),
     attachments,
     reviews: reviews.map((review) => ({
       ...review,

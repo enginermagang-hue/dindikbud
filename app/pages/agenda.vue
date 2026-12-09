@@ -682,7 +682,7 @@ const monthOptions = computed(() => {
     const key = `${d.getFullYear()}-${d.getMonth()}`
     if (seen.has(key)) continue
     seen.add(key)
-    out.push({ key, label: d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }).replace('.', ''), year: d.getFullYear(), month: d.getMonth() })
+    out.push({ key, label: d.toLocaleDateString(dateLocaleTag(), { month: 'short', year: 'numeric' }).replace('.', ''), year: d.getFullYear(), month: d.getMonth() })
   }
   return out.slice(0, 4)
 })
@@ -815,7 +815,7 @@ const calMonth = ref(new Date().getMonth())
 
 const calendarCells = computed(() => buildCells(calYear.value, calMonth.value))
 const miniCells = computed(() => buildCells(calYear.value, calMonth.value))
-const calendarTitle = computed(() => new Date(calYear.value, calMonth.value, 1).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }).replace('.', ''))
+const calendarTitle = computed(() => new Date(calYear.value, calMonth.value, 1).toLocaleDateString(dateLocaleTag(), { month: 'short', year: 'numeric' }).replace('.', ''))
 const miniTitle = computed(() => calendarTitle.value)
 
 function setMonth(d: Date) {

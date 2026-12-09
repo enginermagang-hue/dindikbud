@@ -2,6 +2,7 @@ import { useDb } from '../../utils/db'
 import { pengumuman, pengumumanLampiran } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 import { pengumumanStatus } from '../../utils/pengumuman-status'
+import { applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'))
@@ -27,5 +28,6 @@ export default defineEventHandler(async (event) => {
     })
     .from(pengumumanLampiran)
     .where(eq(pengumumanLampiran.pengumumanId, id))
-  return { ...row, effStatus, attachments }
+  const [localized] = await applyTranslations([row], 'pengumuman', resolveContentLocale(event))
+  return { ...localized, effStatus, attachments }
 })

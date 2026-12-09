@@ -1,6 +1,7 @@
 import { useDb } from '../../../utils/db'
 import { galeriAlbums, galeriFotos } from '../../../db/schema'
 import { desc, eq, sql, asc } from 'drizzle-orm'
+import { applyTranslations, resolveContentLocale } from '../../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const db = useDb()
@@ -42,7 +43,8 @@ export default defineEventHandler(async (event) => {
     if (p.albumId != null && !firstMap.has(p.albumId)) firstMap.set(p.albumId, p.driveFileId)
   }
 
-  return visibleAlbums.map((a) => ({
+  const localized = await applyTranslations(visibleAlbums, 'galeri_albums', resolveContentLocale(event))
+  return localized.map((a) => ({
     ...a,
     photoCount: countMap.get(a.id) || 0,
     coverImageId: a.coverImageId || firstMap.get(a.id) || null,

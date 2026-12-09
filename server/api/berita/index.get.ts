@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
-import { berita, users, kategori, komentar, beritaViewLog } from '../../db/schema'
+import { berita, users, kategori, komentar, beritaViewLog, translations } from '../../db/schema'
 import { eq, desc, inArray, sql, like, ne, or, and } from 'drizzle-orm'
+import { applyCategoryTranslations, applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -14,6 +15,7 @@ export default defineEventHandler(async (event) => {
   const limit = Number(query.limit) || 20
   const offset = Number(query.offset) || 0
   const db = useDb()
+  const locale = resolveContentLocale(event)
   let q = db
     .select({
       id: berita.id,
@@ -60,7 +62,22 @@ export default defineEventHandler(async (event) => {
   if (kategoriSlug) conditions.push(eq(kategori.slug, kategoriSlug))
   if (search) {
     const p = `%${search}%`
-    conditions.push(or(like(berita.title, p), like(berita.excerpt, p)))
+    const matches: any[] = [like(berita.title, p), like(berita.excerpt, p)]
+    // Pencarian di halaman EN juga menjangkau judul/ringkasan terjemahan.
+    if (locale === 'en') {
+      const translated = await db
+        .select({ entityId: translations.entityId })
+        .from(translations)
+        .where(and(
+          eq(translations.entity, 'berita'),
+          eq(translations.locale, 'en'),
+          inArray(translations.field, ['title', 'excerpt']),
+          like(translations.value, p),
+        ))
+      const ids = translated.map((t) => Number(t.entityId)).filter((id) => Number.isFinite(id))
+      if (ids.length) matches.push(inArray(berita.id, ids))
+    }
+    conditions.push(or(...matches))
   }
   if (conditions.length) {
     q = q.where(conditions.length === 1 ? conditions[0] : and(...conditions)) as any
@@ -106,7 +123,11 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  return rows.map((r) => ({
+  const localized = await applyCategoryTranslations(
+    await applyTranslations(rows, 'berita', locale),
+    locale,
+  )
+  return localized.map((r) => ({
     ...r,
     komentarCount: countMap.get(r.id) || 0,
     trend: trendMap.get(r.id) || 0,

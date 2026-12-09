@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, primaryKey, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 
 export const users = sqliteTable('users', {
@@ -430,6 +430,26 @@ export const newsletterSubscribers = sqliteTable('newsletter_subscribers', {
   source: text('source').default('website'),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
 })
+
+/**
+ * Terjemahan konten per entitas (saat ini hanya locale `en`).
+ *
+ * Tabel konten aslinya tetap berbahasa Indonesia; baris di sini menimpa
+ * field tertentu saat halaman dibuka dalam bahasa Inggris.
+ * `entityId` disimpan sebagai teks: id numerik untuk tabel konten, atau
+ * key untuk `settings`/`profil` (mis. "misi", "home_stats_json").
+ */
+export const translations = sqliteTable('translations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  entity: text('entity').notNull(),
+  entityId: text('entity_id').notNull(),
+  field: text('field').notNull(),
+  locale: text('locale').notNull().default('en'),
+  value: text('value'),
+  updatedAt: text('updated_at').notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (t) => [
+  uniqueIndex('translations_entity_id_field_locale_idx').on(t.entity, t.entityId, t.field, t.locale),
+])
 
 export const profilHistory = sqliteTable('profil_history', {
   id: integer('id').primaryKey({ autoIncrement: true }),

@@ -11,7 +11,7 @@
         class="fixed inset-0 z-[9999] grid place-items-center bg-[var(--bg)]"
         role="status"
         aria-live="polite"
-        aria-label="Memuat halaman"
+        :aria-label="$t('a11y.loadingPage')"
       >
         <div class="flex flex-col items-center gap-5">
           <div class="relative w-16 h-16 grid place-items-center">
@@ -38,7 +38,7 @@
               </svg>
             </div>
           </div>
-          <div class="text-[13px] font-semibold text-brand-700 tracking-wide">Memuat…</div>
+          <div class="text-[13px] font-semibold text-brand-700 tracking-wide">{{ $t('common.loading') }}</div>
         </div>
       </div>
     </Transition>

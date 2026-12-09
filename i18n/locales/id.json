@@ -44,6 +44,7 @@
     "validUntil": "Berlaku hingga {date}",
     "published": "Terbit {date}",
     "sidebarTitle": "Pengumuman",
+    "announcements": "Pengumuman",
     "viewAll": "Lihat Semua"
   },
   "ppid": {
@@ -71,7 +72,20 @@
   "header": {
     "follow": "Ikuti Kami",
     "searchPlaceholder": "Cari berita, layanan, atau informasi...",
-    "searchHint": "Tekan Enter untuk mencari"
+    "searchHint": "Tekan Enter untuk mencari",
+    "official": "RESMI",
+    "taglineFallback": "Mencerdaskan dan Membudayakan",
+    "hours": "Jam {start}-{end} WITA",
+    "hoursFallback": "Jam 07:30-15:30 WITA"
+  },
+  "a11y": {
+    "decreaseText": "Perkecil teks",
+    "increaseText": "Perbesar teks",
+    "search": "Cari",
+    "menu": "Menu",
+    "close": "Tutup",
+    "openSubmenu": "Buka submenu {label}",
+    "loadingPage": "Memuat halaman"
   },
   "home": {
     "heroTitle": "Selamat Datang di Dinas Pendidikan",
@@ -201,7 +215,34 @@
     "loading": "Memuat...",
     "noData": "Tidak ada data",
     "save": "Simpan",
-    "preview": "Pratinjau"
+    "preview": "Pratinjau",
+    "today": "Hari ini",
+    "tomorrow": "Besok",
+    "yesterday": "Kemarin",
+    "inDays": "{n} hari lagi",
+    "daysAgo": "{n} hari lalu",
+    "share": "BAGIKAN",
+    "shareWhatsapp": "Bagikan ke WhatsApp",
+    "shareFacebook": "Bagikan ke Facebook",
+    "shareX": "Bagikan ke X",
+    "copyLink": "Salin tautan",
+    "printArticle": "Cetak artikel",
+    "shareApp": "Bagikan lewat aplikasi",
+    "linkCopied": "Tautan berhasil disalin",
+    "linkCopyFailed": "Gagal menyalin tautan"
+  },
+  "agenda": {
+    "status": {
+      "scheduled": "Akan Datang",
+      "ongoing": "Berlangsung",
+      "done": "Selesai",
+      "cancelled": "Dibatalkan"
+    },
+    "priority": {
+      "urgent": "MENDESAK",
+      "important": "PENTING",
+      "normal": "BIASA"
+    }
   },
   "error": {
     "title": "Halaman Tidak Ditemukan",
@@ -243,6 +284,7 @@
       "sejarah": "Sejarah",
       "struktur": "Struktur Organisasi",
       "tugas": "Tugas & Fungsi",
+      "pimpinan": "Pimpinan",
       "kontak": "Kontak & Alamat"
     },
     "labels": {

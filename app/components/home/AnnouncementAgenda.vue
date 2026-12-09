@@ -87,6 +87,7 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const { t } = useI18n()
 const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=Aktif&limit=12')
 const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&limit=4')
 
@@ -103,11 +104,17 @@ function validityLabel(row: any) {
   if (row?.masaSampai) {
     const d = new Date(row.masaSampai)
     if (!Number.isNaN(d.getTime())) {
-      return `Berlaku hingga ${d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}`
+      return t('pengumuman.validUntil', {
+        date: d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' }),
+      })
     }
   }
   const base = row?.publishedAt || row?.createdAt
-  return base ? `Terbit ${new Date(base).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''
+  return base
+    ? t('pengumuman.published', {
+      date: new Date(base).toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' }),
+    })
+    : ''
 }
 
 function dayOf(input: any) {
@@ -116,10 +123,10 @@ function dayOf(input: any) {
 }
 function monthOf(input: any) {
   const d = new Date(input)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { month: 'short' }).replace('.', '').toUpperCase()
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(dateLocaleTag(), { month: 'short' }).replace('.', '').toUpperCase()
 }
 function timeOf(input: any) {
   const d = new Date(input)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(dateLocaleTag(), { hour: '2-digit', minute: '2-digit' })
 }
 </script>

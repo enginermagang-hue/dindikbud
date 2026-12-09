@@ -517,14 +517,14 @@ function formatDate(input: any) {
   if (!input) return ''
   const d = new Date(input)
   if (Number.isNaN(d.getTime())) return String(input)
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
 function formatDateTime(input: any) {
   if (!input) return ''
   const d = new Date(input)
   if (Number.isNaN(d.getTime())) return String(input)
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 function relativeTime(ts: number) {
@@ -536,7 +536,7 @@ function relativeTime(ts: number) {
   if (hours < 24) return `${hours} jam lalu`
   const days = Math.floor(hours / 24)
   if (days < 30) return `${days} hari lalu`
-  return new Date(ts).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(ts).toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 function stripHtml(html: string) {

@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { agenda } from '../../db/schema'
 import { asc, sql, like, or, and, eq } from 'drizzle-orm'
+import { applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -39,5 +40,7 @@ export default defineEventHandler(async (event) => {
 
   let q = db.select().from(agenda).orderBy(asc(agenda.startAt)).limit(limit).offset(offset)
   if (conditions.length) q = q.where(and(...conditions)) as any
-  return await q
+  const rows = await q
+  const locale = resolveContentLocale(event)
+  return applyTranslations(rows, 'agenda', locale)
 })

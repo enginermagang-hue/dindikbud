@@ -1,7 +1,8 @@
-﻿import { useDb } from '../../utils/db'
+import { useDb } from '../../utils/db'
 import { layanan, layananUlasan } from '../../db/schema'
 import { eq, asc, sql } from 'drizzle-orm'
 import { parseLayananMeta } from '../../utils/layanan'
+import { applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -49,7 +50,7 @@ export default defineEventHandler(async (event) => {
     q = q.where(eq(layanan.status, status)) as any
   }
 
-  const rows = await q
+  const rows = await applyTranslations(await q, 'layanan', resolveContentLocale(event))
 
   return rows.map((row: any) => {
     const meta = parseLayananMeta(row.meta)

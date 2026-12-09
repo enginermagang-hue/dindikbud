@@ -1,8 +1,9 @@
 import { useDb } from '../../utils/db'
 import { kategori, berita } from '../../db/schema'
 import { asc, sql, eq } from 'drizzle-orm'
+import { applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
   const db = useDb()
   const rows = await db
     .select({
@@ -23,5 +24,5 @@ export default defineEventHandler(async () => {
     })
     .from(kategori)
     .orderBy(asc(kategori.order), asc(kategori.id))
-  return rows
+  return applyTranslations(rows, 'kategori', resolveContentLocale(event))
 })

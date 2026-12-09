@@ -1,11 +1,11 @@
 <template>
   <div class="flex items-center gap-1.5" :class="compact ? '' : 'flex-wrap'">
-    <span v-if="!compact" class="text-[11px] font-black tracking-widest text-slate-400 mr-1">BAGIKAN</span>
+    <span v-if="!compact" class="text-[11px] font-black tracking-widest text-slate-400 mr-1">{{ $t('common.share') }}</span>
     <a
       :href="waUrl"
       target="_blank"
       rel="noopener"
-      :aria-label="'Bagikan ke WhatsApp'"
+      :aria-label="$t('common.shareWhatsapp')"
       :class="btnClass"
       class="bg-[#25D366] text-white hover:brightness-110"
     >
@@ -16,7 +16,7 @@
       :href="fbUrl"
       target="_blank"
       rel="noopener"
-      aria-label="Bagikan ke Facebook"
+      :aria-label="$t('common.shareFacebook')"
       :class="btnClass"
       class="bg-[#1877F2] text-white hover:brightness-110"
     >
@@ -27,7 +27,7 @@
       :href="xUrl"
       target="_blank"
       rel="noopener"
-      aria-label="Bagikan ke X"
+      :aria-label="$t('common.shareX')"
       :class="btnClass"
       class="bg-black text-white hover:opacity-85"
     >
@@ -35,7 +35,7 @@
     </a>
     <button
       type="button"
-      aria-label="Salin tautan"
+      :aria-label="$t('common.copyLink')"
       :class="btnClass"
       class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
       @click="copyLink"
@@ -45,7 +45,7 @@
     <button
       v-if="!compact"
       type="button"
-      aria-label="Cetak artikel"
+      :aria-label="$t('common.printArticle')"
       :class="btnClass"
       class="no-print bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
       @click="printPage"
@@ -55,7 +55,7 @@
     <button
       v-if="canNativeShare && !compact"
       type="button"
-      aria-label="Bagikan lewat aplikasi"
+      :aria-label="$t('common.shareApp')"
       :class="btnClass"
       class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
       @click="nativeShare"
@@ -77,6 +77,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   (e: 'notify', message: string): void
 }>()
+
+const { t } = useI18n()
 
 const btnClass = computed(() =>
   props.compact
@@ -114,7 +116,7 @@ async function copyLink() {
   const url = pageUrl()
   try {
     await navigator.clipboard.writeText(url)
-    emit('notify', 'Tautan berhasil disalin')
+    emit('notify', t('common.linkCopied'))
   } catch {
     // Fallback untuk browser lama / izin clipboard ditolak.
     try {
@@ -124,9 +126,9 @@ async function copyLink() {
       ta.select()
       document.execCommand('copy')
       document.body.removeChild(ta)
-      emit('notify', 'Tautan berhasil disalin')
+      emit('notify', t('common.linkCopied'))
     } catch {
-      emit('notify', 'Gagal menyalin tautan')
+      emit('notify', t('common.linkCopyFailed'))
     }
   }
 }

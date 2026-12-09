@@ -3,6 +3,7 @@ import { pengumuman } from '../../db/schema'
 import { and, or, eq, like, desc, sql } from 'drizzle-orm'
 import { excerptFromHtml } from '#shared/utils/excerpt'
 import { pengumumanStatus } from '../../utils/pengumuman-status'
+import { applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -41,7 +42,8 @@ export default defineEventHandler(async (event) => {
     .offset(offset)
 
   const now = Date.now()
-  return rows.map((r: any) => {
+  const localized = await applyTranslations(rows, 'pengumuman', resolveContentLocale(event))
+  return localized.map((r: any) => {
     const effStatus = pengumumanStatus(r)
     let expired = false
     if (publicOnly && effStatus === 'Kadaluarsa') expired = true

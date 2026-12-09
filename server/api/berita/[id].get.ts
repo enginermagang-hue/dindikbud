@@ -3,6 +3,7 @@ import { berita, users, kategori, komentar, beritaLampiran, beritaGaleri, berita
 import { and, asc, desc, eq, inArray, ne, or, sql } from 'drizzle-orm'
 import { BERITA_UNLOCK_COOKIE, verifyUnlockToken } from '../../utils/berita-unlock'
 import { canPublish } from '../../utils/auth'
+import { applyCategoryTranslations, applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   // Catatan: nama parameter rute disamakan dengan [id].put.ts / [id].delete.ts
@@ -48,6 +49,11 @@ export default defineEventHandler(async (event) => {
     .limit(1)
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Not found' })
 
+  // Versi bahasa Inggris untuk field konten (judul, isi, kategori, dst).
+  const locale = resolveContentLocale(event)
+  const [translatedRow = row] = await applyTranslations([row], 'berita', locale)
+  const [rowLocalized = translatedRow] = await applyCategoryTranslations([translatedRow], locale)
+
   const session = await getUserSession(event).catch(() => null)
   const user = (session as any)?.user
   const canManage = canPublish(user) || (!!user && user.id === row.authorId)
@@ -64,10 +70,10 @@ export default defineEventHandler(async (event) => {
     return {
       id: row.id,
       slug: row.slug,
-      title: row.title,
-      excerpt: row.excerpt,
+      title: rowLocalized.title,
+      excerpt: rowLocalized.excerpt,
       coverImageId: row.coverImageId,
-      categoryName: row.categoryName,
+      categoryName: rowLocalized.categoryName,
       publishedAt: row.publishedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
@@ -76,7 +82,7 @@ export default defineEventHandler(async (event) => {
       authorBidang: row.authorBidang,
       authorRole: row.authorRole,
       views: row.views,
-      tags: row.tags,
+      tags: rowLocalized.tags,
       visibility: row.visibility,
       template: row.template || 'default',
       breakingNews: !!row.breakingNews,
@@ -209,8 +215,17 @@ export default defineEventHandler(async (event) => {
   // Tag populer global (agregasi kolom tags, tanpa endpoint baru).
   const popularTags = await topTags(db)
 
+  // Sidebar & navigasi juga perlu versi EN.
+  const relatedLocalized = await applyCategoryTranslations(
+    await applyTranslations(related, 'berita', locale),
+    locale,
+  )
+  const popularLocalized = await applyTranslations(popularWithTrend, 'berita', locale)
+  const [prevLocalized] = prev ? await applyTranslations([prev], 'berita', locale) : [null]
+  const [nextLocalized] = next ? await applyTranslations([next], 'berita', locale) : [null]
+
   return {
-    ...row,
+    ...rowLocalized,
     template: row.template || 'default',
     breakingNews: !!row.breakingNews,
     views: (row.views || 0) + 1,
@@ -219,11 +234,11 @@ export default defineEventHandler(async (event) => {
     authorArticleCount: Number(authorRows[0]?.count) || 0,
     attachments: lampiran,
     gallery: galeri,
-    related,
-    popular: popularWithTrend,
+    related: relatedLocalized,
+    popular: popularLocalized,
     popularTags,
-    prev,
-    next,
+    prev: prevLocalized || null,
+    next: nextLocalized || null,
   }
 })
 

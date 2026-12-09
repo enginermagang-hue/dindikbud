@@ -455,7 +455,7 @@ function formatReviewDate(value: string | null | undefined): string {
   if (!value) return ''
   const date = new Date(String(value).replace(' ', 'T'))
   if (Number.isNaN(date.getTime())) return String(value)
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+  return new Intl.DateTimeFormat(dateLocaleTag(), { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
 }
 
 const requirements = computed<string[]>(() =>

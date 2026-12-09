@@ -44,6 +44,7 @@
     "validUntil": "Valid until {date}",
     "published": "Published {date}",
     "sidebarTitle": "Announcements",
+    "announcements": "Announcements",
     "viewAll": "View All"
   },
   "ppid": {
@@ -71,7 +72,20 @@
   "header": {
     "follow": "Follow Us",
     "searchPlaceholder": "Search news, services, or information...",
-    "searchHint": "Press Enter to search"
+    "searchHint": "Press Enter to search",
+    "official": "OFFICIAL",
+    "taglineFallback": "Educating and Enriching Culture",
+    "hours": "{start}-{end} WITA",
+    "hoursFallback": "07:30-15:30 WITA"
+  },
+  "a11y": {
+    "decreaseText": "Decrease text size",
+    "increaseText": "Increase text size",
+    "search": "Search",
+    "menu": "Menu",
+    "close": "Close",
+    "openSubmenu": "Open {label} submenu",
+    "loadingPage": "Loading page"
   },
   "home": {
     "heroTitle": "Welcome to the Department of Education",
@@ -201,7 +215,34 @@
     "loading": "Loading...",
     "noData": "No data",
     "save": "Save",
-    "preview": "Preview"
+    "preview": "Preview",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "inDays": "in {n} days",
+    "daysAgo": "{n} days ago",
+    "share": "SHARE",
+    "shareWhatsapp": "Share to WhatsApp",
+    "shareFacebook": "Share to Facebook",
+    "shareX": "Share to X",
+    "copyLink": "Copy link",
+    "printArticle": "Print article",
+    "shareApp": "Share via app",
+    "linkCopied": "Link copied",
+    "linkCopyFailed": "Failed to copy link"
+  },
+  "agenda": {
+    "status": {
+      "scheduled": "Upcoming",
+      "ongoing": "Ongoing",
+      "done": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "priority": {
+      "urgent": "URGENT",
+      "important": "IMPORTANT",
+      "normal": "REGULAR"
+    }
   },
   "error": {
     "title": "Page Not Found",
@@ -243,6 +284,7 @@
       "sejarah": "History",
       "struktur": "Organization Structure",
       "tugas": "Duties & Functions",
+      "pimpinan": "Leadership",
       "kontak": "Contact & Address"
     },
     "labels": {

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="min-h-screen bg-white">
     <!-- Hero -->
     <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A]">
@@ -595,7 +595,7 @@ const monthOptions = (() => {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
     return {
       value: `${d.getFullYear()}-${d.getMonth() + 1}`,
-      label: d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+      label: d.toLocaleDateString(dateLocaleTag(), { month: 'long', year: 'numeric' }),
     }
   })
 })()
@@ -667,7 +667,7 @@ const newThisWeek = computed(() => {
 })
 
 const todayLabel = computed(() =>
-  new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+  new Date().toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' }),
 )
 
 function goToPage(p: number) {
@@ -686,7 +686,7 @@ function formatDate(input: any) {
   if (!input) return ''
   const d = new Date(input)
   if (Number.isNaN(d.getTime())) return String(input)
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+  return d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 function dayOf(input: any) {
@@ -696,12 +696,12 @@ function dayOf(input: any) {
 
 function monthAbbr(input: any) {
   const d = new Date(input)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(dateLocaleTag(), { month: 'short' }).toUpperCase()
 }
 
 function agendaTime(item: any) {
   const d = new Date(item.startAt)
-  const time = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  const time = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(dateLocaleTag(), { hour: '2-digit', minute: '2-digit' })
   const loc = item.location || item.linkOnline || ''
   return [time, loc].filter(Boolean).join(' • ')
 }

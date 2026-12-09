@@ -234,7 +234,7 @@ function announcementDate(row: any) {
   const base = row?.publishedAt || row?.createdAt
   if (!base) return ''
   const d = new Date(base)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 const email = ref('')
@@ -275,12 +275,12 @@ function dayOf(input: any) {
 
 function monthAbbr(input: any) {
   const d = new Date(input)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(dateLocaleTag(), { month: 'short' }).toUpperCase()
 }
 
 function agendaTime(item: any) {
   const d = new Date(item.startAt)
-  const time = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+  const time = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(dateLocaleTag(), { hour: '2-digit', minute: '2-digit' })
   const loc = item.location || item.linkOnline || ''
   return [time, loc].filter(Boolean).join(' • ')
 }

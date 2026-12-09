@@ -71,7 +71,7 @@ function formatDate(input: any) {
   if (!input) return ''
   const d = new Date(input)
   if (Number.isNaN(d.getTime())) return input
-  return d.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+  return d.toLocaleString(dateLocaleTag(), { day: '2-digit', month: 'long', year: 'numeric' })
 }
 function formatSize(bytes: number) {
   if (!bytes) return ''

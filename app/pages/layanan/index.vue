@@ -320,7 +320,7 @@ const avgServiceTime = computed(() => {
 
 const stats = computed(() => [
   { icon: '01', label: 'Total Layanan', value: String(all.value.length), hint: 'Aktif online', tone: 'bg-blue-50 text-[#2563EB]' },
-  { icon: '02', label: 'Permohonan Bulan Ini', value: totalApplicants.value.toLocaleString('id-ID'), hint: 'Naik 12% dari bulan lalu', tone: 'bg-violet-50 text-violet-600' },
+  { icon: '02', label: 'Permohonan Bulan Ini', value: totalApplicants.value.toLocaleString(dateLocaleTag()), hint: 'Naik 12% dari bulan lalu', tone: 'bg-violet-50 text-violet-600' },
   { icon: '03', label: 'Selesai Tepat Waktu', value: `${onTimePercent.value}%`, hint: 'SLA terpenuhi', tone: 'bg-emerald-50 text-emerald-600' },
   { icon: '04', label: 'Rata-rata Waktu', value: avgServiceTime.value, hint: 'Waktu proses', tone: 'bg-amber-50 text-amber-600' },
 ])

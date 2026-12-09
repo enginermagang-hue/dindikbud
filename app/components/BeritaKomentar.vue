@@ -241,7 +241,7 @@ function formatDate(input: string) {
   if (!input) return ''
   const d = new Date(input)
   if (Number.isNaN(d.getTime())) return String(input)
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 function replyTo(c: Comment) {

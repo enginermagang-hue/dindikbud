@@ -72,6 +72,7 @@ export default defineNuxtConfig({
   site: {
     url: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
     name: 'Dinas Pendidikan',
+    language: 'id-ID',
     description: 'Informasi, layanan publik, dan program pendidikan Dinas Pendidikan.',
   },
 
@@ -84,6 +85,8 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   i18n: {
+    // Wajib agar useLocaleHead() bisa membuat canonical + hreflang absolut.
+    baseUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
     locales: [
       { code: 'id', language: 'id-ID', name: 'Bahasa Indonesia', file: 'id.json' },
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
@@ -91,6 +94,10 @@ export default defineNuxtConfig({
     defaultLocale: 'id',
     strategy: 'prefix_except_default',
     langDir: 'locales',
+    // Deteksi bahasa ditangani server/middleware/locale-detect.ts
+    // (negara pengguna -> cookie i18n_redirected) agar tidak ada dua
+    // mekanisme redirect yang saling menimpa.
+    detectBrowserLanguage: false,
   },
 
   image: {

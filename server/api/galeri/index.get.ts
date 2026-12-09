@@ -1,6 +1,7 @@
 import { useDb } from '../../utils/db'
 import { galeriFotos, galeriAlbums } from '../../db/schema'
 import { eq, desc, and, or, like } from 'drizzle-orm'
+import { applyAlbumTranslations, applyTranslations, resolveContentLocale } from '../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -74,5 +75,7 @@ export default defineEventHandler(async (event) => {
     q = q.where(and(...conditions)) as any
   }
 
-  return await q
+  const locale = resolveContentLocale(event)
+  const rows = await q
+  return applyAlbumTranslations(await applyTranslations(rows, 'galeri_fotos', locale), locale)
 })

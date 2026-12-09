@@ -1,3 +1,5 @@
+import { dateLocaleTag, tRuntime } from '~/utils/i18n-runtime'
+
 export const AGENDA_CATEGORY_COLORS: Record<string, string> = {
   Rapat: '#2563EB',
   Upacara: '#DC2626',
@@ -32,18 +34,20 @@ export function categoryLabel(row: any) {
 }
 
 export function priorityLabel(priority?: string | null) {
-  const map: Record<string, string> = { mendesak: 'MENDESAK', penting: 'PENTING', biasa: 'BIASA' }
-  return map[String(priority || '').toLowerCase()] || 'BIASA'
+  const code = String(priority || '').toLowerCase()
+  const key = code === 'mendesak' ? 'urgent' : code === 'penting' ? 'important' : 'normal'
+  return tRuntime(`agenda.priority.${key}`)
 }
 
 export function statusLabel(status?: string | null) {
   const map: Record<string, string> = {
-    terjadwal: 'Akan Datang',
-    berlangsung: 'Berlangsung',
-    selesai: 'Selesai',
-    dibatalkan: 'Dibatalkan',
+    terjadwal: 'scheduled',
+    berlangsung: 'ongoing',
+    selesai: 'done',
+    dibatalkan: 'cancelled',
   }
-  return map[String(status || 'terjadwal')] || 'Akan Datang'
+  const key = map[String(status || 'terjadwal')] || 'scheduled'
+  return tRuntime(`agenda.status.${key}`)
 }
 
 export function statusClass(status?: string | null) {
@@ -63,7 +67,7 @@ function toDate(input: any): Date | null {
 
 export function monthShort(input: any) {
   const d = toDate(input)
-  return d ? d.toLocaleDateString('id-ID', { month: 'short' }).replace('.', '').toUpperCase() : ''
+  return d ? d.toLocaleDateString(dateLocaleTag(), { month: 'short' }).replace('.', '').toUpperCase() : ''
 }
 
 export function dayOf(input: any) {
@@ -73,19 +77,19 @@ export function dayOf(input: any) {
 
 export function dayName(input: any) {
   const d = toDate(input)
-  return d ? d.toLocaleDateString('id-ID', { weekday: 'long' }) : ''
+  return d ? d.toLocaleDateString(dateLocaleTag(), { weekday: 'long' }) : ''
 }
 
 export function formatDateLong(input: any) {
   const d = toDate(input)
   return d
-    ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? d.toLocaleDateString(dateLocaleTag(), { day: 'numeric', month: 'long', year: 'numeric' })
     : ''
 }
 
 export function formatTime(input: any) {
   const d = toDate(input)
-  return d ? d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''
+  return d ? d.toLocaleTimeString(dateLocaleTag(), { hour: '2-digit', minute: '2-digit' }) : ''
 }
 
 export function formatTimeRange(row: any) {
@@ -104,11 +108,11 @@ export function daysUntil(input: any) {
   const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
   const startTarget = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const diff = Math.round((startTarget - startToday) / DAY_MS)
-  if (diff === 0) return 'Hari ini'
-  if (diff === 1) return 'Besok'
-  if (diff > 1) return `${diff} hari lagi`
-  if (diff === -1) return 'Kemarin'
-  return `${Math.abs(diff)} hari lalu`
+  if (diff === 0) return tRuntime('common.today')
+  if (diff === 1) return tRuntime('common.tomorrow')
+  if (diff > 1) return tRuntime('common.inDays', { n: diff })
+  if (diff === -1) return tRuntime('common.yesterday')
+  return tRuntime('common.daysAgo', { n: Math.abs(diff) })
 }
 
 const TITLE_WORDS = new Set([

@@ -117,6 +117,6 @@ function formatDate(input: any) {
   if (!input) return ''
   const d = new Date(input)
   if (Number.isNaN(d.getTime())) return String(input)
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+  return d.toLocaleDateString(dateLocaleTag(), { day: '2-digit', month: 'short', year: 'numeric' })
 }
 </script>

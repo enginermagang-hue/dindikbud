@@ -21,13 +21,15 @@ defineProps<{
   active: string
 }>()
 
+const { t } = useI18n()
 const localePath = useLocalePath()
 
-const tabs = [
-  { id: 'visi', label: 'Visi & Misi', path: localePath('/visi-misi') },
-  { id: 'sejarah', label: 'Sejarah', path: localePath('/sejarah') },
-  { id: 'struktur', label: 'Struktur Organisasi', path: localePath('/struktur-organisasi') },
-  { id: 'tupoksi', label: 'Tupoksi', path: localePath('/tugas-fungsi') },
-  { id: 'pimpinan', label: 'Pimpinan', path: localePath('/profil-pimpinan') },
-]
+// computed agar label dan path ikut berubah saat bahasa diganti.
+const tabs = computed(() => [
+  { id: 'visi', label: t('nav.visiMisi'), path: localePath('/visi-misi') },
+  { id: 'sejarah', label: t('nav.history'), path: localePath('/sejarah') },
+  { id: 'struktur', label: t('nav.structure'), path: localePath('/struktur-organisasi') },
+  { id: 'tupoksi', label: t('profil.tabs.tugas'), path: localePath('/tugas-fungsi') },
+  { id: 'pimpinan', label: t('profil.tabs.pimpinan'), path: localePath('/profil-pimpinan') },
+])
 </script>

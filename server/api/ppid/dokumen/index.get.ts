@@ -1,6 +1,7 @@
 import { useDb } from '../../../utils/db'
 import { ppidDokumen } from '../../../db/schema'
 import { and, or, eq, like, asc, desc } from 'drizzle-orm'
+import { applyTranslations, resolveContentLocale } from '../../../utils/i18n-content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -31,8 +32,9 @@ export default defineEventHandler(async (event) => {
 
   const qb = db.select().from(ppidDokumen)
   const filtered = conditions.length ? qb.where(conditions.length === 1 ? conditions[0] : (and(...conditions) as any)) : qb
-  return filtered
+  const rows = await filtered
     .orderBy(asc(ppidDokumen.kategori), asc(ppidDokumen.order), asc(ppidDokumen.grup), desc(ppidDokumen.tahun))
     .limit(limit)
     .offset(offset)
+  return applyTranslations(rows, 'ppid_dokumen', resolveContentLocale(event))
 })

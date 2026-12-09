@@ -50,6 +50,7 @@
                 :key="loc.code"
                 :to="switchLocalePath(loc.code)"
                 class="block px-3 py-2 text-[12px] hover:bg-slate-50"
+                @click="rememberLocale(loc.code)"
               >
                 {{ loc.name }}
               </NuxtLink>
@@ -58,8 +59,8 @@
           <div class="h-4 w-px bg-white/15 hidden sm:block"></div>
           <div class="flex items-center gap-1">
             <span class="opacity-60 text-[10px]">A</span>
-            <button type="button" class="w-5 h-5 rounded bg-white/10 hover:bg-white/20 transition" aria-label="Perkecil teks" @click="changeFont(-1)">-</button>
-            <button type="button" class="w-5 h-5 rounded bg-white/10 hover:bg-white/20 transition" aria-label="Perbesar teks" @click="changeFont(1)">+</button>
+            <button type="button" class="w-5 h-5 rounded bg-white/10 hover:bg-white/20 transition" :aria-label="$t('a11y.decreaseText')" @click="changeFont(-1)">-</button>
+            <button type="button" class="w-5 h-5 rounded bg-white/10 hover:bg-white/20 transition" :aria-label="$t('a11y.increaseText')" @click="changeFont(1)">+</button>
           </div>
         </div>
       </div>
@@ -77,10 +78,10 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="font-extrabold tracking-tight text-[15px] text-brand-700 leading-none">{{ info.singkatan || 'DISDIKBUD NTT' }}</span>
-                <span class="text-[8px] px-1 py-0.5 rounded bg-accent text-white font-bold tracking-widest leading-none">RESMI</span>
+                <span class="text-[8px] px-1 py-0.5 rounded bg-accent text-white font-bold tracking-widest leading-none">{{ $t('header.official') }}</span>
               </div>
               <div class="text-[9.5px] font-semibold tracking-[0.16em] text-slate-500 mt-1 truncate">{{ info.provinsi || $t('site.province') }}</div>
-              <div class="text-[10px] italic text-brand-700/70 -mt-0.5 hidden sm:block truncate">{{ info.tagline || 'Mencerdaskan dan Membudayakan' }}</div>
+              <div class="text-[10px] italic text-brand-700/70 -mt-0.5 hidden sm:block truncate">{{ info.tagline || $t('header.taglineFallback') }}</div>
             </div>
           </NuxtLink>
 
@@ -117,7 +118,7 @@
             <button
               type="button"
               class="w-9 h-9 rounded-full grid place-items-center text-slate-600 hover:bg-slate-100 transition"
-              aria-label="Cari"
+              :aria-label="$t('a11y.search')"
               @click="openSearch"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -138,7 +139,7 @@
             <button
               type="button"
               class="lg:hidden w-9 h-9 rounded-full grid place-items-center text-slate-700 hover:bg-slate-100"
-              aria-label="Menu"
+              :aria-label="mobileOpen ? $t('a11y.close') : $t('a11y.menu')"
               @click="mobileOpen = !mobileOpen"
             >
               <svg v-if="!mobileOpen" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -164,7 +165,7 @@
                   v-if="item.children"
                   type="button"
                   class="px-3 py-2.5 text-slate-500"
-                  :aria-label="`Buka submenu ${$t(item.labelKey)}`"
+                  :aria-label="$t('a11y.openSubmenu', { label: $t(item.labelKey) })"
                   @click="mobileSub = mobileSub === item.labelKey ? null : item.labelKey"
                 >
                   <svg class="w-4 h-4 transition-transform" :class="mobileSub === item.labelKey ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
@@ -212,7 +213,7 @@
                 :placeholder="$t('header.searchPlaceholder')"
                 class="flex-1 text-[15px] outline-none bg-transparent"
               />
-              <button type="button" class="text-slate-400 hover:text-slate-700" aria-label="Tutup" @click="searchOpen = false">
+              <button type="button" class="text-slate-400 hover:text-slate-700" :aria-label="$t('a11y.close')" @click="searchOpen = false">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
@@ -228,10 +229,21 @@
 </template>
 
 <script setup lang="ts">
-const { locale, locales } = useI18n()
+const { locale, locales, t } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const route = useRoute()
+
+// Cookie yang sama dengan server/middleware/locale-detect.ts: pilihan manual
+// pengguna dipakai sebagai preferensi pada kunjungan berikutnya.
+const localeCookie = useCookie<'id' | 'en' | null>('i18n_redirected', {
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax',
+})
+
+function rememberLocale(code: string) {
+  localeCookie.value = code === 'en' ? 'en' : 'id'
+}
 
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const info = computed(() => settingsData.value || {})
@@ -271,12 +283,12 @@ const hoursLabel = computed(() => {
   try {
     const rows = JSON.parse(info.value.jam_operasional_json || '[]')
     const active = (Array.isArray(rows) ? rows : []).filter((r: any) => r?.aktif && r?.mulai && r?.selesai)
-    if (!active.length) return 'Jam 07:30-15:30 WITA'
+    if (!active.length) return t('header.hoursFallback')
     const start = active.map((r: any) => r.mulai).sort()[0]
     const end = active.map((r: any) => r.selesai).sort().slice(-1)[0]
-    return `Jam ${start}-${end} WITA`
+    return t('header.hours', { start, end })
   } catch {
-    return 'Jam 07:30-15:30 WITA'
+    return t('header.hoursFallback')
   }
 })
 
@@ -324,8 +336,10 @@ function itemHref(item: NavItem | NavChild) {
 }
 
 function isActive(item: NavItem | NavChild) {
-  if (item.to === '/') return route.path === '/' || route.path === '/en'
-  return route.path === item.to || route.path.startsWith(item.to + '/')
+  // Bandingkan dengan path yang sudah diprefix locale, bukan path mentah.
+  const target = localePath(item.to)
+  if (item.to === '/') return route.path === target
+  return route.path === target || route.path.startsWith(target + '/')
 }
 
 function hrefFor(url: string) {
