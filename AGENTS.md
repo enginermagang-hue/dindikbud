@@ -10,7 +10,9 @@
 - DB studio: `npx drizzle-kit studio`
 - First admin seed: `POST /api/setup` (only when `users` is empty; defaults `admin@mail.com` / `admin123` — change after)
 - Layanan demo seed: `POST /api/admin/seed-layanan` (admin/superadmin, idempotent — skips if `layanan` has rows)
-- No test suite or linter is configured; rely on typecheck
+- Test: `npm test` (all projects), `npm run test:unit` (node env, `test/unit/`), `npm run test:nuxt` (nuxt env, `test/nuxt/`), `npm run test:watch`
+- No linter is configured; rely on tests + typecheck
+- `npx nuxt typecheck` needs a raised heap on this repo: `$env:NODE_OPTIONS="--max-old-space-size=8192"`
 
 ## Architecture
 - Nuxt 4, `srcDir: app/`. API routes in `server/api/`, schema in `server/db/schema.ts`
@@ -32,3 +34,29 @@
 - `.env` is gitignored; `.env.example` is the template—never commit secrets
 - Schema changes need `npx drizzle-kit push` (no migration files in repo); run `npx nuxt prepare` after dependency/config changes
 - Jangan menambah `?locale=` di `useFetch` halaman publik: cookie `i18n_redirected` sudah membawa locale ke request API (SSR lewat middleware, client lewat cookie browser)
+- Tests live in `test/unit/` (node env) and `test/nuxt/` (nuxt env); a file belongs to exactly one project, so `@nuxt/test-utils/runtime` helpers only work under `test/nuxt/`
+
+## Agent skills
+
+Engineering skills from `mattpocock/skills` are vendored under `.agents/skills/` (project) and `~/.agents/skills/` (global). Lockfile: `skills-lock.json`. Update with `npx skills@latest update -p` / `-g`.
+
+Three skills from `obra/superpowers` v7.0.2 are vendored the same way but are **not** in `skills-lock.json` (so `skills@latest update` will not touch them): `verification-before-completion`, `receiving-code-review`, `systematic-debugging`. Each carries an `UPSTREAM.md` with tag, commit SHA, and local modifications. The superpowers *plugin* is deliberately not installed — see `docs/adr/0004-superpowers-partial-vendor.md`. Do not add the `superpowers:` prefix to skill references; IDs here are bare names.
+
+### Issue tracker
+
+Local markdown in `.scratch/`. One feature per directory: spec at `.scratch/<feature-slug>/spec.md`, tickets at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`. Full conventions: `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+`Status:` values: `new`, `needs-info`, `accepted`, `in-progress`, `done`, `out-of-scope`, `duplicate`.
+
+### Domain docs
+
+`GLOSSARY.md` at repo root holds domain vocabulary; `docs/adr/` holds ADRs. Read the glossary before naming anything, and the ADRs for the area you touch. Consumer rules: `docs/agents/domain.md`.
+
+### Commands
+
+Global: `/grill` (grill-with-docs), `/grill-only` (grill-me), `/handoff`, `/debug`, `/research`, `/wizard`, `/verify` (verification-before-completion), `/receive-review` (receiving-code-review).
+Project: `/ask`, `/spec`, `/tickets`, `/implement`, `/review`, `/arch`.
+
+Most of these skills set `disable-model-invocation: true`, so they are not auto-advertised — invoke them by ID with `@skill-id` or through the commands above.
