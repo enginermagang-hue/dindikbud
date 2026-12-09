@@ -8,6 +8,10 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run --project unit",
+    "test:nuxt": "vitest run --project nuxt",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
@@ -39,8 +43,8 @@
     "@ckeditor/ckeditor5-widget": "^49.0.0",
     "@libsql/client": "^0.18.0",
     "@nuxt/image": "^2.2.0",
-    "@nuxtjs/i18n": "^10.6.0",
-    "@nuxtjs/seo": "^6.0.1",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@nuxtjs/seo": "^6.1.0",
     "@pinia/nuxt": "^1.0.3",
     "@tanstack/vue-table": "^9.3.1",
     "@tiptap/extension-image": "^3.32.0",
@@ -58,7 +62,7 @@
     "googleapis": "^187.0.0",
     "leaflet": "^1.9.4",
     "lodash": "^4.18.1",
-    "nuxt": "^4.6.2",
+    "nuxt": "^4.7.1",
     "nuxt-auth-utils": "^0.5.32",
     "pinia": "^4.1.0",
     "preline": "^4.2.0",
@@ -67,10 +71,10 @@
     "vue": "^3.5.44",
     "vue-chartjs": "^5.3.4",
     "vue-router": "^5.4.0",
-    "vue3-organization-chart": "^1.9.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@nuxt/test-utils": "^4.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/bcryptjs": "^2.4.6",
     "@types/geoip-lite": "^1.4.4",
@@ -78,9 +82,20 @@
     "@types/lodash": "^4.17.27",
     "@types/node": "^26.6.5",
     "@types/ua-parser-js": "^0.7.39",
+    "@vue/test-utils": "^2.6.0",
     "drizzle-kit": "^0.31.11",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.13"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "tar": "^8.1.5",
+    "terser": "^5.51.3",
+    "@typescript-eslint/typescript-estree": "^8.72.3",
+    "fast-xml-parser": "^5.12.1",
+    "readdir-glob": "^4.0.0"
   }
 }
