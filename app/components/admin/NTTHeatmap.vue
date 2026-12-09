@@ -1,7 +1,7 @@
 <template>
-  <div class="relative w-full h-[320px] rounded-xl overflow-hidden border border-slate-200 dark:border-[var(--border)] bg-[#F0F7FF]" style="z-index: 0;">
+  <div class="relative w-full h-[320px] rounded-xl overflow-hidden border border-[var(--border)] bg-[#F0F7FF] dark:bg-[var(--surface-2)]" style="z-index: 0;">
     <div ref="mapEl" class="w-full h-full" style="z-index: 0;"></div>
-    <div v-if="!points.length" class="absolute inset-0 flex items-center justify-center text-[12.5px] text-slate-500 dark:text-[var(--text-muted)] bg-white/60 dark:bg-black/40">
+    <div v-if="!points.length" class="absolute inset-0 flex items-center justify-center text-[12.5px] text-[var(--text-secondary)] bg-[var(--surface)]/60">
       Belum ada data geolokasi pengunjung
     </div>
   </div>

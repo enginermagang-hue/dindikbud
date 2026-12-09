@@ -61,11 +61,11 @@
 
           <div :id="uploaderId" :data-hs-file-upload="uploaderConfig">
             <div data-hs-file-upload-preview class="hidden">
-              <div class="relative p-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <div class="relative p-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl">
                 <img class="mb-2 w-full h-24 object-cover rounded-lg" src="data:," alt="" data-dz-thumbnail />
                 <div class="mb-1 flex justify-between items-center gap-x-2">
-                  <span class="text-xs text-slate-500 truncate"><span data-hs-file-upload-file-name></span></span>
-                  <button type="button" class="shrink-0 text-slate-400 hover:text-red-500" data-hs-file-upload-remove>
+                  <span class="text-xs text-[var(--text-secondary)] truncate"><span data-hs-file-upload-file-name></span></span>
+                  <button type="button" class="shrink-0 text-[var(--text-muted)] hover:text-red-500" data-hs-file-upload-remove>
                     <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
                   </button>
                 </div>

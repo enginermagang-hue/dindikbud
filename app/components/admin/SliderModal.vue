@@ -173,9 +173,9 @@
             <div>
               <label class="text-[12px] font-semibold">STATUS</label>
               <button type="button" @click="form.active = !form.active"
-                :class="['mt-1 w-full px-3 py-2.5 rounded-xl border text-[13px] font-semibold flex items-center justify-between', form.active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200']">
+                :class="['mt-1 w-full px-3 py-2.5 rounded-xl border text-[13px] font-semibold flex items-center justify-between', form.active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[var(--surface-2)] text-[var(--text-secondary)] border-[var(--border)]']">
                 <span>{{ form.active ? 'Aktif' : 'Nonaktif' }}</span>
-                <span class="w-9 h-5 rounded-full relative" :class="form.active ? 'bg-emerald-500' : 'bg-slate-300'">
+                <span class="w-9 h-5 rounded-full relative" :class="form.active ? 'bg-emerald-500' : 'bg-[var(--border)]'">
                   <span class="absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all" :class="form.active ? 'left-[18px]' : 'left-0.5'"></span>
                 </span>
               </button>

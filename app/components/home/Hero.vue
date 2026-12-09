@@ -13,7 +13,7 @@
           <div v-else class="absolute inset-0 bg-gradient-to-br from-brand-800 via-brand-700 to-indigo-800"></div>
           <div class="absolute inset-0 bg-slate-900" :style="{ opacity: (current?.overlay ?? 45) / 100 }"></div>
           <div class="absolute inset-0 tenun-pattern opacity-40"></div>
-          <div class="relative h-full max-w-[1280px] mx-auto px-4 flex items-center">
+          <div class="relative h-full container-page flex items-center">
             <div class="max-w-[640px] text-white pb-10">
               <div v-if="current.badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-[11px] font-bold tracking-wide mb-4">
                 <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
@@ -83,7 +83,7 @@
       </template>
     </template>
 
-    <div v-else class="relative h-full max-w-[1280px] mx-auto px-4 flex items-center">
+    <div v-else class="relative h-full container-page flex items-center">
       <div class="absolute inset-0 bg-gradient-to-br from-brand-800 via-brand-700 to-indigo-800"></div>
       <div class="absolute inset-0 tenun-pattern opacity-40"></div>
       <div class="relative max-w-2xl text-white">

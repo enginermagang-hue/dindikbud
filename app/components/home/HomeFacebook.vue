@@ -1,12 +1,12 @@
 <template>
-  <div v-if="enabled" class="h-full flex flex-col rounded-3xl border border-slate-100 bg-white p-5 md:p-6 shadow-sm">
+  <div v-if="enabled" class="h-full flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-6 shadow-sm">
     <div class="flex items-center gap-3">
       <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white grid place-items-center font-bold">
         FB
       </div>
       <div class="min-w-0 flex-1">
-        <div class="font-bold text-slate-900 truncate">Facebook</div>
-        <div class="text-[12px] text-slate-500">
+        <div class="font-bold text-[var(--text)] truncate">Facebook</div>
+        <div class="text-[12px] text-[var(--text-secondary)]">
           {{ items.length }} posts
         </div>
       </div>
@@ -27,9 +27,9 @@
         :href="post.permalink"
         target="_blank"
         rel="noopener"
-        class="group flex gap-3 rounded-2xl p-2 -m-2 hover:bg-slate-50 transition"
+        class="group flex gap-3 rounded-2xl p-2 -m-2 hover:bg-[var(--surface-2)] transition"
       >
-        <div class="relative w-16 h-16 shrink-0 overflow-hidden rounded-xl bg-slate-200">
+        <div class="relative w-16 h-16 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-2)]">
           <img
             v-if="post.picture"
             :src="post.picture"
@@ -42,17 +42,17 @@
           </div>
         </div>
         <div class="min-w-0 flex-1">
-          <p class="text-[12.5px] leading-snug text-slate-700 line-clamp-3">
+          <p class="text-[12.5px] leading-snug text-[var(--text)] line-clamp-3">
             {{ messagePreview(post.message) }}
           </p>
-          <p class="mt-1 text-[11px] text-slate-500">
+          <p class="mt-1 text-[11px] text-[var(--text-secondary)]">
             {{ formatDate(post.createdTime) }}
           </p>
         </div>
       </a>
     </div>
 
-    <p v-else class="mt-4 text-[13px] text-slate-500">
+    <p v-else class="mt-4 text-[13px] text-[var(--text-secondary)]">
       Belum ada post Facebook.
     </p>
   </div>

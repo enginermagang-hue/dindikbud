@@ -1,9 +1,9 @@
 <template>
-  <section class="max-w-[1280px] mx-auto px-4 mt-10 grid lg:grid-cols-2 gap-6 min-w-0">
+  <section class="container-page mt-10 grid lg:grid-cols-2 gap-6 min-w-0">
     <!-- Pengumuman -->
-    <div class="rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden flex flex-col min-w-0">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-        <h3 class="text-[18px] font-black flex items-center gap-2 text-slate-900">
+    <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden flex flex-col min-w-0">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
+        <h3 class="text-[18px] font-black flex items-center gap-2 text-[var(--text)]">
           <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 grid place-items-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
           </span>
@@ -17,32 +17,32 @@
             v-for="row in announcements"
             :key="row.id"
             :to="localePath('/pengumuman/' + row.id)"
-            class="group block rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50 transition px-4 py-3"
+            class="group block rounded-xl border border-[var(--border)] hover:border-[var(--text-muted)] hover:bg-[var(--surface-2)] transition px-4 py-3"
           >
             <div class="flex items-center gap-2">
-              <span v-if="row.nomor" class="text-[10px] font-mono text-slate-500 truncate">{{ row.nomor }}</span>
+              <span v-if="row.nomor" class="text-[10px] font-mono text-[var(--text-secondary)] truncate">{{ row.nomor }}</span>
               <span
                 class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ml-auto"
-                :class="isImportant(row) ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'"
+                :class="isImportant(row) ? 'bg-red-100 text-red-600' : 'bg-[var(--surface-2)] text-[var(--text-secondary)]'"
               >
                 {{ isImportant(row) ? $t('home.important') : $t('home.normal') }}
               </span>
             </div>
-            <div class="mt-1 text-[13.5px] font-semibold leading-snug text-slate-900 group-hover:text-brand-700 line-clamp-2">{{ row.title }}</div>
-            <div class="mt-1 text-[11px] text-slate-500 flex items-center gap-1">
+            <div class="mt-1 text-[13.5px] font-semibold leading-snug text-[var(--text)] group-hover:text-brand-700 line-clamp-2">{{ row.title }}</div>
+            <div class="mt-1 text-[11px] text-[var(--text-secondary)] flex items-center gap-1">
               <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
               {{ validityLabel(row) }}
             </div>
           </NuxtLink>
         </div>
-        <p v-else class="text-[13px] text-slate-500 py-8 text-center">{{ $t('common.noData') }}</p>
+        <p v-else class="text-[13px] text-[var(--text-secondary)] py-8 text-center">{{ $t('common.noData') }}</p>
       </div>
     </div>
 
     <!-- Agenda -->
-    <div class="rounded-2xl bg-white border border-slate-100 shadow-sm overflow-hidden flex flex-col min-w-0">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
-        <h3 class="text-[18px] font-black flex items-center gap-2 text-slate-900">
+    <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden flex flex-col min-w-0">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
+        <h3 class="text-[18px] font-black flex items-center gap-2 text-[var(--text)]">
           <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-700 grid place-items-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           </span>
@@ -58,28 +58,28 @@
             v-for="row in agendaItems"
             :key="row.id"
             :to="localePath('/agenda')"
-            class="group flex items-start gap-3 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50 transition px-3 py-3"
+            class="group flex items-start gap-3 rounded-xl border border-[var(--border)] hover:border-[var(--text-muted)] hover:bg-[var(--surface-2)] transition px-3 py-3"
           >
             <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 grid place-items-center shrink-0 text-center">
               <div class="text-[17px] font-black leading-none">{{ dayOf(row.startAt) }}</div>
               <div class="text-[9px] font-bold tracking-widest opacity-80 mt-0.5">{{ monthOf(row.startAt) }}</div>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <div class="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
                 <span class="flex items-center gap-1">
                   <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                   {{ timeOf(row.startAt) }} {{ row.timezone || 'WITA' }}
                 </span>
               </div>
-              <div class="mt-1 text-[13.5px] font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-brand-700">{{ row.title }}</div>
-              <div v-if="row.location" class="mt-1 text-[11.5px] text-slate-500 flex items-center gap-1 truncate">
+              <div class="mt-1 text-[13.5px] font-bold text-[var(--text)] leading-snug line-clamp-2 group-hover:text-brand-700">{{ row.title }}</div>
+              <div v-if="row.location" class="mt-1 text-[11.5px] text-[var(--text-secondary)] flex items-center gap-1 truncate">
                 <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span class="truncate">{{ row.location }}</span>
               </div>
             </div>
           </NuxtLink>
         </div>
-        <p v-else class="text-[13px] text-slate-500 py-8 text-center">{{ $t('common.noData') }}</p>
+        <p v-else class="text-[13px] text-[var(--text-secondary)] py-8 text-center">{{ $t('common.noData') }}</p>
       </div>
     </div>
   </section>

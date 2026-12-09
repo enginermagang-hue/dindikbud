@@ -14,7 +14,7 @@
           <div class="flex items-center gap-2">
             <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold" :class="statusClass(form.status)">{{ statusLabel(form.status) }}</span>
             <span class="text-[12px] text-[var(--text-muted)]">{{ formatDate(form.createdAt) }}</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 font-semibold capitalize">{{ form.jenis }}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-secondary)] font-semibold capitalize">{{ form.jenis }}</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

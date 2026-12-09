@@ -7,40 +7,40 @@
       <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
       <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
 
-      <div class="relative max-w-[1160px] mx-auto px-4 md:px-6 py-12 md:py-16 grid lg:grid-cols-[1.2fr_0.8fr] gap-8 items-center">
+      <div class="relative container-page py-12 md:py-16 grid lg:grid-cols-[1.2fr_0.8fr] gap-8 items-center">
         <div>
           <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
-            <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
+            <NuxtLink :to="localePath('/')" class="hover:text-white">{{ $t('nav.home') }}</NuxtLink>
             <span class="opacity-50">/</span>
             <span class="text-white">PPID</span>
             <span class="ml-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-[10px] font-bold tracking-widest uppercase text-emerald-100">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Keterbukaan Informasi
+              {{ $t('ppid.badge') }}
             </span>
           </div>
           <h1 class="mt-4 font-display font-black text-white text-[30px] md:text-[42px] leading-[1.05] tracking-tight max-w-[640px]">
-            Layanan Informasi Publik
+            {{ $t('ppid.heroTitle') }}
           </h1>
-          <p class="mt-1 text-[16px] md:text-[20px] font-semibold text-accent">Dinas Pendidikan dan Kebudayaan NTT</p>
+          <p class="mt-1 text-[16px] md:text-[20px] font-semibold text-accent">{{ $t('ppid.heroOrg') }}</p>
           <p class="mt-4 max-w-[560px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
-            Pejabat Pengelola Informasi dan Dokumentasi (PPID) melayani permohonan informasi publik secara mudah, cepat, transparan, dan akuntabel.
+            {{ $t('ppid.heroDesc') }}
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <button type="button" @click="permohonanModal?.open('permohonan')" class="h-11 px-6 rounded-full bg-accent text-white text-[13.5px] font-bold shadow-lg hover:brightness-110 transition">
-              Ajukan Permohonan
+              {{ $t('ppid.ajukan') }}
             </button>
             <button type="button" @click="cekOpen = !cekOpen" class="h-11 px-6 rounded-full border border-white/40 text-white text-[13.5px] font-semibold hover:bg-white/10 transition">
-              Cek Status Tiket
+              {{ $t('ppid.cekTiket') }}
             </button>
           </div>
 
           <div v-if="cekOpen" class="mt-4 flex gap-2 max-w-[440px]">
-            <input v-model="cekTicket" type="text" placeholder="Masukkan nomor tiket (PPID-...)" class="flex-1 h-10 px-3 rounded-xl bg-white/95 text-[13px] text-slate-800 focus:outline-none" @keyup.enter="cekStatus" />
-            <button type="button" class="h-10 px-4 rounded-xl bg-brand-700 text-white text-[13px] font-semibold hover:bg-brand-800" @click="cekStatus">Cek</button>
+            <input v-model="cekTicket" type="text" :placeholder="$t('ppid.ticketPlaceholder')" class="flex-1 h-10 px-3 rounded-xl bg-white/95 text-[13px] text-slate-800 focus:outline-none" @keyup.enter="cekStatus" />
+            <button type="button" class="h-10 px-4 rounded-xl bg-brand-700 text-white text-[13px] font-semibold hover:bg-brand-800" @click="cekStatus">{{ $t('ppid.check') }}</button>
           </div>
           <div v-if="cekResult" class="mt-3 max-w-[440px] rounded-xl bg-white/95 text-slate-800 p-3 text-[12.5px]">
             <div class="font-semibold">{{ cekResult.ticketNo }} · <span class="capitalize">{{ cekResult.status }}</span></div>
-            <div class="text-slate-500 mt-0.5">{{ cekResult.note || 'Permohonan sedang diproses.' }}</div>
+            <div class="text-slate-500 mt-0.5">{{ cekResult.note || $t('ppid.processing') }}</div>
           </div>
           <p v-if="cekError" class="mt-2 text-[12.5px] text-rose-200">{{ cekError }}</p>
         </div>
@@ -54,36 +54,36 @@
     </section>
 
     <!-- TENTANG -->
-    <section class="max-w-[1160px] mx-auto px-4 md:px-6 py-12 md:py-16 grid lg:grid-cols-2 gap-10 items-center">
+    <section class="container-page py-12 md:py-16 grid lg:grid-cols-2 gap-10 items-center">
       <div>
-        <span class="text-[11px] font-bold tracking-[0.2em] uppercase text-brand-700">Tentang PPID</span>
-        <h2 class="mt-2 font-display text-[24px] md:text-[30px] font-black text-slate-900 leading-tight">Pejabat Pengelola Informasi dan Dokumentasi</h2>
-        <p class="mt-4 text-[14px] leading-relaxed text-slate-600 whitespace-pre-wrap">{{ tentangText }}</p>
+        <span class="text-[11px] font-bold tracking-[0.2em] uppercase text-brand-700">{{ $t('ppid.aboutEyebrow') }}</span>
+        <h2 class="mt-2 font-display text-[24px] md:text-[30px] font-black text-[var(--text)] leading-tight">{{ $t('ppid.aboutTitle') }}</h2>
+        <p class="mt-4 text-[14px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap">{{ tentangText }}</p>
       </div>
       <div class="space-y-3">
-        <div v-for="(k, i) in kelebihan" :key="i" class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div v-for="(k, i) in kelebihan" :key="i" class="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <span class="w-8 h-8 shrink-0 rounded-full bg-brand-50 text-brand-700 grid place-items-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
           </span>
-          <p class="text-[13px] leading-relaxed text-slate-700">{{ k }}</p>
+          <p class="text-[13px] leading-relaxed text-[var(--text)]">{{ k }}</p>
         </div>
       </div>
     </section>
 
     <!-- LAYANAN -->
-    <section class="bg-[#F8FAFC] border-y border-slate-200">
-      <div class="max-w-[1160px] mx-auto px-4 md:px-6 py-12 md:py-16">
+    <section class="bg-[var(--bg)] border-y border-[var(--border)]">
+      <div class="container-page py-12 md:py-16">
         <div class="text-center max-w-[620px] mx-auto">
-          <h2 class="font-display text-[24px] md:text-[30px] font-black text-slate-900">Layanan Kami</h2>
-          <p class="mt-2 text-[14px] text-slate-600">Pilih layanan sesuai kebutuhan Anda.</p>
+          <h2 class="font-display text-[24px] md:text-[30px] font-black text-[var(--text)]">{{ $t('ppid.servicesTitle') }}</h2>
+          <p class="mt-2 text-[14px] text-[var(--text-secondary)]">{{ $t('ppid.servicesSubtitle') }}</p>
         </div>
         <div class="mt-8 grid md:grid-cols-3 gap-5">
-          <div v-for="(s, i) in layananCards" :key="i" class="group rounded-3xl border border-slate-200 bg-white p-6 hover:shadow-xl hover:-translate-y-1 transition">
+          <div v-for="(s, i) in layananCards" :key="i" class="group rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 hover:shadow-xl hover:-translate-y-1 transition">
             <div class="w-12 h-12 rounded-2xl bg-brand-700/10 text-brand-700 grid place-items-center text-[18px] font-black">{{ i + 1 }}</div>
-            <h3 class="mt-4 text-[16px] font-bold text-slate-900">{{ s.title }}</h3>
-            <p class="mt-2 text-[13px] leading-relaxed text-slate-600">{{ s.desc }}</p>
+            <h3 class="mt-4 text-[16px] font-bold text-[var(--text)]">{{ s.title }}</h3>
+            <p class="mt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">{{ s.desc }}</p>
             <button type="button" @click="permohonanModal?.open(s.jenis)" class="mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-brand-700 hover:gap-2.5 transition-all">
-              Ajukan Layanan
+              {{ $t('ppid.applyService') }}
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </button>
           </div>
@@ -92,24 +92,23 @@
     </section>
 
     <!-- DIP -->
-    <section id="dip" class="max-w-[1160px] mx-auto px-4 md:px-6 py-12 md:py-16">
+    <section id="dip" class="container-page py-12 md:py-16">
       <div class="max-w-[720px]">
-        <h2 class="font-display text-[24px] md:text-[30px] font-black text-slate-900">Daftar Informasi Publik</h2>
-        <p class="mt-3 text-[14px] leading-relaxed text-slate-600">
-          Sebagaimana diamanatkan Undang-Undang Nomor 14 Tahun 2008, badan publik wajib menyediakan Daftar Informasi Publik (DIP).
-          Melalui PPID, masyarakat dapat mengakses informasi publik secara mudah dan terstruktur.
+        <h2 class="font-display text-[24px] md:text-[30px] font-black text-[var(--text)]">{{ $t('ppid.dipTitle') }}</h2>
+        <p class="mt-3 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+          {{ $t('ppid.dipDesc') }}
         </p>
       </div>
       <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <NuxtLink v-for="k in kategoriList" :key="k.slug" :to="localePath({ name: 'ppid-informasi-kategori', params: { kategori: k.slug } })"
-          class="group rounded-2xl border border-slate-200 bg-white p-5 hover:border-brand-300 hover:shadow-lg transition flex flex-col">
-          <div class="w-10 h-10 rounded-xl bg-slate-100 text-brand-700 grid place-items-center">
+          class="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 hover:border-brand-300 hover:shadow-lg transition flex flex-col">
+          <div class="w-10 h-10 rounded-xl bg-[var(--surface-2)] text-brand-700 grid place-items-center">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
-          <h3 class="mt-3 text-[14.5px] font-bold text-slate-900">{{ k.label }}</h3>
-          <p class="mt-1 text-[12px] text-slate-500 flex-1">{{ k.desc }}</p>
+          <h3 class="mt-3 text-[14.5px] font-bold text-[var(--text)]">{{ $t(k.labelKey) }}</h3>
+          <p class="mt-1 text-[12px] text-[var(--text-secondary)] flex-1">{{ $t(k.descKey) }}</p>
           <span class="mt-3 inline-flex items-center gap-1 text-[12.5px] font-bold text-brand-700 group-hover:gap-2 transition-all">
-            Lihat Daftar
+            {{ $t('ppid.viewList') }}
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </span>
         </NuxtLink>
@@ -118,11 +117,11 @@
 
     <!-- STATISTIK -->
     <section class="bg-[#0F172A] text-white">
-      <div class="max-w-[1160px] mx-auto px-4 md:px-6 py-12 md:py-16">
+      <div class="container-page py-12 md:py-16">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 class="font-display text-[24px] md:text-[30px] font-black">Statistik Layanan</h2>
-            <p class="mt-2 text-[13.5px] text-slate-300">Ringkasan permohonan informasi publik.</p>
+            <h2 class="font-display text-[24px] md:text-[30px] font-black">{{ $t('ppid.statistikTitle') }}</h2>
+            <p class="mt-2 text-[13.5px] text-slate-300">{{ $t('ppid.statSubtitle') }}</p>
           </div>
           <select v-model="statTahun" class="h-9 px-3 rounded-xl bg-white/10 border border-white/20 text-[13px] text-white" @change="loadStat">
             <option v-for="y in statYears" :key="y" :value="y" class="text-slate-900">{{ y }}</option>
@@ -131,21 +130,21 @@
 
         <div class="mt-8 grid sm:grid-cols-3 gap-4">
           <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
-            <div class="text-[11px] uppercase tracking-widest text-slate-400">Total Permohonan {{ statTahun }}</div>
+            <div class="text-[11px] uppercase tracking-widest text-slate-400">{{ $t('ppid.totalPermohonan') }} {{ statTahun }}</div>
             <div class="text-[34px] font-black mt-1">{{ stat.total }}</div>
           </div>
           <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
-            <div class="text-[11px] uppercase tracking-widest text-slate-400">Rata-rata Waktu Selesai</div>
-            <div class="text-[26px] font-black mt-1">{{ stat.avgDays }} hari {{ stat.avgHours }} jam</div>
+            <div class="text-[11px] uppercase tracking-widest text-slate-400">{{ $t('ppid.rataWaktu') }}</div>
+            <div class="text-[26px] font-black mt-1">{{ stat.avgDays }} {{ $t('ppid.days') }} {{ stat.avgHours }} {{ $t('ppid.hours') }}</div>
           </div>
           <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
-            <div class="text-[11px] uppercase tracking-widest text-slate-400">Selesai / Diproses</div>
+            <div class="text-[11px] uppercase tracking-widest text-slate-400">{{ $t('ppid.doneProcessed') }}</div>
             <div class="text-[26px] font-black mt-1">{{ stat.byStatus?.selesai || 0 }} / {{ stat.byStatus?.diproses || 0 }}</div>
           </div>
         </div>
 
         <div class="mt-6 rounded-2xl bg-white/5 border border-white/10 p-5">
-          <div class="text-[12.5px] font-semibold text-slate-300 mb-4">Tren Permohonan per Bulan</div>
+          <div class="text-[12.5px] font-semibold text-slate-300 mb-4">{{ $t('ppid.trenBulanan') }}</div>
           <div class="flex items-end gap-1.5 h-40">
             <div v-for="m in stat.monthly" :key="m.bulan" class="flex-1 flex flex-col items-center gap-1">
               <div class="w-full bg-accent/80 rounded-t transition-all" :style="{ height: barHeight(m.count) }" :title="`${m.bulan}: ${m.count}`"></div>
@@ -157,10 +156,10 @@
     </section>
 
     <!-- KONTAK + FAQ -->
-    <section class="max-w-[1160px] mx-auto px-4 md:px-6 py-12 md:py-16 grid lg:grid-cols-[0.9fr_1.1fr] gap-10">
+    <section class="container-page py-12 md:py-16 grid lg:grid-cols-[0.9fr_1.1fr] gap-10">
       <div>
-        <h2 class="font-display text-[24px] md:text-[30px] font-black text-slate-900">Kontak Kami</h2>
-        <ul class="mt-5 space-y-4 text-[13.5px] text-slate-700">
+        <h2 class="font-display text-[24px] md:text-[30px] font-black text-[var(--text)]">{{ $t('ppid.kontakTitle') }}</h2>
+        <ul class="mt-5 space-y-4 text-[13.5px] text-[var(--text)]">
           <li class="flex gap-3">
             <span class="w-8 h-8 shrink-0 rounded-full bg-brand-50 text-brand-700 grid place-items-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
             <span>{{ kontak.alamat || 'Jl. Polisi Militer No.2 Oebobo, Kupang 85111' }}</span>
@@ -175,27 +174,27 @@
           </li>
           <li class="flex gap-3">
             <span class="w-8 h-8 shrink-0 rounded-full bg-brand-50 text-brand-700 grid place-items-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            <span>{{ kontak.jamLayanan || 'Senin-Jumat: 08.00 - 15.00 WITA' }}</span>
+            <span>{{ kontak.jamLayanan || $t('ppid.hoursFallback') }}</span>
           </li>
         </ul>
         <div class="mt-6 rounded-2xl bg-brand-700 text-white p-5">
-          <h3 class="text-[14px] font-bold">Butuh informasi cepat?</h3>
-          <p class="mt-1.5 text-[12.5px] text-white/80">Ajukan permohonan dan pantau status lewat nomor tiket.</p>
-          <button type="button" class="mt-3 h-9 px-4 rounded-full bg-accent text-white text-[12.5px] font-bold" @click="permohonanModal?.open('permohonan')">Ajukan Sekarang</button>
+          <h3 class="text-[14px] font-bold">{{ $t('ppid.needFast') }}</h3>
+          <p class="mt-1.5 text-[12.5px] text-white/80">{{ $t('ppid.needFastDesc') }}</p>
+          <button type="button" class="mt-3 h-9 px-4 rounded-full bg-accent text-white text-[12.5px] font-bold" @click="permohonanModal?.open('permohonan')">{{ $t('ppid.applyNow') }}</button>
         </div>
       </div>
 
       <div>
-        <h2 class="font-display text-[24px] md:text-[30px] font-black text-slate-900">Pertanyaan Umum</h2>
+        <h2 class="font-display text-[24px] md:text-[30px] font-black text-[var(--text)]">{{ $t('ppid.faqTitle') }}</h2>
         <div class="mt-5 space-y-3">
-          <div v-for="(row, idx) in faqItems" :key="row.id" class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-            <button class="w-full text-left px-5 py-4 font-semibold text-[13.5px] flex justify-between items-center gap-4 hover:bg-slate-50 transition-colors" @click="openFaq = openFaq === idx ? -1 : idx">
+          <div v-for="(row, idx) in faqItems" :key="row.id" class="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]">
+            <button class="w-full text-left px-5 py-4 font-semibold text-[13.5px] flex justify-between items-center gap-4 hover:bg-[var(--surface-2)] transition-colors" :aria-expanded="openFaq === idx" @click="openFaq = openFaq === idx ? -1 : idx">
               <span>{{ row.question }}</span>
               <svg class="w-4 h-4 shrink-0 transition-transform" :class="openFaq === idx ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
             </button>
-            <div v-show="openFaq === idx" class="px-5 pb-4 text-[13px] text-slate-600 whitespace-pre-wrap">{{ row.answer }}</div>
+            <div v-show="openFaq === idx" class="px-5 pb-4 text-[13px] text-[var(--text-secondary)] whitespace-pre-wrap">{{ row.answer }}</div>
           </div>
-          <p v-if="!faqItems.length" class="text-[13px] text-slate-500">Belum ada FAQ.</p>
+          <p v-if="!faqItems.length" class="text-[13px] text-[var(--text-secondary)]">{{ $t('ppid.noFaq') }}</p>
         </div>
       </div>
     </section>
@@ -206,30 +205,22 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const { t } = useI18n()
 
-const kategoriList = [
-  { slug: 'berkala', label: 'Informasi Berkala', desc: 'Informasi yang wajib disediakan dan diumumkan secara rutin.' },
-  { slug: 'serta-merta', label: 'Informasi Serta Merta', desc: 'Informasi yang wajib diumumkan secara cepat dan tepat waktu.' },
-  { slug: 'setiap-saat', label: 'Informasi Setiap Saat', desc: 'Informasi yang tersedia setiap saat dan dapat diminta publik.' },
-  { slug: 'pengadaan', label: 'Pengadaan Barang dan Jasa', desc: 'Informasi pengadaan barang/jasa pemerintah.' },
-]
+const kategoriList = PPID_KATEGORI
 
-const kelebihan = [
-  'Pelayanan permohonan informasi dan data secara cepat dan terorganisir.',
-  'Komunikasi langsung dengan petugas PPID melalui layanan resmi.',
-  'Informasi terstruktur per kategori sehingga mudah ditelusuri.',
-]
+const kelebihan = computed(() => [t('ppid.benefit1'), t('ppid.benefit2'), t('ppid.benefit3')])
 
-const layananCards = [
-  { jenis: 'permohonan', title: 'Permohonan Informasi Publik', desc: 'Permohonan informasi publik atau konsultasi terkait layanan dinas.' },
-  { jenis: 'pengaduan', title: 'Pelaporan / Pengaduan', desc: 'Penyampaian laporan atau pengaduan untuk ditindaklanjuti.' },
-  { jenis: 'bantuan', title: 'Informasi Bantuan Pendidikan', desc: 'Informasi terkait program dan bantuan pendidikan.' },
-]
+const layananCards = computed(() => [
+  { jenis: 'permohonan', title: t('ppid.cardPermohonanTitle'), desc: t('ppid.cardPermohonanDesc') },
+  { jenis: 'pengaduan', title: t('ppid.cardPengaduanTitle'), desc: t('ppid.cardPengaduanDesc') },
+  { jenis: 'bantuan', title: t('ppid.cardBantuanTitle'), desc: t('ppid.cardBantuanDesc') },
+])
 
 const permohonanModal = ref<any>(null)
 
 const { data: profilData } = await useFetch<Record<string, any>>('/api/profil')
-const tentangText = computed(() => profilData.value?.ppid_tentang || 'PPID Disdikbud NTT bertugas menyediakan, menyimpan, mendokumentasikan, dan melayani permohonan informasi publik sesuai Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik.')
+const tentangText = computed(() => profilData.value?.ppid_tentang || t('ppid.aboutFallback'))
 const kontak = computed(() => {
   const raw = profilData.value?.ppid_kontak
   if (!raw) return {}
@@ -267,11 +258,11 @@ const cekError = ref('')
 async function cekStatus() {
   cekError.value = ''
   cekResult.value = null
-  if (!cekTicket.value.trim()) { cekError.value = 'Masukkan nomor tiket'; return }
+  if (!cekTicket.value.trim()) { cekError.value = t('ppid.ticketEmpty'); return }
   try {
     cekResult.value = await $fetch('/api/ppid/permohonan/cek', { query: { ticket: cekTicket.value.trim() } })
   } catch (e: any) {
-    cekError.value = e?.data?.statusMessage || 'Tiket tidak ditemukan'
+    cekError.value = e?.data?.statusMessage || t('ppid.ticketNotFound')
   }
 }
 
@@ -282,7 +273,7 @@ function onSubmitted(ticketNo: string) {
 }
 
 useSeoMeta({
-  title: 'PPID - Disdikbud NTT',
-  description: 'Layanan Informasi Publik PPID Dinas Pendidikan dan Kebudayaan Provinsi Nusa Tenggara Timur.',
+  title: () => `${t('ppid.heroTitle')} - Disdikbud NTT`,
+  description: () => t('ppid.subtitle'),
 })
 </script>

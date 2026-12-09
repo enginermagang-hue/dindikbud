@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center gap-1.5" :class="compact ? '' : 'flex-wrap'">
-    <span v-if="!compact" class="text-[11px] font-black tracking-widest text-slate-400 mr-1">{{ $t('common.share') }}</span>
+    <span v-if="!compact" class="text-[11px] font-black tracking-widest text-[var(--text-muted)] mr-1">{{ $t('common.share') }}</span>
     <a
       :href="waUrl"
       target="_blank"
@@ -37,7 +37,7 @@
       type="button"
       :aria-label="$t('common.copyLink')"
       :class="btnClass"
-      class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+      class="bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-2)]"
       @click="copyLink"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v3"/></svg>
@@ -47,7 +47,7 @@
       type="button"
       :aria-label="$t('common.printArticle')"
       :class="btnClass"
-      class="no-print bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+      class="no-print bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-2)]"
       @click="printPage"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -57,7 +57,7 @@
       type="button"
       :aria-label="$t('common.shareApp')"
       :class="btnClass"
-      class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+      class="bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-2)]"
       @click="nativeShare"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>

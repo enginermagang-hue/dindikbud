@@ -1,18 +1,18 @@
 ﻿<template>
   <div class="pb-12">
     <HomeHero />
-    <HomeStats />
+    <PublikStatStrip variant="overlap" />
     <HomeNews />
     <HomeAnnouncementAgenda />
     <HomeServices />
     <HomeWelcome />
     <HomeGallery />
 
-    <section v-if="showSocial" class="max-w-[1280px] mx-auto px-4 mt-12 md:mt-16">
+    <section v-if="showSocial" class="container-page mt-12 md:mt-16">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
         <div>
-          <h2 class="font-display text-[26px] md:text-[28px] font-black tracking-tight text-slate-900">{{ $t('home.socialMedia') }}</h2>
-          <p class="text-[13px] text-slate-500 mt-1">Ikuti kami di Instagram dan YouTube.</p>
+          <h2 class="font-display text-[26px] md:text-[28px] font-black tracking-tight text-[var(--text)]">{{ $t('home.socialMedia') }}</h2>
+          <p class="text-[13px] text-[var(--text-secondary)] mt-1">Ikuti kami di Instagram dan YouTube.</p>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">

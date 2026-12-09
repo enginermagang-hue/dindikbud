@@ -1,7 +1,7 @@
 <template>
   <section v-if="services.length" class="mt-12 md:mt-16 bg-brand-700 relative overflow-hidden">
     <div class="absolute inset-0 tenun-pattern opacity-30"></div>
-    <div class="relative max-w-[1280px] mx-auto px-4 py-12 md:py-14">
+    <div class="relative container-page py-12 md:py-14">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7">
         <div>
           <h2 class="font-display text-[26px] md:text-[28px] font-black tracking-tight text-white">{{ $t('home.servicesTitle') }}</h2>
@@ -18,14 +18,14 @@
           v-for="row in services"
           :key="row.id"
           :to="localePath('/layanan/' + row.slug)"
-          class="group bg-white rounded-2xl p-4 md:p-5 transition hover:-translate-y-1 hover:shadow-xl"
+          class="group bg-[var(--surface)] rounded-2xl p-4 md:p-5 transition hover:-translate-y-1 hover:shadow-xl"
         >
           <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 grid place-items-center mb-3 group-hover:bg-brand-700 group-hover:text-white transition">
             <img v-if="row.iconImageId" :src="`/api/media/${row.iconImageId}`" alt="" class="w-full h-full object-cover rounded-xl" />
             <LayananIcon v-else :name="row.icon" class="w-5 h-5" />
           </div>
-          <h3 class="text-[13.5px] font-bold leading-snug text-slate-900 group-hover:text-brand-700 line-clamp-2">{{ row.title }}</h3>
-          <p v-if="row.description" class="mt-1.5 text-[11.5px] leading-relaxed text-slate-500 line-clamp-2">{{ row.description }}</p>
+          <h3 class="text-[13.5px] font-bold leading-snug text-[var(--text)] group-hover:text-brand-700 line-clamp-2">{{ row.title }}</h3>
+          <p v-if="row.description" class="mt-1.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)] line-clamp-2">{{ row.description }}</p>
           <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 opacity-0 group-hover:opacity-100 transition">
             {{ $t('home.open') }}
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

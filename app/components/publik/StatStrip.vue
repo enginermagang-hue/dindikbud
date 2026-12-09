@@ -1,6 +1,13 @@
 <template>
-  <div v-if="items.length" class="bg-white border-y border-slate-100">
-    <div class="max-w-[1280px] mx-auto px-4 md:px-6 grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-100">
+  <div
+    v-if="items.length"
+    :class="variant === 'overlap' ? 'relative z-30 -mt-14 md:-mt-[38px] px-4' : 'bg-[var(--surface)] border-y border-[var(--border)]'"
+  >
+    <div
+      :class="variant === 'overlap'
+        ? 'max-w-[1280px] mx-auto bg-[var(--surface)] rounded-2xl shadow-xl border border-[var(--border)] grid grid-cols-2 md:grid-cols-4 divide-x divide-[var(--border)] overflow-hidden'
+        : 'container-page grid grid-cols-2 md:grid-cols-4 divide-x divide-[var(--border)]'"
+    >
       <div v-for="(item, i) in items" :key="i" class="flex items-center gap-3 px-4 md:px-6 py-4 md:py-5">
         <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-brand-50 text-brand-700 grid place-items-center shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -8,8 +15,8 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-[20px] md:text-[24px] font-black leading-none text-slate-900 tracking-tight truncate">{{ item.value }}</div>
-          <div class="text-[10px] md:text-[11px] font-semibold text-slate-500 mt-1.5 uppercase tracking-widest truncate">{{ item.label }}</div>
+          <div class="text-[20px] md:text-[24px] font-black leading-none text-[var(--text)] tracking-tight truncate">{{ item.value }}</div>
+          <div class="text-[10px] md:text-[11px] font-semibold text-[var(--text-secondary)] mt-1.5 uppercase tracking-widest truncate">{{ item.label }}</div>
         </div>
       </div>
     </div>
@@ -17,6 +24,14 @@
 </template>
 
 <script setup lang="ts">
+withDefaults(
+  defineProps<{
+    /** overlap = kartu melayang di atas hero beranda; strip = baris statistik biasa. */
+    variant?: 'strip' | 'overlap'
+  }>(),
+  { variant: 'strip' },
+)
+
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const items = computed<any[]>(() => {
   try {

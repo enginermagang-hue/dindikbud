@@ -1,7 +1,7 @@
 <template>
-  <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+  <div class="mt-5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
     <div class="flex items-center justify-between gap-3">
-      <h4 class="text-[13.5px] font-bold text-[#0F172A]">Tulis Ulasan Anda</h4>
+      <h4 class="text-[13.5px] font-bold text-[var(--text)]">Tulis Ulasan Anda</h4>
       <span v-if="sent" class="text-[11px] font-semibold text-emerald-600">Terkirim</span>
     </div>
 
@@ -11,12 +11,12 @@
 
     <form v-else class="mt-3 space-y-3" @submit.prevent="submit">
       <div>
-        <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Nama <span class="text-red-500">*</span></label>
-        <input v-model="form.name" type="text" required placeholder="Nama Anda" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13px] outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD] transition" />
+        <label class="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">Nama <span class="text-red-500">*</span></label>
+        <input v-model="form.name" type="text" required placeholder="Nama Anda" class="w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px] outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD] transition" />
       </div>
 
       <div>
-        <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Penilaian <span class="text-red-500">*</span></label>
+        <label class="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">Penilaian <span class="text-red-500">*</span></label>
         <div class="flex items-center gap-1.5" role="radiogroup" aria-label="Penilaian bintang">
           <button
             v-for="star in 5"
@@ -26,7 +26,7 @@
             :aria-checked="form.rating === star"
             :aria-label="`${star} bintang`"
             class="w-9 h-9 grid place-items-center rounded-lg transition"
-            :class="star <= form.rating ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'"
+            :class="star <= form.rating ? 'text-amber-500' : 'text-[var(--text-muted)] hover:text-amber-400'"
             @click="form.rating = star"
             @keydown.left.prevent="form.rating = Math.max(1, form.rating - 1)"
             @keydown.right.prevent="form.rating = Math.min(5, form.rating + 1)"
@@ -35,16 +35,16 @@
               <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
             </svg>
           </button>
-          <span class="ml-1 text-[11.5px] font-semibold text-slate-500">{{ ratingLabel }}</span>
+          <span class="ml-1 text-[11.5px] font-semibold text-[var(--text-secondary)]">{{ ratingLabel }}</span>
         </div>
       </div>
 
       <div>
-        <label class="block text-[12px] font-semibold text-slate-600 mb-1.5">Komentar <span class="text-red-500">*</span></label>
-        <textarea v-model="form.comment" rows="3" required placeholder="Bagikan pengalaman Anda menggunakan layanan ini" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-[13px] leading-relaxed outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD] transition"></textarea>
+        <label class="block text-[12px] font-semibold text-[var(--text-secondary)] mb-1.5">Komentar <span class="text-red-500">*</span></label>
+        <textarea v-model="form.comment" rows="3" required placeholder="Bagikan pengalaman Anda menggunakan layanan ini" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px] leading-relaxed outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#93C5FD] transition"></textarea>
       </div>
 
-      <p class="text-[11px] text-slate-400">Email tidak wajib. Ulasan ditampilkan setelah moderasi petugas.</p>
+      <p class="text-[11px] text-[var(--text-muted)]">Email tidak wajib. Ulasan ditampilkan setelah moderasi petugas.</p>
       <p v-if="error" class="px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-[12.5px] text-red-700">{{ error }}</p>
 
       <button type="submit" :disabled="loading" class="h-10 px-5 rounded-xl bg-[#0F172A] text-white text-[12.5px] font-bold hover:bg-[#2563EB] transition disabled:opacity-60 inline-flex items-center gap-2">

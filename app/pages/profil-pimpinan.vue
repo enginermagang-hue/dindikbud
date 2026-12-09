@@ -1,67 +1,62 @@
 <template>
   <div class="min-h-screen">
     <!-- Hero with breadcrumb -->
-    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A] text-white">
-      <div class="absolute inset-0 tenun-pattern"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
-      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
-      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
+    <PublikPageHero
+      title="Profil Pimpinan"
+      :crumbs="[{ label: 'Beranda', to: '/' }, { label: 'Profil', to: '/visi-misi' }, { label: 'Profil Pimpinan' }]"
+      content-width="max-w-[760px]"
+    >
+      <template #eyebrow>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-[11px] font-bold tracking-wide mt-4">
+          <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          Terverifikasi BKD NTT
+        </span>
+      </template>
+      <template #subtitle>
+        <p class="mt-3 text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
+          {{ pimpinan.jabatan || 'Kepala Dinas Pendidikan dan Kebudayaan' }} Provinsi Nusa Tenggara Timur — {{ pimpinan.periode || 'Periode 2024-2029' }}
+        </p>
+      </template>
 
-      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
-        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
-          <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
-          <span class="opacity-40">/</span>
-          <NuxtLink :to="localePath('/visi-misi')" class="hover:text-white">Profil</NuxtLink>
-          <span class="opacity-40">/</span>
-          <span class="text-white font-medium px-2.5 py-1 rounded-full bg-white/15 border border-white/10">Profil Pimpinan</span>
-        </div>
-        <div class="flex flex-wrap items-start justify-between gap-6">
-          <div class="max-w-[760px]">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-[11px] font-bold tracking-wide mt-4">
-              <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              Terverifikasi BKD NTT
-            </span>
-            <h1 class="mt-3 font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight max-w-[620px]">Profil Pimpinan</h1>
-            <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">{{ pimpinan.jabatan || 'Kepala Dinas Pendidikan dan Kebudayaan' }} Provinsi Nusa Tenggara Timur — {{ pimpinan.periode || 'Periode 2024-2029' }}</p>
-            <div class="mt-4 flex flex-wrap items-center gap-3">
-              <span v-if="pimpinan.status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F59E0B] text-[#0F172A] text-[11px] font-bold">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-                {{ pimpinan.status }}
-              </span>
-              <div class="text-[12px] text-white/70 leading-tight">
-                <div class="font-semibold text-white">{{ pimpinan.nama || '—' }}</div>
-                <div>{{ pimpinan.nip ? `NIP ${pimpinan.nip}` : 'Kepala Dinas' }}</div>
-              </div>
-            </div>
-          </div>
-          <div class="hidden md:flex items-center gap-3 self-end">
-            <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur text-white">
-              <div class="text-[11px] uppercase tracking-widest opacity-70 font-bold">Periode</div>
-              <div class="text-[22px] font-extrabold leading-none mt-1">{{ pimpinan.periode || '—' }}</div>
-              <div class="text-[11px] opacity-80">Masa jabatan</div>
-            </div>
-            <div class="px-4 py-3 rounded-2xl bg-white text-[#0F172A] shadow-xl">
-              <div class="text-[11px] uppercase tracking-widest opacity-60 font-bold">Program</div>
-              <div class="text-[22px] font-extrabold leading-none mt-1">{{ pimpinan.program?.length || 0 }}</div>
-              <div class="text-[11px] opacity-70">Program unggulan</div>
-            </div>
-          </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <span v-if="pimpinan.status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F59E0B] text-[#0F172A] text-[11px] font-bold">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          {{ pimpinan.status }}
+        </span>
+        <div class="text-[12px] text-white/70 leading-tight">
+          <div class="font-semibold text-white">{{ pimpinan.nama || '—' }}</div>
+          <div>{{ pimpinan.nip ? `NIP ${pimpinan.nip}` : 'Kepala Dinas' }}</div>
         </div>
       </div>
-    </section>
+
+      <template #aside>
+        <div class="hidden md:flex items-center gap-3 self-end">
+          <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur text-white">
+            <div class="text-[11px] uppercase tracking-widest opacity-70 font-bold">Periode</div>
+            <div class="text-[22px] font-extrabold leading-none mt-1">{{ pimpinan.periode || '—' }}</div>
+            <div class="text-[11px] opacity-80">Masa jabatan</div>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-white text-[#0F172A] shadow-xl">
+            <div class="text-[11px] uppercase tracking-widest opacity-60 font-bold">Program</div>
+            <div class="text-[22px] font-extrabold leading-none mt-1">{{ pimpinan.program?.length || 0 }}</div>
+            <div class="text-[11px] opacity-70">Program unggulan</div>
+          </div>
+        </div>
+      </template>
+    </PublikPageHero>
 
     <ProfilTabs active="pimpinan" />
-    <StatStrip />
+    <PublikStatStrip />
 
-    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 mt-12 md:mt-16 space-y-12">
+    <div class="container-page mt-12 md:mt-16 space-y-12">
       <!-- Biodata -->
       <section>
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="bg-[var(--surface)] rounded-3xl border border-[var(--border)] shadow-sm overflow-hidden">
           <div class="grid md:grid-cols-[280px_1fr]">
-            <div class="bg-slate-50 flex items-center justify-center p-8 md:p-10 border-b md:border-b-0 md:border-r border-slate-100">
+            <div class="bg-[var(--surface-2)] flex items-center justify-center p-8 md:p-10 border-b md:border-b-0 md:border-r border-[var(--border)]">
               <div class="relative">
                 <div class="absolute inset-0 rounded-[28px] bg-brand-700 rotate-3"></div>
-                <div class="relative w-[220px] h-[260px] rounded-[28px] overflow-hidden border-4 border-white shadow-lg bg-brand-50">
+                <div class="relative w-[220px] h-[260px] rounded-[28px] overflow-hidden border-4 border-[var(--surface)] shadow-lg bg-brand-50">
                   <img v-if="photo" :src="photo" :alt="pimpinan.nama" class="w-full h-full object-cover" />
                   <div v-else class="w-full h-full grid place-items-center bg-gradient-to-br from-brand-700 to-indigo-800 text-white text-5xl font-black">{{ initials }}</div>
                 </div>
@@ -72,15 +67,15 @@
             </div>
             <div class="p-8 md:p-10">
               <div class="text-[11px] font-bold tracking-[0.22em] text-brand-700">BIODATA PIMPINAN</div>
-              <h2 class="mt-2 font-display text-[24px] md:text-[30px] leading-tight font-black text-slate-900">{{ pimpinan.nama || '—' }}</h2>
-              <p class="text-[13px] text-slate-500 mt-1">{{ pimpinan.jabatan || '' }}</p>
+              <h2 class="mt-2 font-display text-[24px] md:text-[30px] leading-tight font-black text-[var(--text)]">{{ pimpinan.nama || '—' }}</h2>
+              <p class="text-[13px] text-[var(--text-secondary)] mt-1">{{ pimpinan.jabatan || '' }}</p>
               <dl class="mt-6 grid sm:grid-cols-2 gap-x-6 gap-y-3 text-[13px]">
-                <div><dt class="text-slate-400 text-[11px] uppercase tracking-widest font-semibold">NIP</dt><dd class="font-semibold text-slate-800">{{ pimpinan.nip || '—' }}</dd></div>
-                <div><dt class="text-slate-400 text-[11px] uppercase tracking-widest font-semibold">Tempat, Tanggal Lahir</dt><dd class="font-semibold text-slate-800">{{ ttl || '—' }}</dd></div>
-                <div><dt class="text-slate-400 text-[11px] uppercase tracking-widest font-semibold">Pangkat / Golongan</dt><dd class="font-semibold text-slate-800">{{ pangkat || '—' }}</dd></div>
-                <div><dt class="text-slate-400 text-[11px] uppercase tracking-widest font-semibold">Periode</dt><dd class="font-semibold text-slate-800">{{ pimpinan.periode || '—' }}</dd></div>
+                <div><dt class="text-[var(--text-muted)] text-[11px] uppercase tracking-widest font-semibold">NIP</dt><dd class="font-semibold text-[var(--text)]">{{ pimpinan.nip || '—' }}</dd></div>
+                <div><dt class="text-[var(--text-muted)] text-[11px] uppercase tracking-widest font-semibold">Tempat, Tanggal Lahir</dt><dd class="font-semibold text-[var(--text)]">{{ ttl || '—' }}</dd></div>
+                <div><dt class="text-[var(--text-muted)] text-[11px] uppercase tracking-widest font-semibold">Pangkat / Golongan</dt><dd class="font-semibold text-[var(--text)]">{{ pangkat || '—' }}</dd></div>
+                <div><dt class="text-[var(--text-muted)] text-[11px] uppercase tracking-widest font-semibold">Periode</dt><dd class="font-semibold text-[var(--text)]">{{ pimpinan.periode || '—' }}</dd></div>
               </dl>
-              <div v-if="kontakAda" class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-slate-600">
+              <div v-if="kontakAda" class="mt-6 pt-5 border-t border-[var(--border)] flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[var(--text-secondary)]">
                 <span v-if="pimpinan.kontak?.telepon">☎ {{ pimpinan.kontak.telepon }}</span>
                 <span v-if="pimpinan.kontak?.email">✉ {{ pimpinan.kontak.email }}</span>
                 <span v-if="pimpinan.kontak?.alamat">📍 {{ pimpinan.kontak.alamat }}</span>
@@ -92,19 +87,19 @@
 
       <!-- Sambutan -->
       <section v-if="pimpinan.sambutan?.length || pimpinan.sambutan_judul">
-        <div class="bg-white rounded-[24px] border border-slate-200 p-6 sm:p-8 relative overflow-hidden">
+        <div class="bg-[var(--surface)] rounded-[24px] border border-[var(--border)] p-6 sm:p-8 relative overflow-hidden">
           <svg class="absolute right-6 top-6 w-24 h-24 text-brand-100" viewBox="0 0 24 24" fill="currentColor"><path d="M10 7H6a3 3 0 0 0-3 3v7h7v-7H6.5A1.5 1.5 0 0 1 8 8.5V7h2zm11 0h-4a3 3 0 0 0-3 3v7h7v-7h-3.5A1.5 1.5 0 0 1 19 8.5V7h2z"/></svg>
           <div class="text-[11px] font-bold tracking-[0.22em] text-brand-700">SAMBUTAN PIMPINAN</div>
-          <h2 class="mt-2 font-display text-[24px] md:text-[30px] font-black text-slate-900">{{ pimpinan.sambutan_judul || `Sambutan ${pimpinan.jabatan || 'Kepala Dinas'}` }}</h2>
+          <h2 class="mt-2 font-display text-[24px] md:text-[30px] font-black text-[var(--text)]">{{ pimpinan.sambutan_judul || `Sambutan ${pimpinan.jabatan || 'Kepala Dinas'}` }}</h2>
           <div class="mt-4 space-y-3">
-            <p v-for="(p, i) in pimpinan.sambutan" :key="i" class="font-merri italic text-[16px] leading-[1.6] text-slate-700">{{ p }}</p>
+            <p v-for="(p, i) in pimpinan.sambutan" :key="i" class="font-display italic text-[16px] leading-[1.6] text-[var(--text-secondary)]">{{ p }}</p>
           </div>
-          <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
+          <div class="mt-6 pt-5 border-t border-[var(--border)] flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div class="font-display text-[17px] font-black text-slate-900">{{ pimpinan.nama }}</div>
-              <div class="text-[12px] text-slate-500">{{ pimpinan.jabatan }}</div>
+              <div class="font-display text-[17px] font-black text-[var(--text)]">{{ pimpinan.nama }}</div>
+              <div class="text-[12px] text-[var(--text-secondary)]">{{ pimpinan.jabatan }}</div>
             </div>
-            <div v-if="pimpinan.ttd_kota || pimpinan.ttd_tanggal" class="text-right text-[11.5px] text-slate-400">
+            <div v-if="pimpinan.ttd_kota || pimpinan.ttd_tanggal" class="text-right text-[11.5px] text-[var(--text-muted)]">
               <div v-if="pimpinan.ttd_kota">{{ pimpinan.ttd_kota }},</div>
               <div>{{ pimpinan.ttd_tanggal }}</div>
             </div>
@@ -115,18 +110,18 @@
       <!-- Visi & Misi singkat -->
       <section v-if="pimpinan.visi_singkat || pimpinan.misi_list?.length">
         <div class="grid lg:grid-cols-2 gap-6">
-          <div v-if="pimpinan.visi_singkat" class="bg-white rounded-[24px] border border-slate-200 p-6 sm:p-8">
-            <h3 class="text-[18px] font-bold text-[#0F172A] mb-3">Visi Pimpinan</h3>
+          <div v-if="pimpinan.visi_singkat" class="bg-[var(--surface)] rounded-[24px] border border-[var(--border)] p-6 sm:p-8">
+            <h3 class="text-[18px] font-bold text-[var(--text)] mb-3">Visi Pimpinan</h3>
             <div class="mt-2 w-[48px] h-1 rounded-full bg-[#2563EB] mb-4"></div>
-            <div v-html="pimpinan.visi_singkat" class="prose prose-sm max-w-none text-slate-700"></div>
+            <div v-html="pimpinan.visi_singkat" class="prose-content max-w-none text-[var(--text)]"></div>
           </div>
-          <div v-if="pimpinan.misi_list?.length" class="bg-white rounded-[24px] border border-slate-200 p-6 sm:p-8">
-            <h3 class="text-[18px] font-bold text-[#0F172A] mb-3">Misi Pimpinan</h3>
+          <div v-if="pimpinan.misi_list?.length" class="bg-[var(--surface)] rounded-[24px] border border-[var(--border)] p-6 sm:p-8">
+            <h3 class="text-[18px] font-bold text-[var(--text)] mb-3">Misi Pimpinan</h3>
             <div class="mt-2 w-[48px] h-1 rounded-full bg-[#2563EB] mb-4"></div>
             <ul class="space-y-3">
               <li v-for="(m, i) in pimpinan.misi_list" :key="i" class="flex gap-3">
                 <span class="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold">{{ Number(i) + 1 }}</span>
-                <span class="text-slate-700 text-[14px] leading-relaxed">{{ m }}</span>
+                <span class="text-[var(--text)] text-[14px] leading-relaxed">{{ m }}</span>
               </li>
             </ul>
           </div>
@@ -137,19 +132,19 @@
       <section v-if="pimpinan.karier?.length">
         <div class="text-center mb-8">
           <div class="text-[11px] font-bold tracking-[0.22em] text-brand-700">JEJAK KARIER</div>
-          <h2 class="mt-2 font-display text-[26px] md:text-[32px] font-black text-slate-900">Perjalanan Karier</h2>
+          <h2 class="mt-2 font-display text-[26px] md:text-[32px] font-black text-[var(--text)]">Perjalanan Karier</h2>
         </div>
         <div class="relative pl-20">
           <div class="absolute left-7 top-2 bottom-2 w-0.5 bg-gradient-to-b from-[#2563EB] via-[#0F4C75] to-[#F59E0B]"></div>
           <div v-for="(k, i) in pimpinan.karier" :key="i" class="relative mb-8 last:mb-0">
-            <div class="absolute -left-20 top-0 w-14 h-14 rounded-full bg-white border-4 border-blue-600 flex items-center justify-center text-[11px] font-bold text-blue-600 shadow">{{ (k.periode || '').slice(-2) || (Number(i) + 1) }}</div>
-            <div class="bg-white rounded-[20px] border border-slate-200 p-5 sm:p-6">
+            <div class="absolute -left-20 top-0 w-14 h-14 rounded-full bg-[var(--surface)] border-4 border-blue-600 flex items-center justify-center text-[11px] font-bold text-blue-600 shadow">{{ (k.periode || '').slice(-2) || (Number(i) + 1) }}</div>
+            <div class="bg-[var(--surface)] rounded-[20px] border border-[var(--border)] p-5 sm:p-6">
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-[11px] font-bold">{{ k.periode }}</span>
-                <span v-if="k.unit" class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-[11px] font-medium">{{ k.unit }}</span>
+                <span v-if="k.unit" class="bg-[var(--surface-2)] text-[var(--text-secondary)] px-3 py-1 rounded-full text-[11px] font-medium">{{ k.unit }}</span>
               </div>
-              <h3 class="text-base sm:text-lg font-semibold text-[#0F172A]">{{ k.jabatan }}</h3>
-              <p v-if="k.deskripsi" class="text-slate-600 text-sm mt-2 leading-relaxed">{{ k.deskripsi }}</p>
+              <h3 class="text-base sm:text-lg font-semibold text-[var(--text)]">{{ k.jabatan }}</h3>
+              <p v-if="k.deskripsi" class="text-[var(--text-secondary)] text-sm mt-2 leading-relaxed">{{ k.deskripsi }}</p>
             </div>
           </div>
         </div>
@@ -157,15 +152,15 @@
 
       <!-- Pendidikan -->
       <section v-if="pimpinan.pendidikan?.length">
-        <div class="bg-white rounded-[24px] border border-slate-200 p-6 sm:p-8">
-          <h3 class="text-[18px] font-bold text-[#0F172A] mb-2">Riwayat Pendidikan</h3>
+        <div class="bg-[var(--surface)] rounded-[24px] border border-[var(--border)] p-6 sm:p-8">
+          <h3 class="text-[18px] font-bold text-[var(--text)] mb-2">Riwayat Pendidikan</h3>
           <div class="mt-2 w-[48px] h-1 rounded-full bg-[#F59E0B] mb-4"></div>
           <div class="grid sm:grid-cols-2 gap-3">
-            <div v-for="(e, i) in pimpinan.pendidikan" :key="i" class="flex gap-3 bg-slate-50 rounded-xl p-4">
+            <div v-for="(e, i) in pimpinan.pendidikan" :key="i" class="flex gap-3 bg-[var(--bg)] rounded-xl p-4">
               <span class="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-brand-700 text-white text-xs font-bold">{{ Number(i) + 1 }}</span>
               <div>
-                <div class="text-[14px] font-semibold text-slate-900">{{ e.jenjang }} — {{ e.institusi }}</div>
-                <div v-if="e.gelar || e.tahun" class="text-[12.5px] text-slate-600 mt-1">{{ [e.gelar, e.tahun].filter(Boolean).join(' • ') }}</div>
+                <div class="text-[14px] font-semibold text-[var(--text)]">{{ e.jenjang }} — {{ e.institusi }}</div>
+                <div v-if="e.gelar || e.tahun" class="text-[12.5px] text-[var(--text-secondary)] mt-1">{{ [e.gelar, e.tahun].filter(Boolean).join(' • ') }}</div>
               </div>
             </div>
           </div>
@@ -174,13 +169,13 @@
 
       <!-- Penghargaan -->
       <section v-if="pimpinan.penghargaan?.length">
-        <div class="bg-white rounded-[24px] border border-slate-200 p-6 sm:p-8">
-          <h3 class="text-[18px] font-bold text-[#0F172A] mb-2">Penghargaan</h3>
+        <div class="bg-[var(--surface)] rounded-[24px] border border-[var(--border)] p-6 sm:p-8">
+          <h3 class="text-[18px] font-bold text-[var(--text)] mb-2">Penghargaan</h3>
           <div class="mt-2 w-[48px] h-1 rounded-full bg-[#F59E0B] mb-4"></div>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div v-for="(a, i) in pimpinan.penghargaan" :key="i" class="bg-slate-50 rounded-xl p-4 text-center">
+            <div v-for="(a, i) in pimpinan.penghargaan" :key="i" class="bg-[var(--bg)] rounded-xl p-4 text-center">
               <div class="text-[15px] font-bold text-[#0F4C75]">{{ a.nama }}</div>
-              <div v-if="a.tahun || a.pemberi" class="text-[11px] text-slate-500 mt-1">{{ [a.tahun, a.pemberi].filter(Boolean).join(' • ') }}</div>
+              <div v-if="a.tahun || a.pemberi" class="text-[11px] text-[var(--text-secondary)] mt-1">{{ [a.tahun, a.pemberi].filter(Boolean).join(' • ') }}</div>
             </div>
           </div>
         </div>
@@ -220,8 +215,8 @@
         </div>
       </section>
 
-      <div v-if="pending" class="text-center text-slate-500 py-8">{{ $t('common.loading') }}</div>
-      <div v-else-if="!hasData" class="text-center text-slate-500 py-8">{{ $t('common.noData') }}</div>
+      <div v-if="pending" class="text-center text-[var(--text-secondary)] py-8">{{ $t('common.loading') }}</div>
+      <div v-else-if="!hasData" class="text-center text-[var(--text-secondary)] py-8">{{ $t('common.noData') }}</div>
     </div>
   </div>
 </template>

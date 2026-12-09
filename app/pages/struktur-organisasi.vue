@@ -1,78 +1,65 @@
 <template>
-  <div class="min-h-screen bg-[#F8FAFC] text-slate-800 selection:bg-[#2563EB]/20">
+  <div class="min-h-screen bg-[var(--bg)] text-[var(--text)] selection:bg-[#2563EB]/20">
     <!-- Hero -->
-    <section class="relative min-h-[480px] overflow-hidden bg-gradient-to-br flex items-center justify-center from-[#0F4C75] via-[#144d7a] to-[#1E3A8A] text-white">
-      <div class="absolute inset-0 tenun-pattern"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(37,99,235,0.35),transparent_60%)]"></div>
-      <div class="absolute -right-24 -bottom-24 w-[520px] h-[520px] rounded-full bg-white/[0.06]"></div>
-      <div class="absolute -left-20 -top-12 w-72 h-72 rounded-full border border-white/10"></div>
+    <PublikPageHero
+      title="Struktur Organisasi"
+      :crumbs="[{ label: 'Beranda', to: '/' }, { label: 'Profil', to: '/visi-misi' }, { label: 'Struktur Organisasi' }]"
+      content-width="max-w-[760px]"
+    >
+      <template #subtitle>
+        <p class="mt-3 text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
+          Susunan organisasi Dinas Pendidikan dan Kebudayaan Provinsi Nusa Tenggara Timur — {{ orgSummary }}
+        </p>
+      </template>
 
-      <div class="relative w-full max-w-[1280px] px-4 md:px-6 py-7">
-        <div class="flex items-center gap-2 text-[12px] font-medium text-blue-200/90">
-          <NuxtLink :to="localePath('/')" class="hover:text-white">Beranda</NuxtLink>
-          <span class="opacity-40">/</span>
-          <NuxtLink :to="localePath('/visi-misi')" class="hover:text-white">Profil</NuxtLink>
-          <span class="opacity-40">/</span>
-          <span class="text-white font-semibold">Struktur Organisasi</span>
-        </div>
-
-        <div class="flex flex-wrap items-start justify-between gap-6">
-          <div class="max-w-[760px]">
-            <h1 class="mt-3 font-display font-black text-white text-[28px] md:text-[38px] leading-[1.1] tracking-tight max-w-[620px]">
-              Struktur Organisasi
-            </h1>
-            <p class="mt-3 max-w-[620px] text-[13.5px] md:text-[14.5px] leading-6 text-blue-100/90 font-medium">
-              Susunan organisasi Dinas Pendidikan dan Kebudayaan Provinsi Nusa Tenggara Timur — {{ orgSummary }}
-            </p>
-            <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[11.5px]">
-              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-[12px] font-semibold backdrop-blur">
-                <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
-                Periode {{ stats.periode }} • {{ stats.perda }}
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F59E0B] text-[#0F172A] text-[11px] font-bold">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5" /></svg>
-                Terverifikasi BKD NTT
-              </span>
-            </div>
-          </div>
-
-          <div class="hidden md:flex items-center gap-3 self-end">
-            <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur text-white">
-              <div class="text-[11px] uppercase tracking-widest opacity-70 font-bold">Total ASN</div>
-              <div class="text-[22px] font-extrabold leading-none mt-1">{{ stats.total_asn }}</div>
-              <div class="text-[11px] opacity-80">Pegawai Aktif</div>
-            </div>
-            <div class="px-4 py-3 rounded-2xl bg-white text-[#0F172A] shadow-xl">
-              <div class="text-[11px] uppercase tracking-widest opacity-60 font-bold">Unit Kerja</div>
-              <div class="text-[22px] font-extrabold leading-none mt-1">{{ stats.unit_kerja }}</div>
-              <div class="text-[11px] opacity-70">Bidang + UPTD + Cabdin</div>
-            </div>
-          </div>
-        </div>
+      <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[11.5px]">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-[12px] font-semibold backdrop-blur">
+          <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+          Periode {{ stats.periode }} • {{ stats.perda }}
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F59E0B] text-[#0F172A] text-[11px] font-bold">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5" /></svg>
+          Terverifikasi BKD NTT
+        </span>
       </div>
-    </section>
+
+      <template #aside>
+        <div class="hidden md:flex items-center gap-3 self-end">
+          <div class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur text-white">
+            <div class="text-[11px] uppercase tracking-widest opacity-70 font-bold">Total ASN</div>
+            <div class="text-[22px] font-extrabold leading-none mt-1">{{ stats.total_asn }}</div>
+            <div class="text-[11px] opacity-80">Pegawai Aktif</div>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-white text-[#0F172A] shadow-xl">
+            <div class="text-[11px] uppercase tracking-widest opacity-60 font-bold">Unit Kerja</div>
+            <div class="text-[22px] font-extrabold leading-none mt-1">{{ stats.unit_kerja }}</div>
+            <div class="text-[11px] opacity-70">Bidang + UPTD + Cabdin</div>
+          </div>
+        </div>
+      </template>
+    </PublikPageHero>
 
     <ProfilTabs active="struktur" />
 
-    <main class="max-w-[1280px] mx-auto px-4 md:px-6 py-10 md:py-14 space-y-14 md:space-y-20">
+    <main class="container-page py-10 md:py-14 space-y-14 md:space-y-20">
       <!-- Bagan Organisasi -->
       <section>
-        <div class="bg-white rounded-[24px] p-5 md:p-8 shadow-[0_8px_32px_rgba(15,23,42,0.04)] border border-slate-200/70 overflow-hidden">
+        <div class="bg-[var(--surface)] rounded-[24px] p-5 md:p-8 shadow-[0_8px_32px_rgba(15,23,42,0.04)] border border-[var(--border)] overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
               </div>
               <div>
-                <h2 class="font-display text-[20px] md:text-[24px] font-bold text-[#0F172A] tracking-tight">Bagan Organisasi</h2>
-                <p class="text-[12px] text-slate-500 -mt-0.5">Struktur hirarki Disdikbud NTT • Klik kotak untuk detail</p>
+                <h2 class="font-display text-[20px] md:text-[24px] font-bold text-[var(--text)] tracking-tight">Bagan Organisasi</h2>
+                <p class="text-[12px] text-[var(--text-secondary)] -mt-0.5">Struktur hirarki Disdikbud NTT • Klik kotak untuk detail</p>
               </div>
             </div>
             <div class="flex items-center gap-2">
               <button
                 v-if="baganUrl"
                 type="button"
-                class="inline-flex items-center gap-2 px-4 h-9 rounded-full border border-slate-200 bg-white text-[13px] font-semibold hover:bg-slate-50 transition"
+                class="inline-flex items-center gap-2 px-4 h-9 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[13px] font-semibold hover:bg-[var(--surface-2)] transition"
                 @click="downloadBagan"
               >
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
@@ -88,14 +75,17 @@
             </div>
           </div>
 
-          <div class="relative rounded-[20px] bg-[#F8FAFC] border border-slate-200 p-4 md:p-8 overflow-x-auto">
+          <div class="relative rounded-[20px] bg-[var(--bg)] border border-[var(--border)] p-4 pt-12 md:p-8 md:pt-14 overflow-x-auto">
             <div class="min-w-[720px]">
               <div class="flex flex-col items-center">
                 <!-- Kepala Dinas -->
                 <div
                   class="relative w-[320px] rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0F4C75] text-white p-5 shadow-[0_12px_24px_rgba(37,99,235,0.25)] border border-white/10 cursor-pointer hover:scale-[1.02] transition-transform"
+                  tabindex="0"
                   @mouseenter="hovered = 'kadis'"
                   @mouseleave="hovered = null"
+                  @focus="hovered = 'kadis'"
+                  @blur="hovered = null"
                 >
                   <div v-if="hovered === 'kadis'" class="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-[#0F172A] text-white text-[11px] font-semibold whitespace-nowrap z-10 shadow-lg">
                     Eselon {{ kadis.eselon }} • {{ stats.total_asn }} Pegawai • Pimpinan Tertinggi
@@ -114,18 +104,21 @@
                   </div>
                 </div>
 
-                <div class="w-px h-8 bg-slate-300"></div>
+                <div class="w-px h-8 bg-[var(--border)]"></div>
 
                 <!-- Sekretaris + Bidang -->
                 <div class="w-full flex flex-col items-center">
-                  <div class="w-[68%] h-px bg-slate-300 hidden md:block"></div>
+                  <div class="w-[68%] h-px bg-[var(--border)] hidden md:block"></div>
                   <div class="w-full grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 md:gap-10 items-start justify-center">
                     <div class="flex flex-col items-center">
-                      <div class="w-px h-6 bg-slate-300"></div>
+                      <div class="w-px h-6 bg-[var(--border)]"></div>
                       <div
-                        class="relative w-[260px] rounded-2xl bg-white border-2 border-[#2563EB]/20 p-4 shadow-sm hover:border-[#2563EB]/40 hover:shadow-md transition cursor-pointer"
+                        class="relative w-[260px] rounded-2xl bg-[var(--surface)] border-2 border-[#2563EB]/20 p-4 shadow-sm hover:border-[#2563EB]/40 hover:shadow-md transition cursor-pointer"
+                        tabindex="0"
                         @mouseenter="hovered = 'sekretaris'"
                         @mouseleave="hovered = null"
+                        @focus="hovered = 'sekretaris'"
+                        @blur="hovered = null"
                       >
                         <div v-if="hovered === 'sekretaris'" class="absolute -top-9 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#2563EB] text-white text-[11px] font-semibold whitespace-nowrap">
                           {{ sekretariatBidang?.staf || 0 }} Pegawai • Sekretariat
@@ -136,91 +129,97 @@
                           </div>
                           <div class="min-w-0">
                             <div class="text-[11px] font-bold tracking-widest text-[#2563EB]">SEKRETARIS</div>
-                            <div class="font-bold text-[13px] text-[#0F172A] leading-tight">{{ sekretaris.nama }}</div>
+                            <div class="font-bold text-[13px] text-[var(--text)] leading-tight">{{ sekretaris.nama }}</div>
                           </div>
                         </div>
                       </div>
 
                       <template v-if="subbagList.length">
-                        <div class="w-px h-4 bg-slate-300"></div>
-                        <div class="w-[220px] h-px bg-slate-300"></div>
+                        <div class="w-px h-4 bg-[var(--border)]"></div>
+                        <div class="w-[220px] h-px bg-[var(--border)]"></div>
                         <div class="grid grid-cols-3 gap-2 mt-2 w-[280px]">
                           <div
                             v-for="(sub, si) in subbagList"
                             :key="si"
-                            class="relative rounded-xl bg-white border border-slate-200 p-2.5 text-center hover:border-[#2563EB] hover:shadow-sm transition cursor-pointer"
+                            class="relative rounded-xl bg-[var(--surface)] border border-[var(--border)] p-2.5 text-center hover:border-[#2563EB] hover:shadow-sm transition cursor-pointer"
+                            tabindex="0"
                             @mouseenter="hovered = 'sub-' + si"
                             @mouseleave="hovered = null"
+                            @focus="hovered = 'sub-' + si"
+                            @blur="hovered = null"
                           >
                             <div v-if="hovered === 'sub-' + si" class="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-1 rounded-full bg-[#0F172A] text-white text-[10px] whitespace-nowrap">
                               {{ sekretariatBidang?.staf || 0 }} Pegawai
                             </div>
-                            <div class="text-[11px] font-bold text-[#0F172A] leading-tight">{{ sub.nama }}</div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">Subbag</div>
+                            <div class="text-[11px] font-bold text-[var(--text)] leading-tight">{{ sub.nama }}</div>
+                            <div class="text-[10px] text-[var(--text-secondary)] mt-0.5">Subbag</div>
                           </div>
                         </div>
                       </template>
                     </div>
 
                     <div class="flex flex-col items-center md:items-stretch">
-                      <div class="hidden md:block w-px h-6 bg-slate-300 self-center"></div>
+                      <div class="hidden md:block w-px h-6 bg-[var(--border)] self-center"></div>
                       <div class="mt-2 md:mt-0">
                         <div class="flex items-center gap-2 mb-3">
-                          <div class="h-px flex-1 bg-slate-200 hidden md:block"></div>
-                          <span class="text-[11px] font-bold tracking-widest text-slate-500 uppercase px-3 py-1 rounded-full bg-white border">
+                          <div class="h-px flex-1 bg-[var(--border)] hidden md:block"></div>
+                          <span class="text-[11px] font-bold tracking-widest text-[var(--text-secondary)] uppercase px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)]">
                             {{ bidangUtama.length }} Bidang Teknis
                           </span>
-                          <div class="h-px flex-1 bg-slate-200 hidden md:block"></div>
+                          <div class="h-px flex-1 bg-[var(--border)] hidden md:block"></div>
                         </div>
 
                         <div v-if="bidangUtama.length" class="grid grid-cols-1 md:grid-cols-3 gap-3">
                           <div
                             v-for="(b, bi) in bidangUtama"
                             :key="bi"
-                            class="group relative rounded-xl bg-white border border-slate-200 p-3.5 hover:border-[#2563EB]/40 hover:shadow-[0_8px_20px_rgba(37,99,235,0.08)] transition cursor-pointer"
+                            class="group relative rounded-xl bg-[var(--surface)] border border-[var(--border)] p-3.5 hover:border-[#2563EB]/40 hover:shadow-[0_8px_20px_rgba(37,99,235,0.08)] transition cursor-pointer"
+                            tabindex="0"
                             @mouseenter="hovered = 'bidang-' + bi"
                             @mouseleave="hovered = null"
+                            @focus="hovered = 'bidang-' + bi"
+                            @blur="hovered = null"
                           >
                             <div v-if="hovered === 'bidang-' + bi" class="absolute -top-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-[#2563EB] text-white text-[11px] font-semibold whitespace-nowrap shadow">
                               {{ b.staf }} Pegawai • {{ b.seksi.length }} Seksi
                             </div>
                             <div class="flex items-start justify-between gap-2">
-                              <div class="w-9 h-9 rounded-xl bg-[#F1F5F9] group-hover:bg-[#EFF6FF] flex items-center justify-center text-[#0F4C75] group-hover:text-[#2563EB] transition">
+                              <div class="w-9 h-9 rounded-xl bg-[var(--surface-2)] group-hover:bg-[#EFF6FF] flex items-center justify-center text-[#0F4C75] group-hover:text-[#2563EB] transition">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path :d="bidangIcon(b.nama)" /></svg>
                               </div>
-                              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">{{ b.staf }} Staf</span>
+                              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--text-secondary)] font-semibold">{{ b.staf }} Staf</span>
                             </div>
-                            <div class="mt-2 font-bold text-[12px] leading-tight text-[#0F172A] line-clamp-2">{{ b.nama }}</div>
+                            <div class="mt-2 font-bold text-[12px] leading-tight text-[var(--text)] line-clamp-2">{{ b.nama }}</div>
                             <div class="mt-1.5 flex gap-1 flex-wrap">
-                              <span v-for="(seksi, si) in b.seksi.slice(0, 2)" :key="si" class="text-[10px] px-1.5 py-0.5 rounded bg-[#F8FAFC] border text-slate-600">
+                              <span v-for="(seksi, si) in b.seksi.slice(0, 2)" :key="si" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] text-[var(--text-secondary)]">
                                 {{ seksi.nama }}
                               </span>
                               <span v-if="b.seksi.length > 2" class="text-[10px] text-[#2563EB] font-semibold">+{{ b.seksi.length - 2 }} seksi</span>
                             </div>
                           </div>
                         </div>
-                        <p v-else class="text-[12px] text-slate-500 text-center py-4">Belum ada data bidang.</p>
+                        <p v-else class="text-[12px] text-[var(--text-secondary)] text-center py-4">Belum ada data bidang.</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <!-- UPTD & Cabang -->
-                <div v-if="uptdList.length || cabangList.length" class="w-full mt-8 pt-6 border-t border-dashed border-slate-300">
+                <div v-if="uptdList.length || cabangList.length" class="w-full mt-8 pt-6 border-t border-dashed border-[var(--border)]">
                   <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <div class="text-[11px] font-bold tracking-widest uppercase text-slate-500">
+                    <div class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">
                       UPTD &amp; Cabang Dinas • {{ uptdList.length }} UPTD + {{ cabangList.length }} Cabang
                     </div>
-                    <div class="text-[11px] text-slate-500">Total {{ uptdList.length + cabangList.length }} Unit Pelaksana</div>
+                    <div class="text-[11px] text-[var(--text-secondary)]">Total {{ uptdList.length + cabangList.length }} Unit Pelaksana</div>
                   </div>
                   <div class="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-4">
-                    <div v-if="uptdList.length" class="rounded-2xl bg-white border border-slate-200 p-4">
-                      <div class="text-[12px] font-bold text-[#0F172A] mb-2.5 flex items-center gap-2">
+                    <div v-if="uptdList.length" class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4">
+                      <div class="text-[12px] font-bold text-[var(--text)] mb-2.5 flex items-center gap-2">
                         <svg class="w-4 h-4 text-[#2563EB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4" /></svg>
                         {{ uptdList.length }} UPTD
                       </div>
                       <div class="flex flex-wrap gap-1.5">
-                        <span v-for="(uptd, ui) in uptdList" :key="ui" class="inline-flex px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 text-[11px] font-medium text-slate-700 hover:border-[#2563EB]/30 hover:text-[#2563EB] transition cursor-default">{{ uptd }}</span>
+                        <span v-for="(uptd, ui) in uptdList" :key="ui" class="inline-flex px-2.5 py-1 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[11px] font-medium text-[var(--text)] hover:border-[#2563EB]/30 hover:text-[#2563EB] transition cursor-default">{{ uptd }}</span>
                       </div>
                     </div>
                     <div v-if="cabangList.length" class="rounded-2xl bg-[#0F172A] text-white p-4 border border-white/10">
@@ -236,10 +235,10 @@
                 </div>
               </div>
 
-              <div class="mt-4 flex flex-wrap gap-2 text-[11px] text-slate-500">
+              <div class="mt-4 flex flex-wrap gap-2 text-[11px] text-[var(--text-secondary)]">
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#2563EB]"></span> Kepala Dinas</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border-2 border-[#2563EB]/30"></span> Sekretaris &amp; Bidang</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-200"></span> UPTD &amp; Cabang</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[var(--surface)] border-2 border-[#2563EB]/30"></span> Sekretaris &amp; Bidang</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[var(--surface-2)]"></span> UPTD &amp; Cabang</span>
                 <span class="ml-auto hidden md:inline">Hover kotak untuk lihat jumlah pegawai • Garis menunjukkan alur koordinasi</span>
               </div>
             </div>
@@ -251,44 +250,44 @@
       <section>
         <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <h2 class="font-display text-[22px] md:text-[28px] font-bold text-[#0F172A] tracking-tight">Pejabat Struktural</h2>
-            <p class="text-[13px] text-slate-600 mt-1 max-w-[560px]">Daftar pejabat eselon II, III, dan IV di lingkungan Disdikbud NTT periode 2024-2029. Data terverifikasi BKD &amp; e-Kinerja.</p>
+            <h2 class="font-display text-[22px] md:text-[28px] font-bold text-[var(--text)] tracking-tight">Pejabat Struktural</h2>
+            <p class="text-[13px] text-[var(--text-secondary)] mt-1 max-w-[560px]">Daftar pejabat eselon II, III, dan IV di lingkungan Disdikbud NTT periode 2024-2029. Data terverifikasi BKD &amp; e-Kinerja.</p>
           </div>
           <div class="relative w-full md:w-[320px]">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6" /><path d="m21 21-4.3-4.3" /></svg>
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6" /><path d="m21 21-4.3-4.3" /></svg>
             <input
               v-model="searchPejabat"
               type="text"
               name="cari-pejabat"
               aria-label="Cari pejabat"
               placeholder="Cari pejabat, jabatan, bidang..."
-              class="w-full h-11 pl-10 pr-4 rounded-full border border-slate-200 bg-white text-[13px] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+              class="w-full h-11 pl-10 pr-4 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
             />
           </div>
         </div>
 
-        <div v-if="pending" class="text-center text-slate-500 py-10 text-[13px]">Memuat data pejabat…</div>
-        <div v-else-if="!filteredPejabat.length" class="rounded-2xl bg-white border border-dashed border-slate-300 p-10 text-center text-slate-500 text-[13px]">
+        <div v-if="pending" class="text-center text-[var(--text-secondary)] py-10 text-[13px]">Memuat data pejabat…</div>
+        <div v-else-if="!filteredPejabat.length" class="rounded-2xl bg-[var(--surface)] border border-dashed border-[var(--border)] p-10 text-center text-[var(--text-secondary)] text-[13px]">
           Belum ada data pejabat.
         </div>
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           <div
             v-for="(p, pi) in filteredPejabat"
             :key="pi"
-            class="group bg-white rounded-2xl p-5 md:p-6 border border-slate-200 hover:border-[#2563EB]/20 hover:shadow-[0_12px_32px_rgba(15,76,117,0.08)] transition-all"
+            class="group bg-[var(--surface)] rounded-2xl p-5 md:p-6 border border-[var(--border)] hover:border-[#2563EB]/20 hover:shadow-[0_12px_32px_rgba(15,76,117,0.08)] transition-all"
           >
             <div class="flex items-start gap-4">
-              <div class="w-16 h-16 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-white font-black text-[18px] shadow-sm" :class="p.foto_url ? 'bg-slate-100' : pejabatColor(pi)">
+              <div class="w-16 h-16 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-white font-black text-[18px] shadow-sm" :class="p.foto_url ? 'bg-[var(--surface-2)]' : pejabatColor(pi)">
                 <img v-if="p.foto_url" :src="p.foto_url" :alt="p.nama" class="w-full h-full object-cover" />
                 <span v-else>{{ initials(p.nama) }}</span>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-bold text-[16px] md:text-[18px] leading-tight text-[#0F172A]">{{ p.nama }}</h3>
-                  <span v-if="p.eselon" class="shrink-0 px-2 py-0.5 rounded-full bg-[#F8FAFC] border border-slate-200 text-[10px] font-bold tracking-wide text-slate-700">Eselon {{ p.eselon }}</span>
+                  <h3 class="font-bold text-[16px] md:text-[18px] leading-tight text-[var(--text)]">{{ p.nama }}</h3>
+                  <span v-if="p.eselon" class="shrink-0 px-2 py-0.5 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[10px] font-bold tracking-wide text-[var(--text)]">Eselon {{ p.eselon }}</span>
                 </div>
                 <div class="mt-1 text-[13px] font-semibold text-[#2563EB] leading-tight">{{ p.jabatan }}</div>
-                <div v-if="p.nip" class="mt-1 text-[11px] text-slate-500">NIP {{ p.nip }}</div>
+                <div v-if="p.nip" class="mt-1 text-[11px] text-[var(--text-secondary)]">NIP {{ p.nip }}</div>
                 <div v-if="pejabatBidang(p)" class="mt-2 inline-flex px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] text-[11px] font-semibold border border-blue-100">
                   {{ pejabatBidang(p) }}
                 </div>
@@ -296,12 +295,12 @@
             </div>
 
             <div v-if="p.email || p.telepon" class="mt-4 grid grid-cols-1 gap-2 text-[12px]">
-              <div v-if="p.email" class="flex items-center gap-2 text-slate-600">
-                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></svg>
+              <div v-if="p.email" class="flex items-center gap-2 text-[var(--text-secondary)]">
+                <svg class="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></svg>
                 <span class="truncate">{{ p.email }}</span>
               </div>
-              <div v-if="p.telepon" class="flex items-center gap-2 text-slate-600">
-                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.87.3 1.72.54 2.55a2 2 0 0 1-.45 2.11L8 9.5a16 16 0 0 0 6 6l1.12-1.2a2 2 0 0 1 2.11-.45c.83.24 1.68.42 2.55.54A2 2 0 0 1 22 16.92z" /></svg>
+              <div v-if="p.telepon" class="flex items-center gap-2 text-[var(--text-secondary)]">
+                <svg class="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.87.3 1.72.54 2.55a2 2 0 0 1-.45 2.11L8 9.5a16 16 0 0 0 6 6l1.12-1.2a2 2 0 0 1 2.11-.45c.83.24 1.68.42 2.55.54A2 2 0 0 1 22 16.92z" /></svg>
                 <span>{{ p.telepon }}</span>
               </div>
             </div>
@@ -311,7 +310,7 @@
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                 Lihat Profil
               </button>
-              <NuxtLink :to="localePath('/tugas-fungsi')" class="flex-1 h-9 rounded-full border border-slate-200 bg-white text-[12px] font-semibold hover:bg-slate-50 transition inline-flex items-center justify-center gap-1.5">
+              <NuxtLink :to="localePath('/tugas-fungsi')" class="flex-1 h-9 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[12px] font-semibold hover:bg-[var(--surface-2)] transition inline-flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>
                 Tupoksi
               </NuxtLink>
@@ -325,8 +324,8 @@
         <div class="flex items-center gap-3 mb-6">
           <div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-[#0F172A] flex items-center justify-center font-black">≡</div>
           <div>
-            <h2 class="font-display text-[22px] md:text-[26px] font-bold text-[#0F172A]">Rincian Bidang &amp; Seksi</h2>
-            <p class="text-[12px] text-slate-500 -mt-0.5">Klik untuk melihat deskripsi, seksi, staf dan program unggulan tiap bidang</p>
+            <h2 class="font-display text-[22px] md:text-[26px] font-bold text-[var(--text)]">Rincian Bidang &amp; Seksi</h2>
+            <p class="text-[12px] text-[var(--text-secondary)] -mt-0.5">Klik untuk melihat deskripsi, seksi, staf dan program unggulan tiap bidang</p>
           </div>
         </div>
 
@@ -334,54 +333,54 @@
           <div
             v-for="(b, bi) in bidangList"
             :key="bi"
-            class="rounded-[18px] border bg-white transition-all"
-            :class="openBidang === bi ? 'border-[#2563EB]/30 shadow-[0_8px_24px_rgba(37,99,235,0.08)]' : 'border-slate-200 hover:border-slate-300'"
+            class="rounded-[18px] border bg-[var(--surface)] transition-all"
+            :class="openBidang === bi ? 'border-[#2563EB]/30 shadow-[0_8px_24px_rgba(37,99,235,0.08)]' : 'border-[var(--border)] hover:border-[var(--text-muted)]'"
           >
             <button type="button" class="w-full flex items-center justify-between gap-4 p-4 md:p-5 text-left" @click="openBidang = openBidang === bi ? null : bi">
               <div class="flex items-center gap-3 md:gap-4 min-w-0">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition shrink-0" :class="openBidang === bi ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] text-[#0F4C75] border'">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center transition shrink-0" :class="openBidang === bi ? 'bg-[#2563EB] text-white' : 'bg-[var(--bg)] text-[#0F4C75] border border-[var(--border)]'">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path :d="bidangIcon(b.nama)" /></svg>
                 </div>
                 <div class="min-w-0">
-                  <div class="font-bold text-[14px] md:text-[15px] text-[#0F172A]">{{ b.nama }}</div>
+                  <div class="font-bold text-[14px] md:text-[15px] text-[var(--text)]">{{ b.nama }}</div>
                   <div class="mt-1 flex flex-wrap gap-1.5">
-                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 border text-slate-600">{{ b.staf }} Staf</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-secondary)]">{{ b.staf }} Staf</span>
                     <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-blue-100 text-[#2563EB]">{{ b.seksi.length }} Seksi</span>
-                    <span v-if="b.kontak" class="hidden md:inline text-[11px] text-slate-500">{{ b.kontak }}</span>
+                    <span v-if="b.kontak" class="hidden md:inline text-[11px] text-[var(--text-secondary)]">{{ b.kontak }}</span>
                   </div>
                 </div>
               </div>
-              <span class="w-8 h-8 rounded-full border flex items-center justify-center transition shrink-0" :class="openBidang === bi ? 'bg-[#0F172A] text-white border-[#0F172A] rotate-180' : 'bg-white text-slate-500'">
+              <span class="w-8 h-8 rounded-full border flex items-center justify-center transition shrink-0" :class="openBidang === bi ? 'bg-[#0F172A] text-white border-[#0F172A] rotate-180' : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)]'">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg>
               </span>
             </button>
 
             <div v-if="openBidang === bi" class="px-4 md:px-5 pb-5 pt-0">
-              <div class="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-4 md:p-5 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-5">
+              <div class="rounded-2xl bg-[var(--bg)] border border-[var(--border)] p-4 md:p-5 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-5">
                 <div>
-                  <div class="text-[12px] font-bold tracking-widest uppercase text-slate-500">Deskripsi Bidang</div>
-                  <p class="mt-2 text-[13px] leading-relaxed text-slate-700">{{ b.deskripsi || b.tugas }}</p>
+                  <div class="text-[12px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Deskripsi Bidang</div>
+                  <p class="mt-2 text-[13px] leading-relaxed text-[var(--text)]">{{ b.deskripsi || b.tugas }}</p>
 
                   <div v-if="b.seksi.length" class="mt-4">
-                    <div class="text-[12px] font-bold tracking-widest uppercase text-slate-500">{{ b.seksi.length }} Seksi di Dalamnya</div>
+                    <div class="text-[12px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">{{ b.seksi.length }} Seksi di Dalamnya</div>
                     <div class="mt-2 grid grid-cols-1 gap-2">
-                      <div v-for="(seksi, si) in b.seksi" :key="si" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-[12px] font-medium text-[#0F172A]">
+                      <div v-for="(seksi, si) in b.seksi" :key="si" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[12px] font-medium text-[var(--text)]">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"></span>
                         <span>{{ seksi.nama }}</span>
-                        <span v-if="seksi.deskripsi" class="text-[11px] font-normal text-slate-400">— {{ seksi.deskripsi }}</span>
+                        <span v-if="seksi.deskripsi" class="text-[11px] font-normal text-[var(--text-muted)]">— {{ seksi.deskripsi }}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div class="space-y-4">
-                  <div class="rounded-xl bg-white border border-slate-200 p-3.5">
-                    <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Jumlah Staf</div>
+                  <div class="rounded-xl bg-[var(--surface)] border border-[var(--border)] p-3.5">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">Jumlah Staf</div>
                     <div class="mt-1 flex items-baseline gap-2">
-                      <span class="text-[28px] font-black text-[#0F172A]">{{ b.staf }}</span>
-                      <span class="text-[12px] text-slate-500">ASN Aktif</span>
+                      <span class="text-[28px] font-black text-[var(--text)]">{{ b.staf }}</span>
+                      <span class="text-[12px] text-[var(--text-secondary)]">ASN Aktif</span>
                     </div>
-                    <div class="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div class="mt-2 h-1.5 w-full bg-[var(--surface-2)] rounded-full overflow-hidden">
                       <div class="h-full bg-[#2563EB] rounded-full" :style="{ width: `${60 + (b.staf % 40)}%` }"></div>
                     </div>
                   </div>
@@ -410,31 +409,31 @@
       <section v-if="cabangList.length">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <h2 class="font-display text-[22px] md:text-[26px] font-bold text-[#0F172A]">Cabang Dinas {{ cabangList.length }} Wilayah</h2>
-            <p class="text-[12px] md:text-[13px] text-slate-600 mt-1 max-w-[620px]">
+            <h2 class="font-display text-[22px] md:text-[26px] font-bold text-[var(--text)]">Cabang Dinas {{ cabangList.length }} Wilayah</h2>
+            <p class="text-[12px] md:text-[13px] text-[var(--text-secondary)] mt-1 max-w-[620px]">
               Koordinator wilayah untuk SMA/SMK/SLB Negeri &amp; Swasta se-NTT. Masing-masing cabang membawahi 2-4 kabupaten.
             </p>
           </div>
-          <NuxtLink :to="localePath('/kontak')" class="hidden md:inline-flex items-center h-9 px-4 rounded-full bg-white border border-slate-200 text-[12px] font-semibold hover:bg-slate-50">
+          <NuxtLink :to="localePath('/kontak')" class="hidden md:inline-flex items-center h-9 px-4 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[12px] font-semibold hover:bg-[var(--surface-2)]">
             <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
             Lihat Peta Sebaran
           </NuxtLink>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div v-for="(c, ci) in cabangList" :key="ci" class="group rounded-2xl bg-white border border-slate-200 p-4 hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] hover:border-[#2563EB]/20 transition">
+          <div v-for="(c, ci) in cabangList" :key="ci" class="group rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 hover:shadow-[0_8px_24px_rgba(15,23,42,0.06)] hover:border-[#2563EB]/20 transition">
             <div class="flex items-start justify-between">
               <div class="min-w-0">
                 <div class="text-[11px] font-bold tracking-widest uppercase text-[#2563EB]">{{ c.wilayah }}</div>
-                <div class="mt-0.5 font-bold text-[14px] text-[#0F172A] leading-tight">{{ c.nama || c.area }}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">{{ c.kabupaten || c.kab }}</div>
+                <div class="mt-0.5 font-bold text-[14px] text-[var(--text)] leading-tight">{{ c.nama || c.area }}</div>
+                <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">{{ c.kabupaten || c.kab }}</div>
               </div>
-              <div class="w-10 h-10 rounded-full bg-[#F8FAFC] border flex items-center justify-center font-bold text-[13px] text-[#0F172A] group-hover:bg-[#0F172A] group-hover:text-white transition shrink-0">
+              <div class="w-10 h-10 rounded-full bg-[var(--bg)] border border-[var(--border)] flex items-center justify-center font-bold text-[13px] text-[var(--text)] group-hover:bg-[#0F172A] group-hover:text-white transition shrink-0">
                 {{ initials(c.koordinator || c.kepala || '') }}
               </div>
             </div>
-            <div v-if="c.alamat" class="mt-3 flex items-start gap-2 text-[11px] text-slate-600 leading-snug">
-              <svg class="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+            <div v-if="c.alamat" class="mt-3 flex items-start gap-2 text-[11px] text-[var(--text-secondary)] leading-snug">
+              <svg class="w-3.5 h-3.5 text-[var(--text-muted)] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
               <span>{{ c.alamat }}</span>
             </div>
             <div class="mt-3 flex items-center justify-between">
@@ -505,8 +504,8 @@
     <!-- Modal Profil Pejabat -->
     <div v-if="selectedPejabat" class="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4">
       <div class="absolute inset-0 bg-[#0F172A]/60 backdrop-blur-sm" @click="selectedPejabat = null"></div>
-      <div class="relative w-full md:max-w-[520px] bg-white rounded-t-[24px] md:rounded-[24px] shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] overflow-y-auto">
-        <button type="button" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center z-10" aria-label="Tutup" @click="selectedPejabat = null">
+      <div ref="pejabatRef" role="dialog" aria-modal="true" :aria-label="selectedPejabat?.nama || 'Profil Pejabat'" tabindex="-1" class="relative w-full md:max-w-[520px] bg-[var(--surface)] rounded-t-[24px] md:rounded-[24px] shadow-2xl border border-[var(--border)] overflow-hidden max-h-[92vh] overflow-y-auto">
+        <button type="button" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--border)] flex items-center justify-center z-10" aria-label="Tutup" @click="selectedPejabat = null">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
         <div class="p-6 md:p-8">
@@ -518,20 +517,20 @@
               <div class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-blue-100 text-[#2563EB] text-[11px] font-bold inline-flex">
                 <span v-if="selectedPejabat.eselon">Eselon {{ selectedPejabat.eselon }} • </span>{{ pejabatBidang(selectedPejabat) }}
               </div>
-              <h3 class="mt-2 font-display font-bold text-[20px] leading-tight text-[#0F172A]">{{ selectedPejabat.nama }}</h3>
+              <h3 class="mt-2 font-display font-bold text-[20px] leading-tight text-[var(--text)]">{{ selectedPejabat.nama }}</h3>
               <div class="text-[13px] font-semibold text-[#2563EB] mt-1">{{ selectedPejabat.jabatan }}</div>
-              <div v-if="selectedPejabat.nip" class="text-[11px] text-slate-500 mt-1">NIP {{ selectedPejabat.nip }}</div>
+              <div v-if="selectedPejabat.nip" class="text-[11px] text-[var(--text-secondary)] mt-1">NIP {{ selectedPejabat.nip }}</div>
             </div>
           </div>
 
           <div class="mt-6 grid grid-cols-2 gap-3">
-            <div class="rounded-xl bg-[#F8FAFC] border p-3">
-              <div class="text-[11px] uppercase tracking-widest font-bold text-slate-500">Email Dinas</div>
-              <div class="mt-1 text-[12px] font-medium text-[#0F172A] break-all">{{ selectedPejabat.email || '-' }}</div>
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+              <div class="text-[11px] uppercase tracking-widest font-bold text-[var(--text-secondary)]">Email Dinas</div>
+              <div class="mt-1 text-[12px] font-medium text-[var(--text)] break-all">{{ selectedPejabat.email || '-' }}</div>
             </div>
-            <div class="rounded-xl bg-[#F8FAFC] border p-3">
-              <div class="text-[11px] uppercase tracking-widest font-bold text-slate-500">Telepon</div>
-              <div class="mt-1 text-[12px] font-medium text-[#0F172A]">{{ selectedPejabat.telepon || '-' }}</div>
+            <div class="rounded-xl bg-[var(--bg)] border border-[var(--border)] p-3">
+              <div class="text-[11px] uppercase tracking-widest font-bold text-[var(--text-secondary)]">Telepon</div>
+              <div class="mt-1 text-[12px] font-medium text-[var(--text)]">{{ selectedPejabat.telepon || '-' }}</div>
             </div>
           </div>
 
@@ -542,7 +541,7 @@
 
           <div class="mt-6 flex gap-2">
             <NuxtLink :to="localePath('/tugas-fungsi')" class="flex-1 h-10 rounded-full bg-[#2563EB] text-white text-[13px] font-semibold hover:bg-[#1d4ed8] inline-flex items-center justify-center">Buka Tupoksi</NuxtLink>
-            <button type="button" class="flex-1 h-10 rounded-full border border-slate-200 text-[13px] font-semibold hover:bg-slate-50" @click="selectedPejabat = null">Tutup</button>
+            <button type="button" class="flex-1 h-10 rounded-full border border-[var(--border)] text-[13px] font-semibold hover:bg-[var(--surface-2)]" @click="selectedPejabat = null">Tutup</button>
           </div>
         </div>
       </div>
@@ -665,6 +664,10 @@ const openBidang = ref<number | null>(0)
 const hovered = ref<string | null>(null)
 const selectedPejabat = ref<any>(null)
 const selectedPejabatColor = ref('bg-[#2563EB]')
+
+const pejabatRef = ref<HTMLElement | null>(null)
+useScrollLock(() => Boolean(selectedPejabat.value))
+useFocusTrap(() => Boolean(selectedPejabat.value), pejabatRef)
 
 const pejabatColors = [
   'bg-[#2563EB]',

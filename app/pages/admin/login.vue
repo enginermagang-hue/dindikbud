@@ -18,7 +18,10 @@
       </div>
 
       <!-- Panel Kanan: Form Login -->
-      <div class="flex flex-col justify-center p-10 lg:p-16 bg-white dark:bg-gray-800">
+      <div class="relative flex flex-col justify-center p-10 lg:p-16 bg-white dark:bg-gray-800">
+        <div class="absolute top-5 right-5">
+          <ThemeToggle />
+        </div>
         <div class="w-full max-w-md mx-auto">
         <div class="mb-8">
           <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-2">Masuk</h1>

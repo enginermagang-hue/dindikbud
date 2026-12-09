@@ -1,5 +1,5 @@
 <template>
-  <div v-if="enabled" class="h-full flex flex-col rounded-3xl border border-slate-100 bg-white p-5 md:p-6 shadow-sm">
+  <div v-if="enabled" class="h-full flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-6 shadow-sm">
     <div class="flex items-center gap-3">
       <img
         v-if="channel?.thumbnail"
@@ -14,8 +14,8 @@
         YT
       </div>
       <div class="min-w-0 flex-1">
-        <div class="font-bold text-slate-900 truncate">{{ channel?.title || 'YouTube' }}</div>
-        <div class="text-[12px] text-slate-500">
+        <div class="font-bold text-[var(--text)] truncate">{{ channel?.title || 'YouTube' }}</div>
+        <div class="text-[12px] text-[var(--text-secondary)]">
           {{ formatNumber(subscribers) }} subscribers • {{ items.length }} videos
         </div>
       </div>
@@ -36,9 +36,9 @@
         :href="video.url"
         target="_blank"
         rel="noopener"
-        class="group flex gap-3 rounded-2xl p-2 -m-2 hover:bg-slate-50 transition"
+        class="group flex gap-3 rounded-2xl p-2 -m-2 hover:bg-[var(--surface-2)] transition"
       >
-        <div class="relative w-28 h-16 shrink-0 overflow-hidden rounded-xl bg-slate-200">
+        <div class="relative w-28 h-16 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-2)]">
           <img
             v-if="video.thumbnail"
             :src="video.thumbnail"
@@ -55,17 +55,17 @@
           </div>
         </div>
         <div class="min-w-0 flex-1">
-          <h4 class="text-[13px] font-semibold leading-snug text-slate-900 line-clamp-2 group-hover:text-red-600 transition">
+          <h4 class="text-[13px] font-semibold leading-snug text-[var(--text)] line-clamp-2 group-hover:text-red-600 transition">
             {{ video.title }}
           </h4>
-          <p class="mt-1 text-[11px] text-slate-500">
+          <p class="mt-1 text-[11px] text-[var(--text-secondary)]">
             {{ formatDate(video.publishedAt) }}
           </p>
         </div>
       </a>
     </div>
 
-    <p v-else class="mt-4 text-[13px] text-slate-500">
+    <p v-else class="mt-4 text-[13px] text-[var(--text-secondary)]">
       Belum ada video YouTube.
     </p>
   </div>

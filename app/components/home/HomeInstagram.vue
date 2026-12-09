@@ -1,5 +1,5 @@
 <template>
-  <div v-if="enabled" class="h-full flex flex-col rounded-3xl border border-slate-100 bg-white p-5 md:p-6 shadow-sm">
+  <div v-if="enabled" class="h-full flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-6 shadow-sm">
     <div class="flex items-center gap-3">
       <img
         v-if="profile?.profilePictureUrl"
@@ -14,8 +14,8 @@
         IG
       </div>
       <div class="min-w-0 flex-1">
-        <div class="font-bold text-slate-900 truncate">@{{ profile?.username || 'instagram' }}</div>
-        <div class="text-[12px] text-slate-500">
+        <div class="font-bold text-[var(--text)] truncate">@{{ profile?.username || 'instagram' }}</div>
+        <div class="text-[12px] text-[var(--text-secondary)]">
           {{ formatNumber(followers) }} followers • {{ formatNumber(posts) }} posts
         </div>
       </div>
@@ -36,7 +36,7 @@
         :href="item.permalink"
         target="_blank"
         rel="noopener"
-        class="group relative block aspect-square overflow-hidden rounded-xl bg-slate-200"
+        class="group relative block aspect-square overflow-hidden rounded-xl bg-[var(--surface-2)]"
         :title="item.caption || ''"
       >
         <img
@@ -48,7 +48,7 @@
       </a>
     </div>
 
-    <p v-else class="mt-4 text-[13px] text-slate-500">
+    <p v-else class="mt-4 text-[13px] text-[var(--text-secondary)]">
       Belum ada post Instagram.
     </p>
   </div>

@@ -7,7 +7,7 @@
  *   <div ref="sentinel" class="h-px w-full" aria-hidden="true"></div>
  *   <div
  *     :class="[
- *       'sticky top-[64px] md:top-[116px] z-20',
+ *       'sticky top-[var(--header-h)] z-20',
  *       stuck
  *         ? 'w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_2px_20px_rgba(0,0,0,0.03)]'
  *         : 'max-w-[1160px] mx-auto px-4 md:px-6'
@@ -28,7 +28,10 @@
  * </script>
  * ```
  */
-export function useStickyToolbar(rootMarginTop = '-72px') {
+/** Sama dengan --header-h di main.css (36px utility bar + 73px baris utama). */
+const HEADER_HEIGHT = 109
+
+export function useStickyToolbar(rootMarginTop = `-${HEADER_HEIGHT}px`) {
   const stuck = ref(false)
   const sentinel = ref<HTMLElement | null>(null)
 

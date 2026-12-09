@@ -27,5 +27,16 @@ useHead(() => ({
   },
   link: localeHead.value.link,
   meta: localeHead.value.meta,
+  script: [
+    {
+      // Terapkan tema sebelum paint agar tidak ada flash (cookie -> OS).
+      innerHTML:
+        "(function(){try{var m=document.cookie.match(/(?:^|; )theme=(dark|light)/);"
+        + "var d=m?m[1]==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;"
+        + "document.documentElement.classList.toggle('dark',d);}catch(e){}})();",
+      tagPosition: 'head',
+    },
+  ],
 }))
+
 </script>

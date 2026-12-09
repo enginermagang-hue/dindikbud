@@ -1,11 +1,11 @@
 <template>
-  <section class="mt-10 pt-8 border-t border-slate-200">
-    <h2 class="font-display font-black text-[20px] text-[#0F172A]">
+  <section class="mt-10 pt-8 border-t border-[var(--border)]">
+    <h2 class="font-display font-black text-[20px] text-[var(--text)]">
       {{ $t('comments.title') }}
-      <span v-if="total" class="text-slate-400 font-bold text-[15px]">({{ total }})</span>
+      <span v-if="total" class="text-[var(--text-muted)] font-bold text-[15px]">({{ total }})</span>
     </h2>
 
-    <p v-if="!allowComments" class="mt-3 text-slate-500 text-[13px]">
+    <p v-if="!allowComments" class="mt-3 text-[var(--text-secondary)] text-[13px]">
       {{ $t('comments.disabled') }}
     </p>
 
@@ -14,13 +14,13 @@
       <form
         ref="formEl"
         @submit.prevent="submitComment"
-        class="mt-5 rounded-[16px] bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3 no-print"
+        class="mt-5 rounded-[16px] bg-[var(--surface-2)] border border-[var(--border)] p-4 sm:p-5 space-y-3 no-print"
       >
         <div
           v-if="replyTarget"
           class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[12px]"
         >
-          <span class="text-slate-600">
+          <span class="text-[var(--text-secondary)]">
             {{ $t('comments.form.replyingTo', { name: replyTarget.authorName }) }}
           </span>
           <button type="button" class="font-bold text-blue-600 hover:text-blue-800 shrink-0" @click="replyTarget = null">
@@ -29,7 +29,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[12px] font-bold text-slate-600 mb-1">{{ $t('comments.form.name') }} *</label>
+            <label class="block text-[12px] font-bold text-[var(--text-secondary)] mb-1">{{ $t('comments.form.name') }} *</label>
             <input
               v-model="form.name"
               type="text"
@@ -37,22 +37,22 @@
               minlength="3"
               autocomplete="name"
               placeholder="Nama lengkap"
-              class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
+              class="w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
             />
           </div>
           <div>
-            <label class="block text-[12px] font-bold text-slate-600 mb-1">{{ $t('comments.form.email') }}</label>
+            <label class="block text-[12px] font-bold text-[var(--text-secondary)] mb-1">{{ $t('comments.form.email') }}</label>
             <input
               v-model="form.email"
               type="email"
               autocomplete="email"
               placeholder="email@contoh.com"
-              class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
+              class="w-full h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition"
             />
           </div>
         </div>
         <div>
-          <label class="block text-[12px] font-bold text-slate-600 mb-1">{{ $t('comments.form.comment') }} *</label>
+          <label class="block text-[12px] font-bold text-[var(--text-secondary)] mb-1">{{ $t('comments.form.comment') }} *</label>
           <textarea
             ref="contentEl"
             v-model="form.content"
@@ -60,7 +60,7 @@
             minlength="5"
             rows="3"
             placeholder="Tulis komentar Anda..."
-            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition resize-y"
+            class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[13.5px] outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 transition resize-y"
           ></textarea>
         </div>
         <!-- Honeypot anti-bot: disembunyikan dari manusia, diisi oleh bot. -->
@@ -71,7 +71,7 @@
           tabindex="-1"
           autocomplete="off"
           aria-hidden="true"
-          class="absolute -left-[9999px] top-auto w-px h-px opacity-0"
+          class="sr-only"
         />
         <div class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-2 cursor-pointer">
@@ -79,9 +79,9 @@
               id="remember-comment"
               type="checkbox"
               v-model="form.saveInfo"
-              class="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+              class="rounded border-[var(--border)] text-blue-600 focus:ring-blue-600"
             />
-            <span class="text-[12px] text-slate-500">{{ $t('comments.form.saveInfo') }}</span>
+            <span class="text-[12px] text-[var(--text-secondary)]">{{ $t('comments.form.saveInfo') }}</span>
           </label>
           <button
             type="submit"
@@ -97,14 +97,14 @@
 
       <!-- List komentar -->
       <div v-if="pending" class="mt-6 space-y-3">
-        <div class="h-16 rounded-2xl bg-slate-100 animate-pulse"></div>
-        <div class="h-16 rounded-2xl bg-slate-100 animate-pulse"></div>
+        <div class="h-16 rounded-2xl bg-[var(--surface-2)] animate-pulse"></div>
+        <div class="h-16 rounded-2xl bg-[var(--surface-2)] animate-pulse"></div>
       </div>
 
       <div v-else class="mt-6">
         <div
           v-if="!comments.length"
-          class="text-slate-500 text-[13px] py-6 text-center border border-dashed border-slate-200 rounded-2xl"
+          class="text-[var(--text-secondary)] text-[13px] py-6 text-center border border-dashed border-[var(--border)] rounded-2xl"
         >
           {{ $t('comments.noComments') }}
         </div>
@@ -113,22 +113,22 @@
           <li
             v-for="c in comments"
             :key="c.id"
-            class="rounded-[16px] border border-slate-200 bg-white p-4"
+            class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4"
           >
             <div class="flex items-start gap-3">
               <div
                 class="w-9 h-9 rounded-full grid place-items-center shrink-0 text-[12px] font-black"
-                :class="c.isAdmin ? 'bg-[#0F172A] text-white' : 'bg-gradient-to-br from-slate-200 to-slate-300 text-slate-600'"
+                :class="c.isAdmin ? 'bg-[#0F172A] text-white' : 'bg-gradient-to-br from-[var(--surface-2)] to-[var(--border)] text-[var(--text-secondary)]'"
               >
                 {{ (c.authorName || '?').trim().charAt(0).toUpperCase() }}
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-bold text-[13px] text-[#0F172A]">{{ c.authorName }}</span>
+                  <span class="font-bold text-[13px] text-[var(--text)]">{{ c.authorName }}</span>
                   <span v-if="c.isAdmin" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-black tracking-wide">ADMIN</span>
-                  <span class="text-[11px] text-slate-400">• {{ formatDate(c.createdAt) }}</span>
+                  <span class="text-[11px] text-[var(--text-muted)]">• {{ formatDate(c.createdAt) }}</span>
                 </div>
-                <p class="mt-1 text-[13.5px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
+                <p class="mt-1 text-[13.5px] leading-relaxed text-[var(--text)] whitespace-pre-wrap break-words">
                   {{ c.content }}
                 </p>
                 <button
@@ -148,17 +148,17 @@
                   >
                     <div
                       class="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[11px] font-black"
-                      :class="r.isAdmin ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-500'"
+                      :class="r.isAdmin ? 'bg-[#0F172A] text-white' : 'bg-[var(--surface-2)] text-[var(--text-secondary)]'"
                     >
                       {{ (r.authorName || '?').trim().charAt(0).toUpperCase() }}
                     </div>
                     <div class="flex-1 min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="font-bold text-[12.5px] text-[#0F172A]">{{ r.authorName }}</span>
+                        <span class="font-bold text-[12.5px] text-[var(--text)]">{{ r.authorName }}</span>
                         <span v-if="r.isAdmin" class="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-black tracking-wide">ADMIN</span>
-                        <span class="text-[11px] text-slate-400">• {{ formatDate(r.createdAt) }}</span>
+                        <span class="text-[11px] text-[var(--text-muted)]">• {{ formatDate(r.createdAt) }}</span>
                       </div>
-                      <p class="mt-0.5 text-[13px] leading-relaxed text-slate-600 whitespace-pre-wrap break-words">
+                      <p class="mt-0.5 text-[13px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap break-words">
                         {{ r.content }}
                       </p>
                     </div>

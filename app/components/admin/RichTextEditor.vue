@@ -4,7 +4,7 @@
       <ClientOnly>
         <Ckeditor v-if="ClassicEditor && editorConfig" v-model="model" :editor="ClassicEditor" :config="editorConfig" @ready="onEditorReady" />
         <template #fallback>
-          <textarea :value="model" rows="12" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-[13px]" @input="$emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"></textarea>
+          <textarea :value="model" rows="12" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px]" @input="$emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"></textarea>
         </template>
       </ClientOnly>
     </div>

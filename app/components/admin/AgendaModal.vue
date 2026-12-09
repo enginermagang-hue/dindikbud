@@ -2,13 +2,13 @@
   <button ref="triggerBtn" type="button" class="hidden" :data-hs-overlay="`#${overlayId}`">open</button>
   <div :id="overlayId" class="hs-overlay hidden size-full fixed top-0 start-0 z-[90] overflow-x-hidden overflow-y-auto pointer-events-none hs-overlay-backdrop-open:bg-black/50">
     <div class="hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500 mt-0 opacity-0 ease-out transition-all sm:max-w-[720px] sm:w-full m-3 sm:mx-auto min-h-[calc(100%-3.5rem)] flex items-center">
-      <div class="w-full flex flex-col bg-white dark:bg-[var(--surface)] border border-slate-200 dark:border-[var(--border)] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.5)] rounded-[20px] pointer-events-auto overflow-hidden max-h-[96vh]">
-        <div class="px-6 py-5 border-b border-slate-100 dark:border-[var(--border)] flex items-center justify-between shrink-0">
+      <div class="w-full flex flex-col bg-[var(--surface)] border border-[var(--border)] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.5)] rounded-[20px] pointer-events-auto overflow-hidden max-h-[96vh]">
+        <div class="px-6 py-5 border-b border-[var(--border)] flex items-center justify-between shrink-0">
           <div>
-            <h3 class="text-[16px] font-bold text-slate-900 dark:text-white">{{ editId ? 'Edit Agenda' : 'Tambah Agenda Baru' }}</h3>
-            <p class="text-[12px] text-slate-500 mt-0.5">Lengkapi detail kegiatan dinas — {{ form.startAt ? new Date(form.startAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'pilih tanggal' }}</p>
+            <h3 class="text-[16px] font-bold text-[var(--text)]">{{ editId ? 'Edit Agenda' : 'Tambah Agenda Baru' }}</h3>
+            <p class="text-[12px] text-[var(--text-secondary)] mt-0.5">Lengkapi detail kegiatan dinas — {{ form.startAt ? new Date(form.startAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'pilih tanggal' }}</p>
           </div>
-          <button ref="closeBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center hover:bg-slate-200 dark:hover:bg-[var(--border)] text-slate-500" :data-hs-overlay="`#${overlayId}`" aria-label="Close">
+          <button ref="closeBtn" type="button" class="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center hover:bg-[var(--border)] text-[var(--text-muted)]" :data-hs-overlay="`#${overlayId}`" aria-label="Close">
             <svg class="shrink-0 w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
           </button>
         </div>
@@ -16,15 +16,15 @@
         <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           <!-- Judul -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Judul Agenda <span class="text-red-500">*</span></label>
-            <input v-model="form.title" type="text" placeholder="Contoh: Rakor Pendidikan se-NTT" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Judul Agenda <span class="text-red-500">*</span></label>
+            <input v-model="form.title" type="text" placeholder="Contoh: Rakor Pendidikan se-NTT" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
           </div>
 
           <!-- Kategori + Prioritas -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Kategori</label>
-              <select v-model="form.category" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500">
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Kategori</label>
+              <select v-model="form.category" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
                 <option value="">Pilih kategori</option>
                 <option value="Rapat">Rapat</option>
                 <option value="Sosialisasi">Sosialisasi</option>
@@ -39,8 +39,8 @@
               </select>
             </div>
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Prioritas</label>
-              <select v-model="form.priority" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500">
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Prioritas</label>
+              <select v-model="form.priority" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
                 <option value="biasa">Biasa</option>
                 <option value="penting">Penting</option>
                 <option value="mendesak">Mendesak</option>
@@ -50,39 +50,39 @@
 
           <!-- Tanggal & Waktu -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Tanggal & Waktu <span class="text-red-500">*</span></label>
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Tanggal & Waktu <span class="text-red-500">*</span></label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="text-[11px] text-slate-500 mb-1 block">Mulai</label>
-                <input v-model="form.startAt" type="datetime-local" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500" />
+                <label class="text-[11px] text-[var(--text-secondary)] mb-1 block">Mulai</label>
+                <input v-model="form.startAt" type="datetime-local" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
               </div>
               <div>
-                <label class="text-[11px] text-slate-500 mb-1 block">Selesai</label>
-                <input v-model="form.endAt" type="datetime-local" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500" />
+                <label class="text-[11px] text-[var(--text-secondary)] mb-1 block">Selesai</label>
+                <input v-model="form.endAt" type="datetime-local" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
               </div>
             </div>
           </div>
 
           <!-- Lokasi -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Lokasi</label>
-            <input v-model="form.location" type="text" placeholder="Aula El Tari Kupang" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500" />
-            <input v-model="form.mapsLink" type="url" placeholder="https://maps.google.com/... (opsional)" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[13px] outline-none focus:border-blue-500" />
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Lokasi</label>
+            <input v-model="form.location" type="text" placeholder="Aula El Tari Kupang" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
+            <input v-model="form.mapsLink" type="url" placeholder="https://maps.google.com/... (opsional)" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[13px] outline-none focus:border-blue-500" />
           </div>
 
           <!-- PIC + Peserta + Zona Waktu -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Penanggung Jawab (PIC)</label>
-              <input v-model="form.organizer" type="text" placeholder="Admin Disdikbud" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500" />
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Penanggung Jawab (PIC)</label>
+              <input v-model="form.organizer" type="text" placeholder="Admin Disdikbud" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
             </div>
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Peserta (jumlah)</label>
-              <input v-model.number="form.participants" type="number" min="0" placeholder="0" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500" />
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Peserta (jumlah)</label>
+              <input v-model.number="form.participants" type="number" min="0" placeholder="0" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500" />
             </div>
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Zona Waktu</label>
-              <select v-model="form.timezone" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500">
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Zona Waktu</label>
+              <select v-model="form.timezone" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
                 <option value="WIB">WIB</option>
                 <option value="WITA">WITA</option>
                 <option value="WIT">WIT</option>
@@ -92,15 +92,15 @@
 
           <!-- Deskripsi -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Deskripsi Kegiatan</label>
-            <textarea v-model="form.description" rows="4" placeholder="Jelaskan tujuan, rangkaian acara, dan output kegiatan..." class="w-full min-h-[96px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] p-3 text-[13.5px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 resize-none"></textarea>
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Deskripsi Kegiatan</label>
+            <textarea v-model="form.description" rows="4" placeholder="Jelaskan tujuan, rangkaian acara, dan output kegiatan..." class="w-full min-h-[96px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] p-3 text-[13.5px] outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 resize-none"></textarea>
           </div>
 
           <!-- Pengingat + Warna -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Pengingat</label>
-              <select v-model="form.reminder" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500">
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Pengingat</label>
+              <select v-model="form.reminder" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
                 <option value="">Tidak ada</option>
                 <option value="1 jam sebelum">1 jam sebelum</option>
                 <option value="1 hari sebelum">1 hari sebelum</option>
@@ -108,7 +108,7 @@
               </select>
             </div>
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Warna Kalender</label>
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Warna Kalender</label>
               <div class="flex gap-2">
                 <button v-for="c in colors" :key="c" type="button" @click="form.color = c" class="w-8 h-8 rounded-full border-2 transition" :class="form.color === c ? 'border-slate-900 dark:border-white scale-110' : 'border-transparent'" :style="{ backgroundColor: c }"></button>
               </div>
@@ -118,56 +118,56 @@
           <!-- Link Online + Anggaran -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Link Online Meeting (opsional)</label>
-              <input v-model="form.linkOnline" type="url" placeholder="https://meet.google.com/..." class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[13px] outline-none focus:border-blue-500" />
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Link Online Meeting (opsional)</label>
+              <input v-model="form.linkOnline" type="url" placeholder="https://meet.google.com/..." class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[13px] outline-none focus:border-blue-500" />
             </div>
             <div class="space-y-2">
-              <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Anggaran (opsional)</label>
-              <input v-model="form.budget" type="text" placeholder="Rp 0" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[13px] outline-none focus:border-blue-500" />
+              <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Anggaran (opsional)</label>
+              <input v-model="form.budget" type="text" placeholder="Rp 0" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[13px] outline-none focus:border-blue-500" />
             </div>
           </div>
 
           <!-- Lampiran PDF -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Lampiran Surat Undangan (PDF)</label>
-            <div class="rounded-xl border-2 border-dashed border-slate-200 dark:border-[var(--border)] p-4 text-center">
-              <div v-if="uploading" class="text-[13px] text-slate-500">Mengupload...</div>
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Lampiran Surat Undangan (PDF)</label>
+            <div class="rounded-xl border-2 border-dashed border-[var(--border)] p-4 text-center">
+              <div v-if="uploading" class="text-[13px] text-[var(--text-secondary)]">Mengupload...</div>
               <div v-else-if="form.attachmentDriveId" class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="text-[18px]">📄</span>
-                  <span class="text-[13px] text-slate-700 dark:text-white truncate">Lampiran terupload</span>
+                  <span class="text-[13px] text-[var(--text)] truncate">Lampiran terupload</span>
                 </div>
                 <button type="button" class="text-[12px] text-red-500 hover:underline" @click="form.attachmentDriveId = ''">Hapus</button>
               </div>
               <div v-else>
-                <p class="text-[13px] text-slate-500 mb-2">Seret file atau klik untuk upload</p>
+                <p class="text-[13px] text-[var(--text-secondary)] mb-2">Seret file atau klik untuk upload</p>
                 <label class="inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-blue-600 text-white text-[13px] font-semibold cursor-pointer hover:bg-blue-700">
                   Pilih File (PDF)
                   <input type="file" accept="application/pdf" class="hidden" @change="onFile" />
                 </label>
-                <p class="text-[11px] text-slate-400 mt-2">PDF max 5MB</p>
+                <p class="text-[11px] text-[var(--text-muted)] mt-2">PDF max 5MB</p>
               </div>
             </div>
           </div>
 
           <!-- Checklist -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Checklist Persiapan</label>
-            <div class="min-h-[40px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] p-2 flex flex-wrap gap-1.5 items-center">
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Checklist Persiapan</label>
+            <div class="min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-2 flex flex-wrap gap-1.5 items-center">
               <span v-for="(t, i) in form.checklist" :key="i" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-medium">
                 {{ t }} <button type="button" @click="form.checklist.splice(i, 1)" class="text-white/70 hover:text-white">×</button>
               </span>
-              <input v-model="checklistInput" type="text" @keydown.enter.prevent="addChecklist" placeholder="Tambah item" class="flex-1 min-w-[120px] h-7 outline-none text-[13px] px-1 bg-transparent" />
+              <input v-model="checklistInput" type="text" @keydown.enter.prevent="addChecklist" placeholder="Tambah item" class="flex-1 min-w-[120px] h-7 outline-none text-[13px] px-1 bg-transparent text-[var(--text)] placeholder:text-[var(--text-muted)]" />
             </div>
           </div>
 
           <!-- Toggles -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50 dark:bg-[var(--surface-2)] cursor-pointer">
+            <label class="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] cursor-pointer">
               <span class="text-[13px] font-medium">Tampilkan di Website Publik</span>
               <input type="checkbox" v-model="form.showInPublic" class="w-4 h-4 accent-blue-600" />
             </label>
-            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50 dark:bg-[var(--surface-2)] cursor-pointer">
+            <label class="flex items-center justify-between p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] cursor-pointer">
               <span class="text-[13px] font-medium">Tampilkan di Slider Beranda</span>
               <input type="checkbox" v-model="form.showInSlider" class="w-4 h-4 accent-blue-600" />
             </label>
@@ -175,8 +175,8 @@
 
           <!-- Status -->
           <div class="space-y-2">
-            <label class="text-[12px] font-semibold tracking-wide uppercase text-slate-600">Status</label>
-            <select v-model="form.status" class="w-full h-[44px] rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] px-3 text-[14px] outline-none focus:border-blue-500">
+            <label class="text-[12px] font-semibold tracking-wide uppercase text-[var(--text-secondary)]">Status</label>
+            <select v-model="form.status" class="w-full h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] px-3 text-[14px] outline-none focus:border-blue-500">
               <option value="terjadwal">Terjadwal</option>
               <option value="berlangsung">Berlangsung</option>
               <option value="selesai">Selesai</option>
@@ -187,8 +187,8 @@
           <p v-if="error" class="text-[12.5px] text-red-500">{{ error }}</p>
         </div>
 
-        <div class="px-6 py-4 border-t border-slate-100 dark:border-[var(--border)] bg-slate-50/40 dark:bg-[var(--surface-2)]/40 flex items-center justify-end gap-2 shrink-0">
-          <button type="button" class="h-10 px-5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] text-[13px] font-semibold hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]" :data-hs-overlay="`#${overlayId}`" :disabled="saving || uploading">Batal</button>
+        <div class="px-6 py-4 border-t border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-end gap-2 shrink-0">
+          <button type="button" class="h-10 px-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] text-[13px] font-semibold hover:bg-[var(--surface-2)]" :data-hs-overlay="`#${overlayId}`" :disabled="saving || uploading">Batal</button>
           <button type="button" class="h-10 px-6 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-[13px] font-semibold inline-flex items-center gap-2" :disabled="saving || uploading" @click="save">
             {{ saving ? 'Menyimpan...' : (editId ? 'Simpan Agenda' : 'Tambah Agenda') }}
           </button>

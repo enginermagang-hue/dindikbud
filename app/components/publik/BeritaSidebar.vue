@@ -1,14 +1,14 @@
 <template>
   <div class="space-y-4 min-w-0">
     <!-- Share -->
-    <div class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm no-print">
-      <div class="text-[11px] font-black tracking-widest text-slate-400 mb-3">BAGIKAN ARTIKEL</div>
+    <div class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm no-print">
+      <div class="text-[11px] font-black tracking-widest text-[var(--text-muted)] mb-3">BAGIKAN ARTIKEL</div>
       <ShareBar :title="title" compact @notify="$emit('notify', $event)" />
     </div>
 
     <!-- Populer -->
-    <div v-if="popular.length" class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 class="font-bold text-[13.5px] text-[#0F172A] mb-3 flex items-center gap-1.5">
+    <div v-if="popular.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+      <h3 class="font-bold text-[13.5px] text-[var(--text)] mb-3 flex items-center gap-1.5">
         <span class="w-1 h-4 rounded-full bg-[#2563EB]"></span>
         Berita Populer
       </h3>
@@ -19,10 +19,10 @@
           :to="localePath('/berita/' + row.slug)"
           class="group flex gap-2.5"
         >
-          <span class="shrink-0 w-5 text-[15px] font-black leading-none text-slate-300 group-hover:text-[#2563EB] transition">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="shrink-0 w-5 text-[15px] font-black leading-none text-[var(--text-muted)] group-hover:text-[#2563EB] transition">{{ String(i + 1).padStart(2, '0') }}</span>
           <div class="min-w-0">
-            <h4 class="text-[12.5px] font-semibold leading-snug text-[#0F172A] line-clamp-2 group-hover:text-[#2563EB] transition">{{ row.title }}</h4>
-            <div class="mt-1 flex items-center gap-1.5 text-[10.5px] text-slate-500">
+            <h4 class="text-[12.5px] font-semibold leading-snug text-[var(--text)] line-clamp-2 group-hover:text-[#2563EB] transition">{{ row.title }}</h4>
+            <div class="mt-1 flex items-center gap-1.5 text-[10.5px] text-[var(--text-secondary)]">
               <span>{{ formatViews(row.views) }} dibaca</span>
               <span v-if="(row.trend || 0) > 0" class="inline-flex items-center gap-0.5 font-bold text-emerald-600">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 15 6-6 6 6"/></svg>
@@ -35,14 +35,14 @@
     </div>
 
     <!-- Kategori -->
-    <div v-if="categories.length" class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 class="font-bold text-[13.5px] text-[#0F172A] mb-3">Kategori</h3>
+    <div v-if="categories.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+      <h3 class="font-bold text-[13.5px] text-[var(--text)] mb-3">Kategori</h3>
       <div class="flex flex-wrap gap-1.5">
         <NuxtLink
           v-for="cat in categories"
           :key="cat.name"
           :to="localePath('/berita?kategori=' + encodeURIComponent(cat.name))"
-          class="px-2.5 py-1.5 rounded-full bg-slate-100 text-[11.5px] font-semibold text-slate-600 hover:bg-[#0F172A] hover:text-white transition inline-flex items-center gap-1.5"
+          class="px-2.5 py-1.5 rounded-full bg-[var(--surface-2)] text-[11.5px] font-semibold text-[var(--text-secondary)] hover:bg-[#0F172A] hover:text-white transition inline-flex items-center gap-1.5"
         >
           {{ cat.name }}
           <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">{{ cat.count }}</span>
@@ -51,31 +51,31 @@
     </div>
 
     <!-- Agenda -->
-    <div v-if="agenda.length" class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 class="font-bold text-[13.5px] text-[#0F172A] mb-3">Agenda Terdekat</h3>
+    <div v-if="agenda.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+      <h3 class="font-bold text-[13.5px] text-[var(--text)] mb-3">Agenda Terdekat</h3>
       <div class="space-y-2.5">
         <NuxtLink
           v-for="item in agenda"
           :key="item.id"
           :to="localePath('/agenda')"
-          class="group flex gap-2.5 p-2 -m-2 rounded-xl hover:bg-slate-50 transition"
+          class="group flex gap-2.5 p-2 -m-2 rounded-xl hover:bg-[var(--surface-2)] transition"
         >
           <div class="shrink-0 w-11 rounded-lg bg-[#0F4C75] text-white text-center py-1.5">
             <div class="text-[15px] font-black leading-none">{{ dayOf(item.startAt) }}</div>
             <div class="text-[8.5px] font-bold tracking-widest uppercase opacity-80 mt-0.5">{{ monthAbbr(item.startAt) }}</div>
           </div>
           <div class="min-w-0">
-            <h4 class="text-[12.5px] font-semibold leading-snug text-[#0F172A] line-clamp-2 group-hover:text-[#2563EB] transition">{{ item.title }}</h4>
-            <div class="mt-0.5 text-[10.5px] text-slate-500 truncate">{{ agendaTime(item) }}</div>
+            <h4 class="text-[12.5px] font-semibold leading-snug text-[var(--text)] line-clamp-2 group-hover:text-[#2563EB] transition">{{ item.title }}</h4>
+            <div class="mt-0.5 text-[10.5px] text-[var(--text-secondary)] truncate">{{ agendaTime(item) }}</div>
           </div>
         </NuxtLink>
       </div>
     </div>
 
     <!-- Pengumuman -->
-    <div v-if="announcements.length" class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
+    <div v-if="announcements.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-[13.5px] text-[#0F172A] flex items-center gap-1.5">
+        <h3 class="font-bold text-[13.5px] text-[var(--text)] flex items-center gap-1.5">
           <span class="w-1 h-4 rounded-full bg-amber-500"></span>
           {{ $t('pengumuman.sidebarTitle') }}
         </h3>
@@ -86,7 +86,7 @@
           v-for="item in announcements"
           :key="item.id"
           :to="localePath('/pengumuman/' + item.id)"
-          class="group block p-2 -m-2 rounded-xl hover:bg-slate-50 transition"
+          class="group block p-2 -m-2 rounded-xl hover:bg-[var(--surface-2)] transition"
         >
           <div v-if="item.prioritas === 'MENDESAK' || item.prioritas === 'PENTING'" class="flex items-center gap-1.5 mb-1">
             <span
@@ -96,16 +96,16 @@
               {{ item.prioritas === 'MENDESAK' ? $t('pengumuman.urgent') : $t('pengumuman.important') }}
             </span>
           </div>
-          <h4 class="text-[12.5px] font-semibold leading-snug text-[#0F172A] line-clamp-2 group-hover:text-[#2563EB] transition">{{ item.title }}</h4>
-          <div class="mt-0.5 text-[10.5px] text-slate-500">{{ announcementDate(item) }}</div>
+          <h4 class="text-[12.5px] font-semibold leading-snug text-[var(--text)] line-clamp-2 group-hover:text-[#2563EB] transition">{{ item.title }}</h4>
+          <div class="mt-0.5 text-[10.5px] text-[var(--text-secondary)]">{{ announcementDate(item) }}</div>
         </NuxtLink>
       </div>
     </div>
 
     <!-- Galeri -->
-    <div v-if="photos.length" class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
+    <div v-if="photos.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-bold text-[13.5px] text-[#0F172A]">Galeri Terkait</h3>
+        <h3 class="font-bold text-[13.5px] text-[var(--text)]">Galeri Terkait</h3>
         <NuxtLink :to="localePath('/galeri')" class="text-[10.5px] font-bold text-[#2563EB] hover:underline">Lihat Semua</NuxtLink>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -162,14 +162,14 @@
     </div>
 
     <!-- Tag -->
-    <div v-if="tags.length" class="rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 class="font-bold text-[13.5px] text-[#0F172A] mb-2.5">Tag Populer</h3>
+    <div v-if="tags.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+      <h3 class="font-bold text-[13.5px] text-[var(--text)] mb-2.5">Tag Populer</h3>
       <div class="flex flex-wrap gap-1.5">
         <NuxtLink
           v-for="tag in tags"
           :key="tag"
           :to="localePath('/berita?search=' + encodeURIComponent(tag))"
-          class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[10.5px] font-semibold text-slate-500 hover:border-blue-300 hover:text-blue-600 transition"
+          class="px-2.5 py-1 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[10.5px] font-semibold text-[var(--text-secondary)] hover:border-blue-300 hover:text-blue-600 transition"
         >
           #{{ tag }}
         </NuxtLink>
@@ -199,11 +199,12 @@ defineEmits<{
 
 const localePath = useLocalePath()
 
-// Widget dimuat lazy agar tidak menghambat render artikel utama.
-const { data: kategoriData } = await useFetch<any[]>('/api/kategori', { lazy: true, server: false })
-const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&showInPublic=true&limit=3', { lazy: true, server: false })
-const { data: galleryData } = await useFetch<any[]>('/api/galeri?status=aktif&limit=4', { lazy: true, server: false })
-const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=Aktif&limit=12', { lazy: true, server: false })
+// Widget dirender saat SSR (lazy hanya menunda blokir navigasi klien) agar
+// sidebar tidak kosong lalu "melompat" setelah hidrasi.
+const { data: kategoriData } = await useFetch<any[]>('/api/kategori', { lazy: true })
+const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&showInPublic=true&limit=3', { lazy: true })
+const { data: galleryData } = await useFetch<any[]>('/api/galeri?status=aktif&limit=4', { lazy: true })
+const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=Aktif&limit=12', { lazy: true })
 
 const categories = computed(() =>
   (kategoriData.value || [])

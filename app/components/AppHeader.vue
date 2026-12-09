@@ -2,7 +2,7 @@
   <div>
     <!-- Top utility bar -->
     <div class="w-full bg-ink text-white text-[11px] leading-[1.2] tracking-wide transition-all duration-300" :class="isFixed ? 'fixed top-0 inset-x-0 z-50 shadow-sm animate-slide-down' : ''">
-      <div class="max-w-[1280px] mx-auto px-4 h-9 flex items-center justify-between gap-2">
+      <div class="container-page h-[var(--header-bar)] flex items-center justify-between gap-2">
         <div class="hidden md:flex items-center gap-4 truncate">
           <span class="flex items-center gap-1.5">
             <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -44,18 +44,20 @@
               <span class="px-2 py-0.5 rounded bg-white/10 uppercase">{{ locale }}</span>
               <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
-            <div class="absolute right-0 mt-2 bg-white text-slate-700 rounded-lg shadow-lg border border-slate-200 min-w-[9rem] z-50 hidden group-open:block overflow-hidden">
+            <div class="absolute right-0 mt-2 bg-[var(--surface)] text-[var(--text-secondary)] rounded-lg shadow-lg border border-[var(--border)] min-w-[9rem] z-50 hidden group-open:block overflow-hidden">
               <NuxtLink
                 v-for="loc in availableLocales"
                 :key="loc.code"
                 :to="switchLocalePath(loc.code)"
-                class="block px-3 py-2 text-[12px] hover:bg-slate-50"
+                class="block px-3 py-2 text-[12px] hover:bg-[var(--surface-2)]"
                 @click="rememberLocale(loc.code)"
               >
                 {{ loc.name }}
               </NuxtLink>
             </div>
           </details>
+          <div class="h-4 w-px bg-white/15 hidden sm:block"></div>
+          <ThemeToggle variant="light" />
           <div class="h-4 w-px bg-white/15 hidden sm:block"></div>
           <div class="flex items-center gap-1">
             <span class="opacity-60 text-[10px]">A</span>
@@ -67,9 +69,9 @@
     </div>
 
     <!-- Main header -->
-    <header class="bg-white/95 backdrop-blur shadow-sm border-b border-slate-100 transition-all duration-300" :class="isFixed ? 'fixed top-9 inset-x-0 z-40 animate-slide-down' : 'sticky top-0 z-40'">
-      <div class="max-w-[1280px] mx-auto px-4">
-        <div class="flex items-center justify-between gap-4 h-[73px]">
+    <header class="bg-[var(--surface)]/95 backdrop-blur shadow-sm border-b border-[var(--border)] transition-all duration-300" :class="isFixed ? 'fixed top-[var(--header-bar)] inset-x-0 z-40 animate-slide-down' : 'sticky top-0 z-40'">
+      <div class="container-page">
+        <div class="flex items-center justify-between gap-4 h-[var(--header-main)]">
           <NuxtLink :to="localePath('/')" class="flex items-center gap-2.5 shrink-0">
             <div class="w-11 h-11 rounded-xl bg-brand-700 grid place-items-center overflow-hidden shrink-0 shadow-sm">
               <img v-if="info.logo_url" :src="info.logo_url" alt="Logo" class="w-full h-full object-contain bg-white p-1" />
@@ -80,7 +82,7 @@
                 <span class="font-extrabold tracking-tight text-[15px] text-brand-700 leading-none">{{ info.singkatan || 'DISDIKBUD NTT' }}</span>
                 <span class="text-[8px] px-1 py-0.5 rounded bg-accent text-white font-bold tracking-widest leading-none">{{ $t('header.official') }}</span>
               </div>
-              <div class="text-[9.5px] font-semibold tracking-[0.16em] text-slate-500 mt-1 truncate">{{ info.provinsi || $t('site.province') }}</div>
+              <div class="text-[9.5px] font-semibold tracking-[0.16em] text-[var(--text-secondary)] mt-1 truncate">{{ info.provinsi || $t('site.province') }}</div>
               <div class="text-[10px] italic text-brand-700/70 -mt-0.5 hidden sm:block truncate">{{ info.tagline || $t('header.taglineFallback') }}</div>
             </div>
           </NuxtLink>
@@ -91,7 +93,7 @@
               <NuxtLink
                 :to="itemHref(item)"
                 class="px-3 py-6 text-[13px] font-semibold flex items-center gap-1 border-b-2 transition whitespace-nowrap"
-                :class="isActive(item) ? 'border-brand-700 text-brand-700' : 'border-transparent text-slate-600 hover:text-brand-700 hover:border-brand-200'"
+                :class="isActive(item) ? 'border-brand-700 text-brand-700' : 'border-transparent text-[var(--text-secondary)] hover:text-brand-700 hover:border-brand-200'"
               >
                 {{ $t(item.labelKey) }}
                 <svg v-if="item.children" class="w-3 h-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
@@ -100,12 +102,12 @@
                 v-if="item.children"
                 class="absolute left-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50"
               >
-                <div class="bg-white border border-slate-200 rounded-xl shadow-xl py-2 min-w-[13rem] overflow-hidden">
+                <div class="bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-xl py-2 min-w-[13rem] overflow-hidden">
                   <NuxtLink
                     v-for="child in item.children"
                     :key="child.labelKey + (child.query ? JSON.stringify(child.query) : '')"
                     :to="itemHref(child)"
-                    class="block px-4 py-2 text-[13px] text-slate-700 hover:bg-slate-50 hover:text-brand-700"
+                    class="block px-4 py-2 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-brand-700"
                   >
                     {{ $t(child.labelKey) }}
                   </NuxtLink>
@@ -117,7 +119,7 @@
           <div class="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              class="w-9 h-9 rounded-full grid place-items-center text-slate-600 hover:bg-slate-100 transition"
+              class="w-9 h-9 rounded-full grid place-items-center text-[var(--text-secondary)] hover:bg-[var(--surface-2)] transition"
               :aria-label="$t('a11y.search')"
               @click="openSearch"
             >
@@ -125,7 +127,7 @@
             </button>
             <a
               :href="hrefFor(info.lapor_url || '/kontak')"
-              class="hidden sm:flex h-9 px-3.5 rounded-full border border-slate-200 text-[13px] font-semibold items-center gap-1.5 hover:bg-slate-50 transition"
+              class="hidden sm:flex h-9 px-3.5 rounded-full border border-[var(--border)] text-[13px] font-semibold items-center gap-1.5 hover:bg-[var(--surface-2)] transition"
             >
               <svg class="w-4 h-4 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               {{ $t('nav.complaint') }}
@@ -138,7 +140,7 @@
             </a>
             <button
               type="button"
-              class="lg:hidden w-9 h-9 rounded-full grid place-items-center text-slate-700 hover:bg-slate-100"
+              class="lg:hidden w-9 h-9 rounded-full grid place-items-center text-[var(--text)] hover:bg-[var(--surface-2)]"
               :aria-label="mobileOpen ? $t('a11y.close') : $t('a11y.menu')"
               @click="mobileOpen = !mobileOpen"
             >
@@ -149,14 +151,14 @@
         </div>
 
         <!-- Mobile menu -->
-        <div v-show="mobileOpen" class="lg:hidden pb-4 border-t border-slate-100 pt-2">
+        <div v-show="mobileOpen" class="lg:hidden pb-4 border-t border-[var(--border)] pt-2">
           <div class="flex flex-col">
             <div v-for="item in navItems" :key="item.labelKey">
               <div class="flex items-center justify-between">
                 <NuxtLink
                   :to="itemHref(item)"
                   class="flex-1 px-3 py-2.5 rounded-lg text-[14px] font-semibold"
-                  :class="isActive(item) ? 'text-brand-700 bg-brand-50' : 'text-slate-700'"
+                  :class="isActive(item) ? 'text-brand-700 bg-brand-50' : 'text-[var(--text)]'"
                   @click="closeMobile"
                 >
                   {{ $t(item.labelKey) }}
@@ -164,7 +166,7 @@
                 <button
                   v-if="item.children"
                   type="button"
-                  class="px-3 py-2.5 text-slate-500"
+                  class="px-3 py-2.5 text-[var(--text-secondary)]"
                   :aria-label="$t('a11y.openSubmenu', { label: $t(item.labelKey) })"
                   @click="mobileSub = mobileSub === item.labelKey ? null : item.labelKey"
                 >
@@ -176,7 +178,7 @@
                   v-for="child in item.children"
                   :key="child.labelKey + (child.query ? JSON.stringify(child.query) : '')"
                   :to="itemHref(child)"
-                  class="px-3 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50"
+                  class="px-3 py-2 rounded-lg text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-2)]"
                   @click="closeMobile"
                 >
                   {{ $t(child.labelKey) }}
@@ -185,7 +187,7 @@
             </div>
           </div>
           <div class="mt-3 flex items-center gap-2 px-3">
-            <a :href="hrefFor(info.lapor_url || '/kontak')" class="flex-1 h-9 rounded-full border border-slate-200 text-[13px] font-semibold grid place-items-center">
+            <a :href="hrefFor(info.lapor_url || '/kontak')" class="flex-1 h-9 rounded-full border border-[var(--border)] text-[13px] font-semibold grid place-items-center">
               {{ $t('nav.complaint') }}
             </a>
             <a :href="hrefFor(info.ppid_url || '/ppid')" class="flex-1 h-9 rounded-full bg-brand-700 text-white text-[13px] font-semibold grid place-items-center">
@@ -196,16 +198,16 @@
       </div>
     </header>
 
-    <div v-if="isFixed" class="h-[109px]" aria-hidden="true"></div>
+    <div v-if="isFixed" class="h-[var(--header-h)]" aria-hidden="true"></div>
 
     <!-- Search overlay -->
     <Teleport to="body">
       <div v-if="searchOpen" class="fixed inset-0 z-[70]">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="searchOpen = false"></div>
-        <div class="relative max-w-2xl mx-auto mt-24 px-4">
-          <form class="bg-white rounded-2xl shadow-2xl overflow-hidden" @submit.prevent="submitSearch">
+        <div ref="searchPanel" role="dialog" aria-modal="true" :aria-label="$t('a11y.search')" tabindex="-1" class="relative max-w-2xl mx-auto mt-24 px-4">
+          <form class="bg-[var(--surface)] rounded-2xl shadow-2xl overflow-hidden" @submit.prevent="submitSearch">
             <div class="flex items-center gap-3 px-5 py-4">
-              <svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <svg class="w-5 h-5 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input
                 ref="searchInput"
                 v-model="searchQuery"
@@ -213,11 +215,11 @@
                 :placeholder="$t('header.searchPlaceholder')"
                 class="flex-1 text-[15px] outline-none bg-transparent"
               />
-              <button type="button" class="text-slate-400 hover:text-slate-700" :aria-label="$t('a11y.close')" @click="searchOpen = false">
+              <button type="button" class="text-[var(--text-muted)] hover:text-[var(--text)]" :aria-label="$t('a11y.close')" @click="searchOpen = false">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 text-[12px] text-slate-500 flex items-center justify-between">
+            <div class="px-5 py-3 border-t border-[var(--border)] bg-[var(--surface-2)] text-[12px] text-[var(--text-secondary)] flex items-center justify-between">
               <span>{{ $t('header.searchHint') }}</span>
               <button type="submit" class="font-semibold text-brand-700">{{ $t('common.search') }} →</button>
             </div>
@@ -257,16 +259,6 @@ const fontSize = ref(16)
 const isFixed = ref(false)
 
 let scrollHandler: (() => void) | null = null
-onMounted(() => {
-  scrollHandler = () => {
-    isFixed.value = window.scrollY > 300
-  }
-  window.addEventListener('scroll', scrollHandler, { passive: true })
-  scrollHandler()
-})
-onBeforeUnmount(() => {
-  if (scrollHandler) window.removeEventListener('scroll', scrollHandler)
-})
 const availableLocales = computed(() => (locales.value as any[]).map((l) => ({ code: l.code, name: l.name })))
 
 const socialList = computed<any[]>(() => {
@@ -376,22 +368,34 @@ function changeFont(delta: number) {
   applyFontSize()
 }
 
-onMounted(() => {
-  const saved = Number(localStorage.getItem('site-font-size'))
-  if (saved >= 14 && saved <= 19) fontSize.value = saved
-  applyFontSize()
-})
-
-onBeforeUnmount(() => {
-  if (import.meta.client) document.documentElement.style.fontSize = ''
-})
-
 const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
     searchOpen.value = false
     closeMobile()
   }
 }
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+
+const searchPanel = ref<HTMLElement | null>(null)
+useScrollLock(() => searchOpen.value)
+useFocusTrap(() => searchOpen.value, searchPanel)
+
+onMounted(() => {
+  scrollHandler = () => {
+    isFixed.value = window.scrollY > 300
+  }
+  window.addEventListener('scroll', scrollHandler, { passive: true })
+  scrollHandler()
+
+  const saved = Number(localStorage.getItem('site-font-size'))
+  if (saved >= 14 && saved <= 19) fontSize.value = saved
+  applyFontSize()
+
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  if (scrollHandler) window.removeEventListener('scroll', scrollHandler)
+  window.removeEventListener('keydown', onKeydown)
+  if (import.meta.client) document.documentElement.style.fontSize = ''
+})
 </script>

@@ -82,6 +82,12 @@ export default defineNuxtConfig({
     automaticTwitterTags: false,
   },
 
+  // Proyek ini tidak memakai generator OG image (og:image diisi manual lewat
+  // useSeoMeta di halaman berita), jadi renderer dan signing secret tidak perlu.
+  ogImage: {
+    enabled: false,
+  },
+
   css: ['~/assets/css/main.css'],
 
   i18n: {

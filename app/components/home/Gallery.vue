@@ -1,16 +1,16 @@
 <template>
-  <section class="max-w-[1280px] mx-auto px-4 mt-12 md:mt-16">
+  <section class="container-page mt-12 md:mt-16">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
-        <h2 class="font-display text-[26px] md:text-[28px] font-black tracking-tight text-slate-900">{{ $t('home.galleryTitle') }}</h2>
-        <p class="text-[13px] text-slate-500 mt-1">{{ $t('home.gallerySubtitle') }}</p>
+        <h2 class="font-display text-[26px] md:text-[28px] font-black tracking-tight text-[var(--text)]">{{ $t('home.galleryTitle') }}</h2>
+        <p class="text-[13px] text-[var(--text-secondary)] mt-1">{{ $t('home.gallerySubtitle') }}</p>
       </div>
       <div class="flex items-center gap-3">
-        <div class="inline-flex rounded-full bg-slate-100 p-1">
+        <div class="inline-flex rounded-full bg-[var(--surface-2)] p-1">
           <button
             type="button"
             class="px-4 py-1.5 rounded-full text-[12px] font-bold transition"
-            :class="tab === 'foto' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500'"
+            :class="tab === 'foto' ? 'bg-[var(--surface)] text-brand-700 shadow-sm' : 'text-[var(--text-secondary)]'"
             @click="tab = 'foto'"
           >
             {{ $t('home.photos') }}
@@ -18,7 +18,7 @@
           <button
             type="button"
             class="px-4 py-1.5 rounded-full text-[12px] font-bold transition"
-            :class="tab === 'video' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500'"
+            :class="tab === 'video' ? 'bg-[var(--surface)] text-brand-700 shadow-sm' : 'text-[var(--text-secondary)]'"
             @click="tab = 'video'"
           >
             {{ $t('home.videos') }}
@@ -36,7 +36,7 @@
           v-for="(photo, i) in photos"
           :key="photo.id"
           :to="localePath('/galeri')"
-          class="group relative rounded-2xl overflow-hidden bg-slate-200"
+          class="group relative rounded-2xl overflow-hidden bg-[var(--surface-2)]"
           :class="i === 0 ? 'col-span-2 row-span-2' : ''"
         >
           <img
@@ -64,7 +64,7 @@
           </div>
         </NuxtLink>
       </div>
-      <p v-else class="text-[13px] text-slate-500 py-10 text-center">{{ $t('common.noData') }}</p>
+      <p v-else class="text-[13px] text-[var(--text-secondary)] py-10 text-center">{{ $t('common.noData') }}</p>
     </div>
 
     <div v-else>
@@ -75,7 +75,7 @@
           :href="video.url"
           target="_blank"
           rel="noopener"
-          class="group rounded-2xl overflow-hidden bg-white border border-slate-100 hover:shadow-lg transition"
+          class="group rounded-2xl overflow-hidden bg-[var(--surface)] border border-[var(--border)] hover:shadow-lg transition"
         >
           <div class="relative aspect-video bg-slate-900">
             <img :src="video.thumbnail" :alt="video.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
@@ -86,12 +86,12 @@
             </div>
           </div>
           <div class="p-4">
-            <h3 class="text-[13.5px] font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-brand-700">{{ video.title }}</h3>
-            <div class="mt-1.5 text-[11px] text-slate-500">{{ formatDate(video.publishedAt) }} • YouTube</div>
+            <h3 class="text-[13.5px] font-bold text-[var(--text)] leading-snug line-clamp-2 group-hover:text-brand-700">{{ video.title }}</h3>
+            <div class="mt-1.5 text-[11px] text-[var(--text-secondary)]">{{ formatDate(video.publishedAt) }} • YouTube</div>
           </div>
         </a>
       </div>
-      <p v-else class="text-[13px] text-slate-500 py-10 text-center">{{ $t('home.noVideos') }}</p>
+      <p v-else class="text-[13px] text-[var(--text-secondary)] py-10 text-center">{{ $t('home.noVideos') }}</p>
     </div>
   </section>
 </template>

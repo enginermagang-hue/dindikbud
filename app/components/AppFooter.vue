@@ -1,6 +1,6 @@
 <template>
   <footer class="bg-ink text-slate-300">
-    <div class="max-w-[1280px] mx-auto px-4 pt-12 pb-6">
+    <div class="container-page pt-12 pb-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
         <!-- Identity -->
         <div class="lg:col-span-4">
@@ -80,7 +80,7 @@
         <div class="lg:col-span-4">
           <div class="font-bold text-white text-[12px] tracking-widest mb-4">{{ $t('footer.office') }}</div>
           <div class="rounded-xl overflow-hidden border border-white/10 bg-white/5">
-            <div v-if="info.maps_embed_url" class="h-[108px] [&_iframe]:w-full [&_iframe]:h-full" v-html="info.maps_embed_url"></div>
+            <div v-if="mapsEmbed" class="h-[108px] [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0" v-html="mapsEmbed"></div>
             <div v-else class="h-[108px] grid place-items-center text-center px-3">
               <div>
                 <svg class="w-6 h-6 mx-auto mb-1.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -137,9 +137,11 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const { t } = useI18n()
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const { data: stats } = await useFetch<any>('/api/stats/public')
 const info = computed(() => settingsData.value || {})
+const mapsEmbed = computed(() => safeMapsEmbed(info.value.maps_embed_url))
 const newsletterEnabled = computed(() => (info.value.newsletter_enabled ?? 'true') !== 'false')
 
 const socialList = computed<any[]>(() => {
@@ -151,16 +153,30 @@ const socialList = computed<any[]>(() => {
   }
 })
 
+const HARI_INDEX: Record<string, number> = {
+  minggu: 0, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, sabtu: 6,
+}
+
+function dayName(raw: unknown) {
+  const idx = HARI_INDEX[String(raw || '').trim().toLowerCase()]
+  if (idx === undefined) return String(raw || '')
+  // 7 Januari 2024 adalah hari Minggu.
+  return new Intl.DateTimeFormat(dateLocaleTag(), { weekday: 'long' }).format(new Date(2024, 0, 7 + idx))
+}
+
 const hoursLabel = computed(() => {
+  const fallback = t('footer.hoursFallback')
   try {
     const rows = JSON.parse(info.value.jam_operasional_json || '[]')
     const active = (Array.isArray(rows) ? rows : []).filter((r: any) => r?.aktif && r?.mulai && r?.selesai)
-    if (!active.length) return 'Senin-Jumat 07:30-15:30 WITA'
+    if (!active.length) return fallback
     const start = active.map((r: any) => r.mulai).sort()[0]
     const end = active.map((r: any) => r.selesai).sort().slice(-1)[0]
-    return `Senin-Jumat ${start}-${end} WITA`
+    const days = active.map((r: any) => dayName(r.hari)).filter(Boolean)
+    const dayLabel = days.length > 1 ? `${days[0]}–${days[days.length - 1]}` : (days[0] || '')
+    return dayLabel ? `${dayLabel} ${start}–${end} WITA` : `${start}–${end} WITA`
   } catch {
-    return 'Senin-Jumat 07:30-15:30 WITA'
+    return fallback
   }
 })
 

@@ -37,9 +37,9 @@
             </div>
             <div :id="uploaderId" :data-hs-file-upload="uploaderConfig">
               <div data-hs-file-upload-preview class="hidden">
-                <div class="relative p-2 bg-slate-50 border border-slate-200 rounded-xl">
+                <div class="relative p-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl">
                   <img class="mb-2 w-full h-24 object-cover rounded-lg" src="data:," alt="" data-dz-thumbnail />
-                  <span class="text-xs text-slate-500 truncate"><span data-hs-file-upload-file-name></span></span>
+                  <span class="text-xs text-[var(--text-secondary)] truncate"><span data-hs-file-upload-file-name></span></span>
                 </div>
               </div>
               <div class="cursor-pointer p-4 flex justify-center bg-[var(--surface-2)] border-2 border-dashed border-[var(--border)] rounded-xl" data-hs-file-upload-trigger data-allow-mismatch="class">
