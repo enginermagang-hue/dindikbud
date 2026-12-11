@@ -116,10 +116,19 @@ html:not(.dark) .public-site {
   --text: #0f172a;
   --text-secondary: #64748b;
   --text-muted: #94a3b8;
-  --sidebar-bg: #0f172a;
-  --sidebar-border: #1e293b;
-  --sidebar-text: #cbd5e1;
-  --sidebar-active: #ffffff;
+
+  /* Sidebar admin — theme-aware (terang di mode terang, gelap di mode gelap) */
+  --sidebar-w: 280px;
+  --sidebar-w-collapsed: 72px;
+  --sidebar-bg: #ffffff;
+  --sidebar-border: #e2e8f0;
+  --sidebar-text: #475569;
+  --sidebar-heading: #94a3b8;
+  --sidebar-hover: #f1f5f9;
+  --sidebar-active-bg: #eff6ff;
+  --sidebar-active-text: #1d4ed8;
+  --sidebar-accent: #2563eb;
+
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --safe-area-inset-top: 0px;
@@ -139,8 +148,16 @@ html:not(.dark) .public-site {
   --text: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --sidebar-bg: #020617;
-  --sidebar-border: #0f172a;
+
+  /* Sidebar admin gelap: sedikit lebih terang dari --bg agar terbaca sebagai panel */
+  --sidebar-bg: #0b1220;
+  --sidebar-border: #1e293b;
+  --sidebar-text: #94a3b8;
+  --sidebar-heading: #475569;
+  --sidebar-hover: #1e293b;
+  --sidebar-active-bg: rgba(37, 99, 235, 0.16);
+  --sidebar-active-text: #93c5fd;
+  --sidebar-accent: #3b82f6;
 }
 
 /* Prose content (pengumuman & berita detail) */
@@ -217,4 +234,65 @@ body {
 
 .admin-sidebar-scroll:hover::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.6);
+}
+
+/* ---- Admin sidebar (redesign) ---- */
+.admin-sidebar {
+  width: var(--sidebar-w);
+  /* Harus menyebut `translate` (Tailwind v4 menggerakkan drawer lewat properti
+     `translate`, bukan `transform`) dan `width` (rail desktop). Shorthand
+     `transition: width ...` akan menimpa utility `transition-transform`
+     sehingga drawer mobile tidak beranimasi sama sekali. */
+  transition-property: width, translate, transform;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.admin-sidebar.is-collapsed {
+  width: var(--sidebar-w-collapsed);
+}
+
+/* Saat ciut, label benar-benar keluar dari flow. Menyisakan `width: 0` saja
+   masih mempertahankan `gap` dan padding badge sehingga ikon tidak center. */
+.admin-sidebar.is-collapsed .sidebar-label {
+  display: none;
+}
+
+/* Scrollbar disembunyikan di mode ciut agar lebar konten tetap simetris
+   (scrollbar tipis ~6px akan menggeser ikon ke kiri). */
+.admin-sidebar.is-collapsed .admin-sidebar-scroll {
+  scrollbar-width: none;
+}
+
+.admin-sidebar.is-collapsed .admin-sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tooltip rail (mode ciut) — dirender lewat <Teleport to="body"> agar tidak
+   terpotong oleh kontainer menu yang bisa di-scroll. */
+.sidebar-tooltip {
+  position: fixed;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px -8px rgba(2, 6, 23, 0.5);
+  pointer-events: none;
+  z-index: 60;
+}
+
+.dark .sidebar-tooltip {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar .sidebar-label {
+    transition: none !important;
+  }
 }

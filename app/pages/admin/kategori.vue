@@ -409,13 +409,12 @@ const draggedOrder = ref<{ id: number; order: number }[]>([])
 async function saveOrder() {
   savingOrder.value = true
   try {
-    const orderMap = new Map(draggedOrder.value.map((o) => [o.id, o.order]))
-    for (const r of items.value) {
-      const newOrder = orderMap.has(r.id) ? orderMap.get(r.id)! : r.order
-      if (newOrder !== r.order) {
-        await $fetch(`/api/kategori/${r.id}`, { method: 'PUT', body: { ...r, order: newOrder } }).catch(() => {})
-      }
-    }
+    // Satu request untuk seluruh urutan (bukan satu PUT per baris).
+    const ids = [...items.value]
+      .slice()
+      .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
+      .map((r: any) => r.id)
+    await $fetch('/api/kategori/reorder', { method: 'POST', body: { ids } })
     draggedOrder.value = []
     await refresh()
   } finally {

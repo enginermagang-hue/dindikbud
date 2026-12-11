@@ -273,7 +273,7 @@
                   <option :value="12">12</option>
                   <option :value="25">25</option>
                   <option :value="50">50</option>
-                </select>
+                </AdminFormSelect>
                 <span class="text-[12.5px] text-[var(--text-muted)]">Halaman {{ page }} dari {{ totalPages }} · {{ filtered.length }} hasil</span>
               </div>
               <div class="flex items-center gap-1">

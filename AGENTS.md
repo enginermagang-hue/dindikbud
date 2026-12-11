@@ -67,6 +67,36 @@ Pengecualian yang disengaja (jangan dimigrasi tanpa alasan baru):
 - Toggle segmented view-mode (list/grid/accordion) bukan kontrol form.
 - Halaman `admin/profil/index.vue`, `admin/sosmed/index.vue`, dan bagian non-filter `admin/komentar.vue` belum dimigrasi (lihat `.scratch/admin-form-components/spec.md`).
 
+## Admin layout & shared display components
+
+Shell admin dipecah supaya tidak ada markup navigasi yang disalin: `app/layouts/admin.vue` hanya menyusun `AdminSidebar` + `AdminTopbar` + `<slot>`.
+
+| Komponen / modul | Props utama | Kapan dipakai |
+|---|---|---|
+| `AdminSidebar` | `user`, `counts`, event `logout` | Navigasi utama; mode ciut (rail) di desktop, drawer di mobile |
+| `AdminTopbar` | `user`, `counts`, event `logout` | Breadcrumb, pencarian menu, notifikasi, menu akun |
+| `AdminNavItem` | `item`, `collapsed`, `open`, `counts` | Satu item menu (dipakai internal `AdminSidebar`) |
+| `AdminBreadcrumb` | `crumbs` | Jejak navigasi; di mobile hanya dua segmen terakhir |
+| `AdminPageHeader` | `title`, `description`, `crumbs`, `showCrumbs`, slot `actions`/`meta` | Header halaman; breadcrumb diturunkan otomatis bila `crumbs` kosong |
+| `AdminStatCard` | `label`, `value`, `hint`, `tone`, slot `icon`/`hint` | Kartu angka ringkas |
+| `AdminStatusBadge` | `status`, `tone`, `label`, `labels`, `dot` (`true`/`pulse`) | Badge status; warna dari peta terpusat |
+| `AdminEmptyState` | `hasItems`, `noun`, `block`, `resettable`, `title`, `hint` | Keadaan kosong tabel maupun grid |
+| `AdminDataTable` | `columns`, `rows`, `rowKey`, `loading`, `card`, `minWidth`, `selectable`, `selected`, `clickable`, `hasItems`, `noun`, `resettable`, `rowClass`, `skeletonRows`, slot `cell-{key}`/`header-{key}`/`empty`/`footer` | Tabel data; struktur & skeleton diurus di sini, isi sel lewat slot |
+| `AdminTablePagination` | `page`, `pageSize`, `total`, `pageSizeOptions` (`v-model` eksplisit) | Kontrol halaman; konversi angka dilakukan manual |
+
+Sumber tunggal struktur menu: `app/composables/useAdminNav.ts` (`adminNavGroups`, `visibleNavGroups`, `isNavActive`, `isNavChildActive`, `isNavItemActive`, `searchNavGroups`, `resolveBreadcrumb`). **Menambah menu cukup di sini** — sidebar, pencarian menu, dan breadcrumb ikut menyesuaikan.
+
+State sidebar: `app/composables/useAdminSidebar.ts` (mode ciut, drawer mobile, grup terbuka, query pencarian) memakai `useState` + cookie agar konsisten antar komponen.
+
+Helper tampilan:
+- `app/utils/pagination.ts` (`totalPagesOf`, `pageNumbersOf`, `slicePage`) — logika murni, diuji di `test/unit/pagination.spec.ts`.
+- `app/composables/usePagination.ts` — state pagination reaktif (`page`, `pageSize`, `totalPages`, `pageNumbers`, `paged`, `prev`, `next`).
+- `app/utils/status.ts` (`resolveStatusTone`, `resolveStatusLabel`, `statusToneClass`, `statusDotClass`, `statusTextClass`) — satu peta status untuk seluruh admin.
+
+Badge sidebar: `GET /api/admin/sidebar-counts` mengembalikan hitungan agregat (`count(*)`) untuk komentar, ulasan, pengaduan, permohonan PPID, dan ajuan layanan. Jangan kembali ke pola "ambil semua baris lalu hitung di klien". `role: penulis` selalu mendapat nol.
+
+Urutan kategori: `POST /api/kategori/reorder` dengan body `{ ids: number[] }` menyimpan seluruh urutan dalam satu request (urutan array menentukan nilai `order` 1..N).
+
 ## Agent skills
 
 Engineering skills from `mattpocock/skills` are vendored under `.agents/skills/` (project) and `~/.agents/skills/` (global). Lockfile: `skills-lock.json`. Update with `npx skills@latest update -p` / `-g`.
