@@ -18,8 +18,8 @@ beforeEach(() => {
       return {
         data: {
           value: [
-            { id: 1, name: 'Pendidikan', slug: 'pendidikan' },
-            { id: 2, name: 'Kebudayaan', slug: 'kebudayaan' },
+            { id: 1, name: 'Pendidikan', slug: 'pendidikan', count: 12 },
+            { id: 2, name: 'Kebudayaan', slug: 'kebudayaan', count: 3 },
           ],
         },
       }
@@ -32,14 +32,27 @@ beforeEach(() => {
 })
 
 describe('AdminBeritaForm', () => {
-  it('renders the shared section cards and the rich text editor', async () => {
+  it('renders the flat canvas and the sidebar panels', async () => {
     const wrapper = await mountSuspended(AdminBeritaForm)
 
-    expect(wrapper.text()).toContain('Kategori Utama')
-    expect(wrapper.text()).toContain('Ringkasan / Excerpt')
-    expect(wrapper.text()).toContain('SEO & Preview')
-    expect(wrapper.text()).toContain('Pengaturan Lanjutan')
+    // Judul & editor di kanvas datar.
+    expect(wrapper.find('#berita-judul').exists()).toBe(true)
     expect(wrapper.find('.ck-editor-host').exists()).toBe(true)
+
+    // Panel meta box ala WordPress ada di sidebar.
+    const panels = wrapper.findAll('aside section')
+    const titles = panels.map(panel => panel.get('h3').text())
+    expect(titles).toEqual([
+      'Publikasi',
+      'Kategori',
+      'Tag',
+      'Gambar Utama',
+      'Ringkasan',
+      'Galeri Foto',
+      'SEO',
+      'Lanjutan',
+      'Tips Menulis',
+    ])
   })
 
   it('builds the payload with the same shape as before', async () => {
@@ -84,22 +97,34 @@ describe('AdminBeritaForm', () => {
   it('keeps the per-role publish button contract', async () => {
     const wrapper = await mountSuspended(AdminBeritaForm)
 
-    // Admin melihat tombol terbit; label dari prop `publishLabel`.
-    const publishButtons = wrapper.findAll('button').filter(b => b.text() === 'Terbitkan Sekarang')
-    expect(publishButtons.length).toBeGreaterThan(0)
+    // BeritaForm tidak lagi merender tombol terbit sendiri; aksi ada di shell
+    // halaman. Kontraknya sekarang: `submitWith('published')` tetap mengirim
+    // status yang benar.
+    expect(wrapper.findAll('button').filter(b => b.text() === 'Terbitkan').length).toBe(0)
 
-    await publishButtons[0]!.trigger('click')
+    ;(wrapper.vm as any).submitWith('published')
+    await nextTick()
     expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ status: 'published' })
   })
 
-  it('renders the draft delete button only when canDelete is set', async () => {
+  it('emits update:status whenever the status dropdown changes', async () => {
+    const wrapper = await mountSuspended(AdminBeritaForm)
+
+    const select = wrapper.findAll('select').find(s => s.findAll('option').some(o => o.text() === 'Published'))!
+    await select.setValue('published')
+    await nextTick()
+
+    expect(wrapper.emitted('update:status')?.at(-1)?.[0]).toBe('published')
+  })
+
+  it('renders the delete button only when canDelete is set', async () => {
     const withoutDelete = await mountSuspended(AdminBeritaForm)
-    expect(withoutDelete.text()).not.toContain('Hapus Draft')
+    expect(withoutDelete.text()).not.toContain('Hapus Berita')
 
     const withDelete = await mountSuspended(AdminBeritaForm, { props: { canDelete: true } })
-    expect(withDelete.text()).toContain('Hapus Draft')
+    expect(withDelete.text()).toContain('Hapus Berita')
 
-    const deleteButton = withDelete.findAll('button').find(b => b.text() === 'Hapus Draft')!
+    const deleteButton = withDelete.findAll('button').find(b => b.text() === 'Hapus Berita')!
     await deleteButton.trigger('click')
     expect(withDelete.emitted('delete')).toHaveLength(1)
   })
@@ -167,6 +192,17 @@ describe('AdminBeritaForm', () => {
     expect(wrapper.text()).toContain('Konten belum diisi')
   })
 
+  it('tidak menulis draft lokal hanya karena hidrasi data server', async () => {
+    window.localStorage.clear()
+
+    await mountSuspended(AdminBeritaForm, {
+      props: { initial: { id: 42, title: 'Judul Server', content: '<p>Isi</p>', status: 'draft' } },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 40))
+
+    expect(window.localStorage.getItem('berita-draft:42')).toBeNull()
+  })
+
   it('uses theme tokens instead of hardcoded light-mode colors', async () => {
     const wrapper = await mountSuspended(AdminBeritaForm)
     const html = wrapper.html()
@@ -174,6 +210,47 @@ describe('AdminBeritaForm', () => {
     expect(html).not.toMatch(/\bbg-white\b/)
     expect(html).not.toMatch(/\bslate-\d{2,3}\b/)
     expect(html).toContain('var(--surface)')
+  })
+
+  it('keeps every metadata panel inside the scrollable sidebar', async () => {
+    const wrapper = await mountSuspended(AdminBeritaForm)
+
+    const aside = wrapper.get('aside')
+    // Sidebar punya tinggi terbatas + scroll sendiri, jadi isi setinggi apa pun terjangkau.
+    expect(aside.classes().join(' ')).toContain('xl:overflow-y-auto')
+    expect(aside.classes().join(' ')).toContain('xl:max-h-')
+
+    const titles = aside.findAll('h3').map(h => h.text())
+    for (const title of ['Publikasi', 'Kategori', 'Tag', 'Gambar Utama', 'Ringkasan', 'Galeri Foto', 'SEO', 'Lanjutan', 'Tips Menulis'])
+      expect(titles).toContain(title)
+  })
+
+  it('opens only the Publikasi panel by default and shows summaries for the rest', async () => {
+    const wrapper = await mountSuspended(AdminBeritaForm)
+
+    const toggles = wrapper.findAll('aside button[aria-expanded][aria-controls^="admin-panel-"]')
+    expect(toggles).toHaveLength(9)
+    expect(toggles[0]!.attributes('aria-expanded')).toBe('true')
+    for (const toggle of toggles.slice(1)) expect(toggle.attributes('aria-expanded')).toBe('false')
+
+    // Panel tertutup tetap menunjukkan nilai penting (Publikasi terbuka → tanpa summary).
+    expect(wrapper.text()).toContain('Belum dipilih')
+    expect(wrapper.text()).toContain('Belum ada tag')
+    expect(wrapper.text()).toContain('0/100 Cukup')
+  })
+
+  it('merges the extra categories into a collapsed disclosure', async () => {
+    const wrapper = await mountSuspended(AdminBeritaForm)
+
+    // Tidak ada lagi kartu "Kategori Detail" terpisah.
+    expect(wrapper.text()).not.toContain('Kategori Detail')
+
+    const toggle = wrapper.get('button[aria-controls="kategori-tambahan-body"]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.text()).toContain('Kategori Tambahan')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
   })
 })
 

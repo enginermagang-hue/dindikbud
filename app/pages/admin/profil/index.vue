@@ -1,10 +1,7 @@
 <template>
   <div class="space-y-6 pb-20">
     <!-- Toast notification -->
-    <div v-if="showToast" class="fixed bottom-6 right-6 z-50 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2 transition-all duration-300">
-      <svg class="w-4 h-4 text-emerald-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-      {{ toastMessage }}
-    </div>
+    <AdminToast v-model:open="showToast" :message="toastMessage" />
 
     <!-- Breadcrumb -->
     <div class="flex items-center gap-2 text-[12.5px] mb-4">
@@ -2695,10 +2692,6 @@ async function saveAll() {
 
     toastMessage.value = 'Profil berhasil disimpan'
     showToast.value = true
-    setTimeout(() => { showToast.value = false }, 3000)
-    toastMessage.value = 'Profil berhasil disimpan'
-    showToast.value = true
-    setTimeout(() => { showToast.value = false }, 3000)
   } catch (e: any) {
     error.value = e?.data?.statusMessage || 'Gagal menyimpan'
   } finally {

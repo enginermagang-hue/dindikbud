@@ -42,6 +42,8 @@
 
 Satu sumber token: `app/utils/form-styles.ts` (`controlClass`, `textareaClass`, `checkboxClass`, `labelClass`, `buttonClass`, `sectionCardClass`, `actionBarClass`). Warna wajib variabel tema (`--surface`, `--surface-2`, `--border`, `--text`, `--text-secondary`, `--text-muted`); jangan `bg-white`/`slate-*`.
 
+Bayangan bertint pada tombol wajib memakai alpha + varian gelap (`shadow-sm shadow-blue-600/25 dark:shadow-blue-500/20`), **jangan** `shadow-blue-200`. Tailwind v4 meng-compile `shadow-sm` lewat `--tw-shadow-color`, dan tint opaque menghasilkan halo solid 3px — di atas `--surface` gelap itu tampak seperti neon. Cincin fokus punya `dark:focus-visible:ring-blue-500/35` agar tetap terlihat. `secondary`/`ghost`/`link` sengaja tanpa bayangan.
+
 | Komponen | Props utama | Kapan dipakai |
 |---|---|---|
 | `AdminFormField` | `label`, `hint`, `error`, `required`, `for`, `maxlength`, `length` | Membungkus satu kontrol: label + hint/error + `id`/`aria-describedby` otomatis |
@@ -59,6 +61,18 @@ Satu sumber token: `app/utils/form-styles.ts` (`controlClass`, `textareaClass`, 
 | `AdminFormUpload` | `v-model`, `accept`, `multiple`, `showExisting`, event `uploaded`/`uploading`/`error`/`remove`, expose `pick()`/`reset()` | Unggah berkas (membungkus Preline `data-hs-file-upload`) |
 | `AdminFormRichText` | `v-model`, `preset` (`full`/`basic`), `upload-url` | Artikel/HTML (CKEditor); satu-satunya tempat impor `ckeditor5` |
 | `AdminModal` | `v-model:open`, `size` | Kerangka modal (Preline overlay memiliki scroll-lock & Escape) |
+
+Bilah aksi halaman shell (`pages/admin/berita/baru.vue`, `berita/[id]/edit.vue`, `layanan/baru.vue`, `layanan/[id]/edit.vue`) juga wajib memakai token tema dan `AdminFormButton`/`AdminStatusBadge`, bukan `bg-white`/`slate-*`. Sticky-nya `top-[64px]` agar berada di bawah `AdminTopbar`, dan `AdminBreadcrumb` tidak diulang karena topbar sudah merendernya.
+
+Satu aksi, satu tempat: tombol simpan/pratinjau/terbit hanya dirender di bilah aksi shell. `BeritaForm`/`LayananForm` tidak boleh punya tombol aksi sendiri — duplikasi lama membuat label berbeda (`Terbitkan` vs `Terbitkan Sekarang`) untuk aksi yang sama. Komponen form memancarkan `update:status` agar badge di shell mengikuti dropdown Status, bukan menunggu respons server.
+
+Indikator simpan harus jujur: `useDraftAutosave` (`app/composables/useDraftAutosave.ts`) menyimpan snapshot ke `localStorage` per id (`berita-draft:{id|new}`), menawarkan pemulihan saat mount, dan memasang `beforeunload`. Jangan menampilkan teks "tersimpan otomatis" tanpa penyimpanan nyata; sebut "tersimpan lokal".
+
+Kolom samping form tidak boleh di-sticky kalau lebih tinggi dari viewport: `position: sticky` hanya menempelkan sisi atas, jadi bagian bawahnya tidak akan pernah bisa dijangkau. Kalau isinya memang banyak, beri rail tinggi terbatas + scroll sendiri (`xl:max-h-[calc(100vh-152px)] xl:overflow-y-auto xl:overscroll-contain`) — pola ini dipakai form berita bergaya WordPress. Section panjang yang jarang disentuh memakai `AdminFormPanel` (datar, selalu collapsible, punya `summary` saat tertutup) atau `AdminFormSection` dengan `collapsible` + `:default-open="false"` — jangan menyalin markup disclosure sendiri.
+
+Form berita memakai tata letak ala WordPress (Gutenberg): kanvas datar berisi judul + editor (`AdminFormRichText :framed="false"`) dan sidebar `AdminFormPanel` untuk semua metadata. Panel tidak boleh memuat tombol simpan — aksi tetap satu tempat di sticky bar shell. Ringkasan nilai (`summary`) wajib diisi agar panel tertutup tidak menyembunyikan informasi penting.
+
+CKEditor di mode gelap: `AdminFormRichText` menimpa custom property `--ck-color-*` di dalam `.dark .ck-editor-host` (toolbar, dropdown, panel tautan/gambar, source-editing). Menambah plugin CKEditor yang punya panel baru berarti menambah override di blok itu; jangan menambah CSS CKEditor di `main.css`.
 
 Pengecualian yang disengaja (jangan dimigrasi tanpa alasan baru):
 - `<input type="checkbox">` tanpa label di dalam tabel (pilih baris / pilih semua) memakai `:class="checkboxClass"` — sudah token bersama, bukan class lokal.

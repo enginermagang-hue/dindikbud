@@ -1,65 +1,62 @@
 <template>
   <div>
-    <div class="mx-auto flex flex-col xl:flex-row gap-6">
-      <!-- ============ LEFT COLUMN ============ -->
-      <div class="flex-1 xl:w-[70%] min-w-0 space-y-5">
-        <!-- Judul -->
-        <AdminFormSection body-class="p-6 lg:p-8">
+    <!-- Draft lokal ditemukan (autosave nyata, bukan klaim palsu) -->
+    <div
+      v-if="draft.hasDraft.value"
+      class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300"
+      role="status"
+    >
+      <svg class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 8v4l3 3" /><circle cx="12" cy="12" r="10" />
+      </svg>
+      <span class="min-w-0 flex-1">
+        Draft lokal ditemukan<span v-if="draft.draftSavedAt.value"> ({{ draftTime }})</span>. Pulihkan untuk melanjutkan pekerjaan terakhir.
+      </span>
+      <AdminFormButton variant="secondary" size="sm" @click="draft.restore()">Pulihkan</AdminFormButton>
+      <AdminFormButton variant="ghost" size="sm" @click="draft.discard()">Buang</AdminFormButton>
+    </div>
+
+    <!--
+      Tata letak ala WordPress (Gutenberg): kanvas datar untuk menulis,
+      rail samping berisi panel meta box yang bisa dilipat dan punya scroll
+      sendiri (`max-h` + `overflow-y-auto`) — jadi tidak ada lagi batasan
+      "rail harus lebih pendek dari viewport".
+    -->
+    <div class="mx-auto grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <!-- ============ CANVAS ============ -->
+      <div class="min-w-0 space-y-6">
+        <!-- Kolom tulis dibatasi agar baris tidak melebar penuh di layar ultrawide. -->
+        <div class="max-w-[860px] space-y-6">
+        <!-- Judul + permalink, tanpa kartu -->
+        <div class="border-b border-[var(--border)] pb-4">
+          <label for="berita-judul" class="sr-only">Judul berita</label>
           <textarea
+            id="berita-judul"
             v-model="form.title"
             required
             rows="2"
+            maxlength="150"
             placeholder="Masukkan judul berita... Contoh: Disdikbud NTT Gelar Festival Flobamorata 2026"
-            class="w-full resize-none border-b border-[var(--border)] bg-transparent text-[28px] font-bold leading-tight tracking-tight text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-blue-500 lg:text-[32px]"
+            class="w-full resize-none bg-transparent text-[28px] font-bold leading-tight tracking-tight text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-blue-500 lg:text-[32px]"
           ></textarea>
 
-          <div class="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-[var(--text-muted)]">
+          <div class="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[var(--text-muted)]">
             <span>Permalink:</span>
             <span class="text-[var(--text-secondary)]">disdikbud.nttprov.go.id/berita/</span>
-            <span class="text-blue-600">{{ slugPreview }}</span>
-            <AdminFormButton variant="ghost" size="sm" class="h-auto px-0 text-blue-600 hover:bg-transparent">Edit</AdminFormButton>
-            <AdminFormButton variant="ghost" size="sm" class="h-auto px-0 text-[var(--text-muted)] hover:bg-transparent">Salin</AdminFormButton>
+            <span class="text-blue-600 dark:text-blue-400">{{ slugPreview }}</span>
             <span class="ml-auto tabular-nums">{{ form.title.length }}/150</span>
           </div>
-          <p :class="[hintClass, 'mt-2']">URL akan otomatis dibuat. Pastikan pendek, deskriptif, dan tanpa karakter khusus.</p>
-        </AdminFormSection>
+          <p :class="[hintClass, 'mt-1']">URL akan otomatis dibuat. Pastikan pendek, deskriptif, dan tanpa karakter khusus.</p>
+        </div>
 
-        <!-- Kategori Utama + Tag Cepat -->
-        <AdminFormSection
-          title="Kategori Utama"
-          description="Pilih 1 yang paling relevan"
-        >
-          <template #icon>
-            <svg class="h-4 w-4 text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5a2 2 0 0 1-.8-.4l-.9-1.2A2 2 0 0 0 15 3h-2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
-              <path d="M20 21a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-2.9a2 2 0 0 0-.88-.55l-.42-.85a2 2 0 0 0-.92-.6H13a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
-              <path d="M3 5a2 2 0 0 0 2 2h3" />
-              <path d="M3 3v13a2 2 0 0 0 2 2h3" />
-            </svg>
-          </template>
-
-          <AdminFormOptionCards
-            v-model="primaryCategoryId"
-            :options="categoryOptions"
-          />
-          <p v-if="kategoris.length > 4" :class="[hintClass, 'mt-3']">
-            Pilih kategori lain ({{ kategoris.slice(4).map(k => k.name).join(', ') }})
-          </p>
-
-          <div class="mt-6 border-t border-[var(--border)] pt-5">
-            <AdminFormField label="Tag Cepat" hint="Tekan Enter atau koma untuk menambah tag.">
-              <AdminFormTags v-model="tags" placeholder="Tambah tag... contoh: BOS, Sumba, Tenun Ikat" />
-            </AdminFormField>
-          </div>
-        </AdminFormSection>
-
-        <!-- Editor -->
+        <!-- Editor menyatu dengan kanvas -->
         <AdminFormRichText
           ref="editorRef"
           v-model="form.content"
           meta-label="Konten Berita"
           placeholder="Tulis isi berita di sini..."
-          :min-height="320"
+          :min-height="420"
+          :framed="false"
           @uploading="onEditorUploading"
         >
           <template #toolbar>
@@ -72,22 +69,211 @@
           </template>
         </AdminFormRichText>
 
+        <p v-if="error" class="text-sm text-red-600 dark:text-red-400" role="alert">{{ error }}</p>
+        </div>
+      </div>
+
+      <!-- ============ SIDEBAR (meta box) ============ -->
+      <aside class="min-w-0 xl:sticky xl:top-[136px] xl:max-h-[calc(100vh-152px)] xl:overflow-y-auto xl:overscroll-contain">
+        <!-- Publikasi -->
+        <AdminFormPanel title="Publikasi" :summary="publishSummary" default-open>
+          <template #icon>
+            <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg>
+          </template>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] uppercase tracking-wide text-[var(--text-muted)]">Status saat ini</span>
+            <AdminStatusBadge :status="form.status" dot />
+          </div>
+
+          <AdminFormField
+            label="Status"
+            :hint="isPenulis ? `Bidang: ${authorBidang || '-'} — berita Anda diterbitkan oleh admin/editor.` : ''"
+          >
+            <AdminFormSelect v-model="form.status" :disabled="isPenulis">
+              <option value="draft">Draft</option>
+              <option v-if="!isPenulis" value="published">Published</option>
+              <option value="pending">Menunggu review</option>
+            </AdminFormSelect>
+          </AdminFormField>
+
+          <AdminFormField
+            label="Visibilitas"
+            :hint="form.visibility === 'private' ? 'Berita disembunyikan dari daftar publik dan hanya bisa dibaca pengelola.' : ''"
+          >
+            <AdminFormSelect v-model="form.visibility">
+              <option value="public">Public</option>
+              <option value="private">Private</option>
+              <option value="password">Password Protected</option>
+            </AdminFormSelect>
+          </AdminFormField>
+
+          <AdminFormField
+            v-if="form.visibility === 'password'"
+            label="Password"
+            :hint="hasPassword ? 'Password sudah diset.' : 'Pengunjung harus memasukkan password ini untuk membaca berita.'"
+          >
+            <AdminFormInput
+              v-model="form.password"
+              autocomplete="new-password"
+              :placeholder="hasPassword ? 'Kosongkan bila tidak diubah' : 'Password untuk membuka berita'"
+            />
+          </AdminFormField>
+
+          <AdminFormField label="Jadwal Terbit" :hint="scheduleLabel">
+            <AdminFormInput v-model="form.scheduledAt" type="datetime-local" />
+          </AdminFormField>
+
+          <div class="flex items-center gap-2 border-t border-[var(--border)] pt-3 text-[12.5px] text-[var(--text-muted)]">
+            <div class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{{ authorInitials }}</div>
+            <span class="min-w-0 flex-1 truncate text-[var(--text)]">{{ authorName }}</span>
+            <span class="shrink-0">{{ isPenulis ? 'Penulis' : 'Editor' }}</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border)] pt-3">
+            <AdminFormCheckbox v-model="form.allowComments" label="Izinkan komentar" />
+            <AdminFormCheckbox v-if="!isPenulis" v-model="form.isHeadline" label="Tampilkan di headline / berita utama" />
+          </div>
+
+          <div v-if="canDelete" class="border-t border-[var(--border)] pt-3">
+            <AdminFormButton
+              variant="ghost"
+              block
+              class="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+              @click="emit('delete')"
+            >
+              <template #icon>
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+              </template>
+              Hapus Berita
+            </AdminFormButton>
+          </div>
+        </AdminFormPanel>
+
+        <!-- Kategori -->
+        <AdminFormPanel title="Kategori" :summary="categorySummary">
+          <template #icon>
+            <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5a2 2 0 0 1-.8-.4l-.9-1.2A2 2 0 0 0 15 3h-2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
+              <path d="M20 21a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-2.9a2 2 0 0 0-.88-.55l-.42-.85a2 2 0 0 0-.92-.6H13a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
+              <path d="M3 5a2 2 0 0 0 2 2h3" />
+              <path d="M3 3v13a2 2 0 0 0 2 2h3" />
+            </svg>
+          </template>
+
+          <AdminFormOptionCards
+            v-model="primaryCategoryId"
+            :options="categoryOptions"
+            :columns="1"
+          />
+          <p v-if="kategoris.length > 4" :class="hintClass">
+            Pilih kategori lain ({{ kategoris.slice(4).map(k => k.name).join(', ') }})
+          </p>
+
+          <!--
+            `categoryId` (utama) dan `categoryIds` (tambahan) tetap dua field
+            payload berbeda. Disclosure ringan, bukan panel di dalam panel.
+          -->
+          <div class="border-t border-[var(--border)] pt-3">
+            <button
+              type="button"
+              class="flex w-full items-center gap-2 rounded-lg text-left text-[12.5px] font-semibold text-[var(--text)] outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+              :aria-expanded="extraCategoriesOpen"
+              aria-controls="kategori-tambahan-body"
+              @click="extraCategoriesOpen = !extraCategoriesOpen"
+            >
+              Kategori Tambahan
+              <span class="rounded-full bg-[var(--surface-2)] px-1.5 py-0.5 text-[11px] font-normal text-[var(--text-muted)]">
+                {{ selectedCategories.length }} dipilih
+              </span>
+              <svg
+                class="ml-auto h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform"
+                :class="extraCategoriesOpen ? 'rotate-180' : ''"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            <div v-show="extraCategoriesOpen" id="kategori-tambahan-body" class="mt-2 space-y-1">
+              <div v-for="(k, i) in kategoris" :key="k.id" class="flex items-center justify-between gap-2 rounded-lg p-1.5 hover:bg-[var(--surface-2)]">
+                <AdminFormCheckbox v-model="selectedCategories" :value="k.id" :label="k.name">
+                  <template #label>
+                    <span class="flex items-center gap-2.5">
+                      <span class="h-2 w-2 rounded-full" :class="dotColor(i)"></span>
+                      <span class="text-[13px]">{{ k.name }}</span>
+                    </span>
+                  </template>
+                </AdminFormCheckbox>
+                <span class="rounded-full bg-[var(--surface-2)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">{{ categoryCount(k) }}</span>
+              </div>
+
+              <NuxtLink to="/admin/kategori" class="mt-2 inline-flex items-center gap-1 text-[12.5px] text-blue-600 hover:underline dark:text-blue-400">
+                <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M12 5v14" />
+                </svg>
+                Tambah Kategori Baru
+              </NuxtLink>
+            </div>
+          </div>
+        </AdminFormPanel>
+
+        <!-- Tag -->
+        <AdminFormPanel title="Tag" :summary="tagSummary">
+          <AdminFormField label="Tag Cepat" hint="Tekan Enter atau koma untuk menambah tag.">
+            <AdminFormTags v-model="tags" placeholder="Tambah tag... contoh: BOS, Sumba, Tenun Ikat" />
+          </AdminFormField>
+        </AdminFormPanel>
+
+        <!-- Gambar Utama -->
+        <AdminFormPanel title="Gambar Utama" :summary="coverPreview ? 'Sudah dipilih' : 'Belum ada'">
+          <div v-if="coverPreview" class="relative">
+            <img :src="coverPreview" alt="cover" class="h-32 w-full rounded-lg border border-[var(--border)] object-cover" @error="onCoverImgError">
+            <AdminFormButton variant="danger" size="sm" class="absolute top-2 right-2" @click="removeCover">
+              Hapus
+            </AdminFormButton>
+          </div>
+
+          <AdminFormUpload
+            ref="coverUploader"
+            v-model="coverUploads"
+            accept="image/*"
+            :max-size-mb="2"
+            :show-existing="false"
+            drop-label="Klik atau seret gambar"
+            hint="atau tempel (Ctrl+V) gambar di sini"
+            @uploaded="onCoverUploaded"
+            @error="coverError = $event"
+            @uploading="setUploaderActive('cover', $event)"
+          />
+          <p v-if="coverError" :class="errorClass" role="alert">{{ coverError }}</p>
+
+          <AdminFormCheckbox v-model="form.coverIsSlider" label="Tampilkan di slider homepage" />
+        </AdminFormPanel>
+
         <!-- Ringkasan -->
-        <AdminFormSection
-          title="Ringkasan / Excerpt"
-          description="Ideal 120–160 karakter. Bila kosong, diambil otomatis dari paragraf awal berita."
-        >
-          <template #actions>
+        <AdminFormPanel title="Ringkasan" :summary="`${form.excerpt.length}/160`">
+          <p :class="hintClass">Ideal 120–160 karakter. Bila kosong, diambil otomatis dari paragraf awal berita.</p>
+          <div class="flex items-center justify-between gap-2">
             <span v-if="excerptAuto" class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">diisi otomatis</span>
             <AdminFormButton
               variant="secondary"
               size="sm"
+              class="ml-auto"
               :disabled="!form.content.trim()"
               @click="regenerateExcerpt"
             >
               Ambil otomatis
             </AdminFormButton>
-          </template>
+          </div>
 
           <AdminFormField
             label="Ringkasan"
@@ -102,462 +288,209 @@
               @input="excerptAuto = false"
             />
           </AdminFormField>
-        </AdminFormSection>
+        </AdminFormPanel>
 
-        <!-- Galeri (Opsional) -->
-        <AdminFormSection
-          title="Galeri Foto Kegiatan (Opsional)"
-          :description="`${galleryCount} foto ditambahkan`"
-        >
-          <template #actions>
-            <AdminFormButton variant="ghost" size="sm" :aria-expanded="galeriOpen" @click="galeriOpen = !galeriOpen">
-              {{ galeriOpen ? 'Sembunyikan' : 'Tampilkan' }}
+        <!-- Galeri -->
+        <AdminFormPanel title="Galeri Foto" :summary="`${galleryCount} foto`">
+          <!-- foto yang sudah tersimpan (mode edit) -->
+          <div v-if="persistedGallery.length">
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">Foto tersimpan</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div v-for="g in persistedGallery.filter(g => !removedGalleryIds.has(g.id ?? -1))" :key="g.id || g.fileId" class="group relative">
+                <img :src="`/api/media/${g.fileId}`" :alt="g.name" class="h-20 w-full rounded-lg border border-[var(--border)] object-cover">
+                <button
+                  type="button"
+                  class="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition group-hover:opacity-100 focus:opacity-100"
+                  aria-label="Hapus foto"
+                  @click="removePersistedGallery(g)"
+                >
+                  <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <AdminFormUpload
+            v-model="galleryFiles"
+            accept="image/*"
+            :max-size-mb="5"
+            multiple
+            :max-files="12"
+            preview-layout="grid"
+            drop-label="Seret foto ke sini"
+            hint="JPG/PNG maks 5MB, maksimal 12 foto"
+            :show-existing="false"
+            @error="galleryError = $event"
+            @uploading="setUploaderActive('gallery', $event)"
+          />
+          <p v-if="galleryError" :class="errorClass" role="alert">{{ galleryError }}</p>
+          <p v-else-if="galleryFiles.length" class="text-[11.5px] text-emerald-600 dark:text-emerald-400">
+            {{ galleryFiles.length }} foto baru akan disimpan
+          </p>
+        </AdminFormPanel>
+
+        <!-- SEO -->
+        <AdminFormPanel title="SEO" :summary="`${seoScore}/100 ${seoScore >= 70 ? 'Bagus' : 'Cukup'}`">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+            <div class="line-clamp-1 text-[12px] font-medium text-blue-700 dark:text-blue-400">{{ form.seoTitle || form.title || 'Judul berita akan tampil di sini' }}</div>
+            <div class="mt-0.5 truncate text-[11px] text-emerald-700 dark:text-emerald-400">https://disdikbud.nttprov.go.id/berita/{{ slugPreview }}</div>
+            <div class="mt-1 line-clamp-2 text-[11px] text-[var(--text-secondary)]">{{ form.seoDescription || form.excerpt || 'Deskripsi meta akan tampil di sini.' }}</div>
+          </div>
+
+          <AdminFormField
+            label="SEO Title"
+            :maxlength="60"
+            :length="form.seoTitle.length"
+          >
+            <template #label>
+              SEO Title
+              <span v-if="seoTitleAuto" class="ml-1 rounded border border-emerald-200 bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-600 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">auto</span>
+            </template>
+            <AdminFormInput v-model="form.seoTitle" maxlength="60" placeholder="Auto dari judul" @input="seoTitleAuto = false" />
+            <AdminFormButton
+              variant="ghost"
+              size="sm"
+              class="mt-1 h-auto px-0 text-[10.5px] text-[var(--text-muted)] underline underline-offset-2 hover:bg-transparent"
+              :disabled="!form.title.trim()"
+              @click="regenerateSeoTitle"
+            >
+              Ambil dari judul
             </AdminFormButton>
+          </AdminFormField>
+
+          <AdminFormField
+            label="Meta Description"
+            :maxlength="160"
+            :length="form.seoDescription.length"
+          >
+            <template #label>
+              Meta Description
+              <span v-if="seoDescriptionAuto" class="ml-1 rounded border border-emerald-200 bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-600 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">auto</span>
+            </template>
+            <AdminFormTextarea
+              v-model="form.seoDescription"
+              :rows="3"
+              maxlength="160"
+              placeholder="Auto dari excerpt"
+              @input="seoDescriptionAuto = false"
+            />
+            <AdminFormButton
+              variant="ghost"
+              size="sm"
+              class="mt-1 h-auto px-0 text-[10.5px] text-[var(--text-muted)] underline underline-offset-2 hover:bg-transparent"
+              :disabled="!form.excerpt.trim()"
+              @click="regenerateSeoDescription"
+            >
+              Ambil dari ringkasan
+            </AdminFormButton>
+          </AdminFormField>
+
+          <AdminFormField label="Focus Keyword">
+            <AdminFormInput v-model="form.focusKeyword" placeholder="contoh: festival flobamorata" />
+          </AdminFormField>
+        </AdminFormPanel>
+
+        <!-- Lanjutan -->
+        <AdminFormPanel title="Lanjutan" :summary="templateLabel">
+          <template #icon>
+            <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
           </template>
 
-          <div v-show="galeriOpen" class="space-y-4">
-            <!-- foto yang sudah tersimpan (mode edit) -->
-            <div v-if="persistedGallery.length">
-              <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">Foto tersimpan</p>
-              <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                <div v-for="g in persistedGallery.filter(g => !removedGalleryIds.has(g.id ?? -1))" :key="g.id || g.fileId" class="group relative">
-                  <img :src="`/api/media/${g.fileId}`" :alt="g.name" class="h-24 w-full rounded-lg border border-[var(--border)] object-cover">
-                  <button
-                    type="button"
-                    class="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition group-hover:opacity-100 focus:opacity-100"
-                    aria-label="Hapus foto"
-                    @click="removePersistedGallery(g)"
-                  >
-                    <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                  </button>
-                </div>
+          <AdminFormField label="Template">
+            <AdminFormSelect v-model="form.template">
+              <option value="default">Default</option>
+              <option value="full-width">Full Width</option>
+              <option value="no-sidebar">Tanpa Sidebar</option>
+            </AdminFormSelect>
+          </AdminFormField>
+
+          <AdminFormField
+            label="Lampiran Dokumen (PDF Edaran)"
+            hint="Maks. 5 file, 5MB/file."
+          >
+            <div v-if="persistedAttachments.length" class="mb-2 space-y-2">
+              <div
+                v-for="a in persistedAttachments.filter(a => !removedAttachmentIds.has(a.id ?? -1))"
+                :key="a.id || a.fileId"
+                class="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] dark:border-emerald-500/20 dark:bg-emerald-500/10"
+              >
+                <a :href="`/api/media/${a.fileId}?download=1`" target="_blank" class="truncate text-emerald-700 hover:underline dark:text-emerald-400">{{ a.name }}</a>
+                <AdminFormButton variant="ghost" size="sm" class="h-auto px-0 text-emerald-600 hover:bg-transparent hover:text-red-500 dark:text-emerald-400" @click="removeAttachmentPersisted(a)">Hapus</AdminFormButton>
               </div>
             </div>
 
             <AdminFormUpload
-              v-model="galleryFiles"
-              accept="image/*"
+              v-model="attachments"
+              accept="application/pdf"
               :max-size-mb="5"
               multiple
-              :max-files="12"
-              preview-layout="grid"
-              drop-label="Seret foto ke sini"
-              hint="JPG/PNG maks 5MB, maksimal 12 foto"
+              :max-files="5"
+              drop-label="Upload PDF"
+              hint="Maks. 5 file, 5MB/file"
               :show-existing="false"
-              @error="galleryError = $event"
-              @uploading="setUploaderActive('gallery', $event)"
+              @error="attachmentError = $event"
+              @uploading="setUploaderActive('attachment', $event)"
             />
-            <p v-if="galleryError" :class="errorClass" role="alert">{{ galleryError }}</p>
-            <p v-else-if="galleryFiles.length" class="text-[11.5px] text-emerald-600 dark:text-emerald-400">
-              {{ galleryFiles.length }} foto baru akan disimpan
+            <p v-if="attachmentError" :class="errorClass" role="alert">{{ attachmentError }}</p>
+            <p v-else-if="attachments.length" class="mt-1 text-[11.5px] text-emerald-600 dark:text-emerald-400">
+              {{ attachments.length }} lampiran baru akan disimpan
             </p>
-          </div>
-        </AdminFormSection>
+          </AdminFormField>
 
-        <!-- Action bar -->
-        <AdminFormSection body-class="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div class="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
-            <div class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></div>
-            {{ autosaveText }}
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <AdminFormButton v-if="canDelete" variant="ghost" class="text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10" @click="emit('delete')">
-              Hapus Draft
-            </AdminFormButton>
-            <AdminFormButton variant="secondary" :disabled="loading || uploading" @click="submitWith('draft')">
-              Simpan Draft
-            </AdminFormButton>
-            <AdminFormButton variant="secondary" @click="openPreview">
-              <template #icon>
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </template>
-              Pratinjau
-            </AdminFormButton>
-            <AdminFormButton
-              v-if="!isPenulis"
-              :loading="loading"
-              :disabled="uploading"
-              @click="submitWith('published')"
-            >
-              {{ publishLabel }}
-            </AdminFormButton>
-            <AdminFormButton
-              v-else
-              :loading="loading"
-              :disabled="uploading"
-              variant="warning"
-              @click="submitWith('pending')"
-            >
-              Ajukan Review
-            </AdminFormButton>
-            <span v-if="uploading" class="flex items-center gap-1.5 text-[12px] text-blue-600">
-              <svg class="h-3 w-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
-              </svg>
-              Mengunggah gambar...
-            </span>
-          </div>
-        </AdminFormSection>
+          <AdminFormField label="Sumber Berita">
+            <AdminFormInput v-model="form.source" />
+          </AdminFormField>
 
-        <p v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
-      </div>
+          <AdminFormCheckbox
+            v-model="form.isBreaking"
+            label="Breaking News / Penting"
+            description="Tampilkan badge merah di website publik dan push notif"
+          />
+        </AdminFormPanel>
 
-      <!-- ============ RIGHT COLUMN ============ -->
-      <div class="xl:w-[360px] shrink-0">
-        <div class="sticky top-[80px] space-y-4">
-
-          <!-- Publikasi -->
-          <AdminFormSection>
-            <template #header>
-              <div class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white">
-                <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[rgb(255_255_255_/_0.2)]">
-                  <svg class="h-[14px] w-[14px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                    <path d="M2 12h20" />
-                  </svg>
-                </div>
-                <span class="text-[13px] font-semibold">Publikasi</span>
-                <span class="ml-auto rounded-full bg-[rgb(255_255_255_/_0.2)] px-2 py-0.5 text-[11px]">Wajib isi</span>
-              </div>
-            </template>
-
-            <AdminFormField
-              label="Status"
-              :hint="isPenulis ? `Bidang: ${authorBidang || '-'} — berita Anda diterbitkan oleh admin/editor.` : ''"
-            >
-              <AdminFormSelect v-model="form.status" :disabled="isPenulis">
-                <option value="draft">Draft</option>
-                <option v-if="!isPenulis" value="published">Published</option>
-                <option value="pending">Menunggu review</option>
-              </AdminFormSelect>
-            </AdminFormField>
-
-            <AdminFormField
-              label="Visibilitas"
-              :hint="form.visibility === 'private' ? 'Berita disembunyikan dari daftar publik dan hanya bisa dibaca pengelola.' : ''"
-            >
-              <AdminFormSelect v-model="form.visibility">
-                <option value="public">Public</option>
-                <option value="private">Private</option>
-                <option value="password">Password Protected</option>
-              </AdminFormSelect>
-            </AdminFormField>
-
-            <AdminFormField
-              v-if="form.visibility === 'password'"
-              label="Password"
-              :hint="hasPassword ? 'Password sudah diset.' : 'Pengunjung harus memasukkan password ini untuk membaca berita.'"
-            >
-              <AdminFormInput
-                v-model="form.password"
-                autocomplete="new-password"
-                :placeholder="hasPassword ? 'Kosongkan bila tidak diubah' : 'Password untuk membuka berita'"
-              />
-            </AdminFormField>
-
-            <AdminFormField label="Jadwal Terbit" :hint="scheduleLabel">
-              <AdminFormInput v-model="form.scheduledAt" type="datetime-local" />
-            </AdminFormField>
-
-            <AdminFormField label="Penulis">
-              <div class="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5">
-                <div class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{{ authorInitials }}</div>
-                <span class="flex-1 truncate text-[13px] text-[var(--text)]">{{ authorName }}</span>
-              </div>
-            </AdminFormField>
-
-            <div class="space-y-2 border-t border-[var(--border)] pt-2">
-              <AdminFormCheckbox v-model="form.allowComments" label="Izinkan komentar" />
-              <AdminFormCheckbox v-if="!isPenulis" v-model="form.isHeadline" label="Tampilkan di headline / berita utama" />
-            </div>
-
-            <AdminFormButton
-              v-if="!isPenulis"
-              block
-              :loading="loading"
-              :disabled="uploading"
-              @click="submitWith('published')"
-            >
-              {{ publishLabel }}
-            </AdminFormButton>
-            <AdminFormButton
-              v-else
-              block
-              :loading="loading"
-              :disabled="uploading"
-              variant="warning"
-              @click="submitWith('pending')"
-            >
-              Ajukan Review
-            </AdminFormButton>
-          </AdminFormSection>
-
-          <!-- Gambar Utama / Thumbnail -->
-          <AdminFormSection title="Gambar Utama / Thumbnail">
-            <template #icon>
-              <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                <circle cx="9" cy="9" r="2" />
-                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-              </svg>
-            </template>
-
-            <div v-if="coverPreview" class="relative">
-              <img :src="coverPreview" alt="cover" class="h-40 w-full rounded-lg border border-[var(--border)] object-cover" @error="onCoverImgError">
-              <AdminFormButton variant="danger" size="sm" class="absolute top-2 right-2" @click="removeCover">
-                Hapus
-              </AdminFormButton>
-            </div>
-
-            <AdminFormUpload
-              ref="coverUploader"
-              v-model="coverUploads"
-              accept="image/*"
-              :max-size-mb="2"
-              :show-existing="false"
-              drop-label="Klik atau seret gambar"
-              hint="atau tempel (Ctrl+V) gambar di sini"
-              @uploaded="onCoverUploaded"
-              @error="coverError = $event"
-              @uploading="setUploaderActive('cover', $event)"
-            />
-            <p v-if="coverError" :class="errorClass" role="alert">{{ coverError }}</p>
-
-            <AdminFormCheckbox v-model="form.coverIsSlider" label="Tampilkan di slider homepage" />
-          </AdminFormSection>
-
-          <!-- Kategori Detail -->
-          <AdminFormSection title="Kategori Detail">
-            <template #icon>
-              <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.5a2 2 0 0 1-.8-.4l-.9-1.2A2 2 0 0 0 15 3h-2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
-                <path d="M20 21a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-2.9a2 2 0 0 0-.88-.55l-.42-.85a2 2 0 0 0-.92-.6H13a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2Z" />
-                <path d="M3 5a2 2 0 0 0 2 2h3" />
-                <path d="M3 3v13a2 2 0 0 0 2 2h3" />
-              </svg>
-            </template>
-
-            <div class="space-y-2">
-              <div v-for="(k, i) in kategoris" :key="k.id" class="flex items-center justify-between gap-2 rounded-lg p-2 hover:bg-[var(--surface-2)]">
-                <AdminFormCheckbox v-model="selectedCategories" :value="k.id" :label="k.name">
-                  <template #label>
-                    <span class="flex items-center gap-2.5">
-                      <span class="h-2 w-2 rounded-full" :class="dotColor(i)"></span>
-                      <span class="text-[13px]">{{ k.name }}</span>
-                    </span>
-                  </template>
-                </AdminFormCheckbox>
-                <span class="rounded-full bg-[var(--surface-2)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">{{ categoryCount(k) }}</span>
-              </div>
-            </div>
-
-            <NuxtLink to="/admin/kategori" class="mt-3 inline-flex items-center gap-1 text-[12.5px] text-blue-600 hover:underline">
-              <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M12 5v14" />
-              </svg>
-              Tambah Kategori Baru
-            </NuxtLink>
-          </AdminFormSection>
-
-          <!-- SEO & Preview -->
-          <AdminFormSection>
-            <template #header>
-              <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-4">
-                <h3 class="flex items-center gap-2 text-[14px] font-semibold text-[var(--text)]">
-                  <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                    <path d="M2 12h20" />
-                  </svg>
-                  SEO &amp; Preview
-                </h3>
-                <span
-                  class="rounded-full px-2 py-1 text-[11px] font-semibold"
-                  :class="seoScore >= 70
-                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400'
-                    : 'border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400'"
-                >
-                  {{ seoScore }}/100 {{ seoScore >= 70 ? 'Bagus' : 'Cukup' }}
-                </span>
-              </div>
-            </template>
-
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
-              <div class="line-clamp-1 text-[12px] font-medium text-blue-700 dark:text-blue-400">{{ form.seoTitle || form.title || 'Judul berita akan tampil di sini' }}</div>
-              <div class="mt-0.5 truncate text-[11px] text-emerald-700 dark:text-emerald-400">https://disdikbud.nttprov.go.id/berita/{{ slugPreview }}</div>
-              <div class="mt-1 line-clamp-2 text-[11px] text-[var(--text-secondary)]">{{ form.seoDescription || form.excerpt || 'Deskripsi meta akan tampil di sini.' }}</div>
-            </div>
-
-            <AdminFormField
-              label="SEO Title"
-              :maxlength="60"
-              :length="form.seoTitle.length"
-            >
-              <template #label>
-                SEO Title
-                <span v-if="seoTitleAuto" class="ml-1 rounded border border-emerald-200 bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-600 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">auto</span>
-              </template>
-              <AdminFormInput v-model="form.seoTitle" maxlength="60" placeholder="Auto dari judul" @input="seoTitleAuto = false" />
-              <AdminFormButton
-                variant="ghost"
-                size="sm"
-                class="mt-1 h-auto px-0 text-[10.5px] text-[var(--text-muted)] underline underline-offset-2 hover:bg-transparent"
-                :disabled="!form.title.trim()"
-                @click="regenerateSeoTitle"
-              >
-                Ambil dari judul
-              </AdminFormButton>
-            </AdminFormField>
-
-            <AdminFormField
-              label="Meta Description"
-              :maxlength="160"
-              :length="form.seoDescription.length"
-            >
-              <template #label>
-                Meta Description
-                <span v-if="seoDescriptionAuto" class="ml-1 rounded border border-emerald-200 bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-emerald-600 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">auto</span>
-              </template>
-              <AdminFormTextarea
-                v-model="form.seoDescription"
-                :rows="3"
-                maxlength="160"
-                placeholder="Auto dari excerpt"
-                @input="seoDescriptionAuto = false"
-              />
-              <AdminFormButton
-                variant="ghost"
-                size="sm"
-                class="mt-1 h-auto px-0 text-[10.5px] text-[var(--text-muted)] underline underline-offset-2 hover:bg-transparent"
-                :disabled="!form.excerpt.trim()"
-                @click="regenerateSeoDescription"
-              >
-                Ambil dari ringkasan
-              </AdminFormButton>
-            </AdminFormField>
-
-            <AdminFormField label="Focus Keyword">
-              <AdminFormInput v-model="form.focusKeyword" placeholder="contoh: festival flobamorata" />
-            </AdminFormField>
-          </AdminFormSection>
-
-          <!-- Pengaturan Lanjutan -->
-          <AdminFormSection title="Pengaturan Lanjutan">
-            <template #icon>
-              <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </template>
-
-            <AdminFormField label="Template">
-              <AdminFormSelect v-model="form.template">
-                <option value="default">Default</option>
-                <option value="full-width">Full Width</option>
-                <option value="no-sidebar">Tanpa Sidebar</option>
-              </AdminFormSelect>
-            </AdminFormField>
-
-            <AdminFormField
-              label="Lampiran Dokumen (PDF Edaran)"
-              hint="Maks. 5 file, 5MB/file."
-            >
-              <div v-if="persistedAttachments.length" class="mb-2 space-y-2">
-                <div
-                  v-for="a in persistedAttachments.filter(a => !removedAttachmentIds.has(a.id ?? -1))"
-                  :key="a.id || a.fileId"
-                  class="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] dark:border-emerald-500/20 dark:bg-emerald-500/10"
-                >
-                  <a :href="`/api/media/${a.fileId}?download=1`" target="_blank" class="truncate text-emerald-700 hover:underline dark:text-emerald-400">{{ a.name }}</a>
-                  <AdminFormButton variant="ghost" size="sm" class="h-auto px-0 text-emerald-600 hover:bg-transparent hover:text-red-500" @click="removeAttachmentPersisted(a)">Hapus</AdminFormButton>
-                </div>
-              </div>
-
-              <AdminFormUpload
-                v-model="attachments"
-                accept="application/pdf"
-                :max-size-mb="5"
-                multiple
-                :max-files="5"
-                drop-label="Upload PDF"
-                hint="Maks. 5 file, 5MB/file"
-                :show-existing="false"
-                @error="attachmentError = $event"
-                @uploading="setUploaderActive('attachment', $event)"
-              />
-              <p v-if="attachmentError" :class="errorClass" role="alert">{{ attachmentError }}</p>
-              <p v-else-if="attachments.length" class="mt-1 text-[11.5px] text-emerald-600 dark:text-emerald-400">
-                {{ attachments.length }} lampiran baru akan disimpan
-              </p>
-            </AdminFormField>
-
-            <AdminFormField label="Sumber Berita">
-              <AdminFormInput v-model="form.source" />
-            </AdminFormField>
-
-            <AdminFormCheckbox
-              v-model="form.isBreaking"
-              label="Breaking News / Penting"
-              description="Tampilkan badge merah di website publik dan push notif"
-            />
-          </AdminFormSection>
-
-          <!-- Tips -->
-          <AdminFormSection
-            title="Tips Menulis Berita Pemerintah"
-            body-class="px-5 py-4"
-            class="bg-[var(--surface-2)]"
-          >
-            <template #icon>
-              <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18h6" />
-                <path d="M10 22h4" />
-                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
-              </svg>
-            </template>
-            <ul class="space-y-1.5 text-[12.5px] text-[var(--text-secondary)]">
-              <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Gunakan judul aktif &amp; jelas — hindari jargon birokrasi</li>
-              <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Lead 1 paragraf harus menjawab 5W+1H</li>
-              <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Sertakan data &amp; kutipan pejabat terkait</li>
-              <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Gambar harus berizin &amp; beresolusi tinggi</li>
-            </ul>
-          </AdminFormSection>
-        </div>
-      </div>
-    </div>
-
-    <!-- Preview modal -->
-    <div v-if="previewOpen" class="fixed inset-0 z-[95] flex items-center justify-center p-4">
-      <div class="absolute inset-0 bg-black/60" @click="previewOpen = false"></div>
-      <div class="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
-        <div class="sticky top-0 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-6 py-3">
-          <h3 class="text-[15px] font-semibold text-[var(--text)]">Pratinjau Berita</h3>
-          <button type="button" class="text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Tutup" @click="previewOpen = false">
-            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
+        <!-- Tips -->
+        <AdminFormPanel title="Tips Menulis" summary="Panduan singkat">
+          <template #icon>
+            <svg class="h-[14px] w-[14px] text-[var(--text-muted)]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
             </svg>
-          </button>
-        </div>
-        <div class="p-6">
-          <img v-if="coverPreview" :src="coverPreview" alt="cover" class="mb-5 h-56 w-full rounded-xl object-cover">
-          <h1 class="text-[26px] font-bold leading-tight tracking-tight text-[var(--text)]">{{ form.title || 'Judul berita belum diisi' }}</h1>
-          <p v-if="form.excerpt" class="mt-3 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{{ form.excerpt }}</p>
-          <div class="mt-4 border-b border-[var(--border)] pb-4 text-[12.5px] text-[var(--text-muted)]">
-            {{ authorName }} · {{ todayLabel }}
-            <span v-if="tags.length" class="ml-2">
-              <span v-for="t in tags" :key="t" class="mr-1">#{{ t }}</span>
-            </span>
-          </div>
-          <div class="prose-preview mt-5 text-[var(--text)]" v-html="form.content || '<p>Konten belum diisi.</p>'"></div>
-        </div>
-      </div>
+          </template>
+          <ul class="space-y-1.5 text-[12.5px] text-[var(--text-secondary)]">
+            <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Gunakan judul aktif &amp; jelas — hindari jargon birokrasi</li>
+            <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Lead 1 paragraf harus menjawab 5W+1H</li>
+            <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Sertakan data &amp; kutipan pejabat terkait</li>
+            <li class="flex gap-2"><span class="text-emerald-600 dark:text-emerald-400">•</span> Gambar harus berizin &amp; beresolusi tinggi</li>
+          </ul>
+        </AdminFormPanel>
+      </aside>
     </div>
+
+    <!-- Preview modal: shell `AdminModal` menangani fokus, Escape, dan scroll lock -->
+    <AdminModal
+      ref="previewModal"
+      :title="previewOpen ? 'Pratinjau Berita' : ''"
+      size="xl"
+      body-class="space-y-0"
+      @close="previewOpen = false"
+    >
+      <template v-if="previewOpen">
+        <img v-if="coverPreview" :src="coverPreview" alt="cover" class="mb-5 h-56 w-full rounded-xl object-cover">
+        <h1 class="text-[26px] font-bold leading-tight tracking-tight text-[var(--text)]">{{ form.title || 'Judul berita belum diisi' }}</h1>
+        <p v-if="form.excerpt" class="mt-3 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">{{ form.excerpt }}</p>
+        <div class="mt-4 border-b border-[var(--border)] pb-4 text-[12.5px] text-[var(--text-muted)]">
+          {{ authorName }} · {{ todayLabel }}
+          <span v-if="tags.length" class="ml-2">
+            <span v-for="t in tags" :key="t" class="mr-1">#{{ t }}</span>
+          </span>
+        </div>
+        <div class="prose-preview mt-5 text-[var(--text)]" v-html="form.content || '<p>Konten belum diisi.</p>'"></div>
+      </template>
+    </AdminModal>
   </div>
 </template>
 
@@ -568,21 +501,19 @@ import type { OptionCard, UploadedFile } from '~/utils/form-styles'
 
 const props = withDefaults(defineProps<{
   initial?: any
-  loading?: boolean
   error?: string
-  publishLabel?: string
   canDelete?: boolean
 }>(), {
   initial: () => ({}),
-  loading: false,
   error: '',
-  publishLabel: 'Terbitkan Sekarang',
   canDelete: false,
 })
 
 const emit = defineEmits<{
   (e: 'submit', payload: any): void
   (e: 'delete'): void
+  /** Status publikasi terkini, dipancarkan setiap dropdown Status berubah. */
+  (e: 'update:status', status: string): void
 }>()
 
 // Editor teks kaya bersama (tiket 07). Konfigurasi CKEditor dan adaptor unggah
@@ -624,7 +555,6 @@ function onEditorUploading(active: boolean) {
 // ter-expose (defineExpose) — mencegah race ref pada async setup.
 const { data: kategoriData } = useFetch('/api/kategori')
 const { data: meData } = useFetch('/api/auth/me')
-const { data: beritaData } = useFetch<any[]>('/api/berita?status=all&limit=500')
 const kategoris = computed(() => (kategoriData.value as any[]) || [])
 const authorName = computed(() => (meData.value as any)?.user?.name || 'Admin')
 const isPenulis = computed(() => (meData.value as any)?.user?.role === 'penulis')
@@ -652,9 +582,9 @@ const persistedGallery = ref<{ id?: number; fileId: string; name: string; size?:
 const removedGalleryIds = ref<Set<number>>(new Set())
 const galleryError = ref('')
 const galeriOpen = ref(false)
+const extraCategoriesOpen = ref(false)
 const previewOpen = ref(false)
 const hasPassword = ref(false)
-const lastSaved = ref<Date | null>(null)
 const excerptAuto = ref(false)
 const seoTitleAuto = ref(false)
 const seoDescriptionAuto = ref(false)
@@ -662,7 +592,7 @@ const seoDescriptionAuto = ref(false)
 const categoryOptions = computed<OptionCard[]>(() => kategoris.value.map(k => ({
   value: k.id,
   title: k.name,
-  description: categoryDesc(k),
+  description: `${categoryCount(k)} berita · ${categoryDesc(k)}`,
   icon: categoryIcon(k),
 })))
 
@@ -671,6 +601,79 @@ const galleryCount = computed(() => persistedGallery.value.filter((g) => !remove
 const wordCount = computed(() => (form.content.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length))
 const readTime = computed(() => Math.max(1, Math.ceil(wordCount.value / 200)))
 
+/**
+ * Autosave lokal. Sebelumnya label "Draft tersimpan otomatis" tidak pernah
+ * disertai penyimpanan apa pun; composable ini menyimpan snapshot ke
+ * `localStorage` dan menawarkan pemulihan saat form dibuka kembali.
+ */
+const draft = useDraftAutosave({
+  key: () => (props.initial?.id ? String(props.initial.id) : 'new'),
+  snapshot: () => ({
+    title: form.title,
+    excerpt: form.excerpt,
+    content: form.content,
+    status: form.status,
+    visibility: form.visibility,
+    template: form.template,
+    source: form.source,
+    isBreaking: form.isBreaking,
+    allowComments: form.allowComments,
+    isHeadline: form.isHeadline,
+    coverIsSlider: form.coverIsSlider,
+    scheduledAt: form.scheduledAt,
+    seoTitle: form.seoTitle,
+    seoDescription: form.seoDescription,
+    focusKeyword: form.focusKeyword,
+    coverImageId: form.coverImageId,
+    categoryId: primaryCategoryId.value,
+    categoryIds: selectedCategories.value,
+    tags: tags.value,
+  }),
+  onRestore: (data) => {
+    Object.assign(form, {
+      title: data.title ?? '',
+      excerpt: data.excerpt ?? '',
+      content: data.content ?? '',
+      status: data.status ?? 'draft',
+      visibility: data.visibility ?? 'public',
+      template: data.template ?? 'default',
+      source: data.source ?? 'Humas Disdikbud NTT',
+      isBreaking: !!data.isBreaking,
+      allowComments: data.allowComments !== false,
+      isHeadline: !!data.isHeadline,
+      coverIsSlider: !!data.coverIsSlider,
+      scheduledAt: data.scheduledAt ?? '',
+      seoTitle: data.seoTitle ?? '',
+      seoDescription: data.seoDescription ?? '',
+      focusKeyword: data.focusKeyword ?? '',
+      coverImageId: data.coverImageId ?? null,
+    })
+    primaryCategoryId.value = data.categoryId ?? null
+    selectedCategories.value = Array.isArray(data.categoryIds) ? [...data.categoryIds] : []
+    tags.value = Array.isArray(data.tags) ? [...data.tags] : []
+    if (data.coverImageId) coverPreview.value = `/api/media/${data.coverImageId}`
+  },
+})
+
+const draftTime = computed(() => {
+  const at = draft.draftSavedAt.value
+  return at ? at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''
+})
+
+/** Status indikator simpan yang ditampilkan di sticky bar halaman. */
+const saveState = computed<{ label: string, tone: 'idle' | 'pending' | 'saved' }>(() => {
+  if (draft.saving.value) return { label: 'Menyimpan…', tone: 'pending' }
+  if (draft.isDirty.value) return { label: 'Belum disimpan', tone: 'idle' }
+  const at = draft.savedAt.value
+  if (at) {
+    return {
+      label: `Tersimpan lokal pukul ${at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`,
+      tone: 'saved',
+    }
+  }
+  return { label: 'Belum disimpan', tone: 'idle' }
+})
+
 const todayLabel = computed(() => new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }))
 const scheduleLabel = computed(() => {
   if (!form.scheduledAt) return 'Terbit: Segera'
@@ -678,11 +681,6 @@ const scheduleLabel = computed(() => {
   if (isNaN(d.getTime())) return 'Terbit: Segera'
   return 'Terbit: ' + d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 })
-const autosaveText = computed(() => {
-  if (!lastSaved.value) return 'Draft tersimpan otomatis'
-  return `Draft disimpan otomatis pukul ${lastSaved.value.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
-})
-
 const seoScore = computed(() => {
   let score = 0
   const title = (form.seoTitle || form.title).trim()
@@ -693,11 +691,26 @@ const seoScore = computed(() => {
   return score
 })
 
-const publishLabel = computed(() => {
-  if (props.initial?.id && props.initial?.status === 'published') {
-    return 'Update'
-  }
-  return 'Terbitkan Sekarang'
+/**
+ * Ringkasan nilai untuk panel tertutup (meta box WordPress). Dengan begitu
+ * informasi penting tetap terbaca tanpa membuka panel.
+ */
+const publishSummary = computed(() => {
+  const status = form.status === 'published' ? 'Published' : form.status === 'pending' ? 'Menunggu review' : 'Draft'
+  const visibility = form.visibility === 'public' ? 'Public' : form.visibility === 'private' ? 'Private' : 'Password'
+  return `${status} · ${visibility}`
+})
+const categorySummary = computed(() => {
+  const primary = kategoris.value.find((k: any) => k.id === primaryCategoryId.value)
+  const extra = selectedCategories.value.length
+  if (!primary) return extra ? `${extra} kategori tambahan` : 'Belum dipilih'
+  return extra ? `${primary.name} +${extra}` : primary.name
+})
+const tagSummary = computed(() => (tags.value.length ? `${tags.value.length} tag` : 'Belum ada tag'))
+const templateLabel = computed(() => {
+  if (form.template === 'full-width') return 'Full Width'
+  if (form.template === 'no-sidebar') return 'Tanpa Sidebar'
+  return 'Default'
 })
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -725,13 +738,18 @@ function categoryDesc(k: any) {
   for (const [k2, v] of Object.entries(CATEGORY_DESCS)) if (key.includes(k2)) return v
   return k?.name || 'Kategori berita'
 }
-const DOT_COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-red-500', 'bg-violet-500', 'bg-green-500', 'bg-gray-500', 'bg-yellow-500', 'bg-cyan-500']
+const DOT_COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-red-500', 'bg-violet-500', 'bg-green-500', 'bg-[var(--text-muted)]', 'bg-yellow-500', 'bg-cyan-500']
 function dotColor(i: number) {
   return DOT_COLORS[i % DOT_COLORS.length]
 }
+/**
+ * Jumlah berita per kategori. `/api/kategori` sudah menghitungnya lewat
+ * subquery `COUNT(*)`, jadi tidak perlu lagi fetch 500 baris berita hanya
+ * untuk menghitung di klien.
+ */
 function categoryCount(k: any) {
-  const list = (beritaData.value as any[]) || []
-  return list.filter(b => b.categoryId === k.id).length
+  const n = Number(k?.count ?? 0)
+  return Number.isFinite(n) ? n : 0
 }
 
 // hydrate from initial data (edit mode)
@@ -773,7 +791,9 @@ watch(() => props.initial, (init: any) => {
   })) : []
   removedAttachmentIds.value = new Set()
   removedGalleryIds.value = new Set()
-  lastSaved.value = new Date()
+  // Hidrasi server bukan "ketikan pengguna": jadikan kondisi ini baseline agar
+  // membuka halaman edit tidak langsung menulis draft lokal palsu.
+  draft.markClean()
 }, { immediate: true })
 
 function toLocalInput(value: string) {
@@ -987,13 +1007,23 @@ function buildPayload() {
 
 function submitWith(status: string) {
   form.status = status
-  lastSaved.value = new Date()
   emit('submit', buildPayload())
 }
 
+const previewModal = ref<{ open: () => void } | null>(null)
+
 function openPreview() {
   previewOpen.value = true
+  previewModal.value?.open()
 }
+
+/** Dipanggil halaman setelah server menyimpan; draft lokal tidak diperlukan lagi. */
+function clearDraft() {
+  draft.clear()
+}
+
+// Badge status di sticky bar halaman harus mengikuti dropdown, bukan respons server.
+watch(() => form.status, (status) => emit('update:status', status))
 
 onMounted(() => {
   document.addEventListener('paste', onDocumentPaste)
@@ -1005,7 +1035,7 @@ onUnmounted(() => {
   revokeCoverObjectUrl()
 })
 
-defineExpose({ submitWith, openPreview, uploading, wordCount, readTime })
+defineExpose({ submitWith, openPreview, clearDraft, uploading, wordCount, readTime, saveState })
 </script>
 
 <style scoped>

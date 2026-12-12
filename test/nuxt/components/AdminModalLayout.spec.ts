@@ -3,6 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { h, nextTick } from 'vue'
 import AdminModal from '~/components/admin/Modal.vue'
 import AdminFormSection from '~/components/admin/form/Section.vue'
+import AdminFormPanel from '~/components/admin/form/Panel.vue'
 import AdminFormGrid from '~/components/admin/form/Grid.vue'
 import AdminFormActions from '~/components/admin/form/Actions.vue'
 
@@ -98,6 +99,31 @@ describe('AdminFormSection', () => {
 
     expect(wrapper.text()).toContain('80/100')
   })
+
+  it('is always open and non-interactive by default', async () => {
+    const wrapper = await mountSuspended(AdminFormSection, {
+      props: { title: 'Publikasi' },
+      slots: { default: () => '<p>Isi section</p>' },
+    })
+
+    expect(wrapper.find('button[aria-expanded]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Isi section')
+  })
+
+  it('collapses its body when collapsible and defaultOpen is false', async () => {
+    const wrapper = await mountSuspended(AdminFormSection, {
+      props: { title: 'Tips', collapsible: true, defaultOpen: false },
+      slots: { default: () => '<p>Isi tips</p>' },
+    })
+
+    const toggle = wrapper.get('button[aria-expanded]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect((wrapper.get('[id]').element as HTMLElement).style.display).toBe('none')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect((wrapper.get('[id]').element as HTMLElement).style.display).not.toBe('none')
+  })
 })
 
 describe('AdminFormGrid', () => {
@@ -110,6 +136,54 @@ describe('AdminFormGrid', () => {
     expect(wrapper.text()).toContain('a')
     expect(wrapper.text()).toContain('c')
     expect(wrapper.html()).toContain('md:grid-cols-3')
+  })
+})
+
+describe('AdminFormPanel', () => {
+  it('is collapsed by default and shows the summary instead of the body', async () => {
+    const wrapper = await mountSuspended(AdminFormPanel, {
+      props: { title: 'SEO', summary: '50/100 Cukup' },
+      slots: { default: () => '<p>Isi panel</p>' },
+    })
+
+    const toggle = wrapper.get('button[aria-expanded]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.text()).toContain('50/100 Cukup')
+    expect((wrapper.get('[id]').element as HTMLElement).style.display).toBe('none')
+  })
+
+  it('opens on click and hides the summary while open', async () => {
+    const wrapper = await mountSuspended(AdminFormPanel, {
+      props: { title: 'SEO', summary: '50/100 Cukup' },
+      slots: { default: () => '<p>Isi panel</p>' },
+    })
+
+    await wrapper.get('button[aria-expanded]').trigger('click')
+
+    expect(wrapper.get('button[aria-expanded]').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.text()).toContain('Isi panel')
+    expect(wrapper.text()).not.toContain('50/100 Cukup')
+  })
+
+  it('respects defaultOpen', async () => {
+    const wrapper = await mountSuspended(AdminFormPanel, {
+      props: { title: 'Publikasi', defaultOpen: true },
+      slots: { default: () => '<p>Isi publikasi</p>' },
+    })
+
+    expect(wrapper.get('button[aria-expanded]').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.text()).toContain('Isi publikasi')
+  })
+
+  it('renders flat without card chrome', async () => {
+    const wrapper = await mountSuspended(AdminFormPanel, {
+      props: { title: 'Tag' },
+    })
+
+    const html = wrapper.html()
+    expect(html).not.toMatch(/\brounded-xl\b/)
+    expect(html).not.toMatch(/\bshadow-sm\b/)
+    expect(html).toContain('border-b')
   })
 })
 

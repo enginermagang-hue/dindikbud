@@ -43,7 +43,7 @@ Yang dipertahankan persis:
 
 1. **Autosave ringkasan/SEO.** `runAutoFill()` + debounce 1200 ms + badge `excerptAuto`/`seoTitleAuto`/`seoDescriptionAuto` tetap sama; edit manual tetap melepas badge sehingga tidak pernah ditimpa.
 2. **Skor SEO.** Rumus 25+25+25+25 (judul ≤60, cover, kategori utama, excerpt) tidak berubah.
-3. **Label tombol terbit per peran.** `publishLabel` dari `props.initial.status`; penulis melihat "Ajukan Review" (varian `warning`), admin melihat label terbit. Dua tombol (bar bawah + sidebar) tetap ada.
+3. **Label tombol terbit per peran.** ~~`publishLabel` dari `props.initial.status`; penulis melihat "Ajukan Review" (varian `warning`), admin melihat label terbit. Dua tombol (bar bawah + sidebar) tetap ada.~~ **Digantikan oleh redesign struktural di bawah**: label per peran kini dihitung di shell, dan hanya ada satu set tombol.
 4. **Payload.** `buildPayload()` masih mengirim `...form`, `tags` sebagai string koma, `categoryIds`, `attachments[]`, `gallery[]`, dan `scheduledAt` sebagai ISO atau `null`.
 5. **Tempel gambar (Ctrl+V).** `onDocumentPaste` tetap memakai jalur unggah manual ke `/api/upload` (bukan Preline), dengan pratinjau objek-URL instan.
 6. **Kontrak ke halaman.** `defineExpose({ submitWith, openPreview, uploading, wordCount, readTime })` — `app/pages/admin/berita/baru.vue` dan `[id]/edit.vue` tetap memanggil `formRef.submitWith(...)`/`openPreview()`/`uploading`.
@@ -69,3 +69,105 @@ Pemilih ikon tetap tombol kustom (bukan `AdminFormOptionCards`) karena isinya ko
 - Pemeriksaan statis: `Select-String 'bg-white|slate-'` di `BeritaForm.vue` dan `LayananForm.vue` → nol hasil.
 - Pemeriksaan statis: `data-hs-file-upload` hanya tersisa di `app/components/admin/form/Upload.vue`.
 - Test baru mengunci: bentuk payload (berita & layanan), hidrasi mode edit termasuk lampiran/galeri, skor SEO, kontrak tombol per peran, tombol hapus draf, urutan langkah prosedur, slug otomatis, pratinjau, dan tidak adanya `bg-white`/`slate-*` pada HTML ter-render.
+
+### Tindak lanjut: sisa mode gelap di halaman tambah/edit berita (dan layanan)
+
+Tiket 08 hanya memigrasikan **isi form** (`BeritaForm.vue`, `LayananForm.vue`). Shell halaman pembungkusnya masih memakai warna mode terang, sehingga saat mode gelap aktif bagian atas halaman tetap putih. Yang diperbaiki:
+
+| Berkas | Masalah | Perbaikan |
+|---|---|---|
+| `pages/admin/berita/baru.vue` | bilah aksi `bg-white` + `border-slate-200/80`, breadcrumb `text-slate-*`, tombol `bg-white`, toast `bg-emerald-50` tanpa varian gelap | token tema (`--surface`/`--border`/`--text`), `AdminFormButton`, `AdminStatusBadge`, toast `dark:` |
+| `pages/admin/berita/[id]/edit.vue` | sama, plus pill status memakai kelas terang | sama |
+| `pages/admin/layanan/baru.vue` | sama | sama |
+| `pages/admin/layanan/[id]/edit.vue` | sama | sama |
+| `form/RichText.vue` | panel CKEditor (dropdown toolbar, balloon tautan/gambar, tabel, source-editing) tetap putih | override `--ck-color-*` pada `.dark` |
+| `form/Tags.vue` | chip `bg-slate-900` (hardcoded, bukan token) | `bg-blue-600` |
+| `BeritaForm.vue` | aksen `text-blue-600`/`text-red-600`/`text-emerald-600` tanpa varian gelap | tambah `dark:text-*-400` |
+
+Dua catatan teknis:
+
+1. **Sticky bar pindah ke `top-[64px]`, `z-20`.** Sebelumnya `top-0 z-30`, jadi bilah aksi menutupi `AdminTopbar` (yang juga `sticky top-0 z-30`) saat menggulir.
+2. **Breadcrumb tidak diduplikasi.** `AdminTopbar` sudah merender `AdminBreadcrumb`; shell kini hanya menampilkan judul halaman + `AdminStatusBadge`.
+3. **CSS CKEditor harus global, bukan `scoped`.** CKEditor merender panel melayang ke `document.body` (`.ck-body-wrapper`), di luar subtree komponen, sehingga `.dark .ck-editor-host :deep(...)` tidak mencapainya. Aman global karena `AdminFormRichText` satu-satunya pemakai CKEditor (dikunci test).
+
+Penjaga regresi baru di `test/unit/admin-form-components.spec.ts`: keempat halaman shell masuk `MIGRATED_PAGES` (tidak boleh ada kontrol mentah) dan daftar `FORM_SHELL_PAGES` (nol `bg-white`/`slate-*`/`bg-gray-*`, wajib `var(--surface)`/`var(--border)`, wajib `AdminFormButton`, tidak boleh `<button ... submitWith`).
+
+Verifikasi: `npm test` → 15 files, 226 tests passed.
+
+### Redesign struktural halaman tambah/edit berita
+
+Setelah mode gelap beres, halaman masih punya masalah struktural (bukan visual). Yang diperbaiki:
+
+| Masalah | Perbaikan |
+|---|---|
+| Tiga set tombol simpan (sticky bar halaman, footer form, tombol blok di kartu Publikasi) dengan label berbeda (`Terbitkan` vs `Terbitkan Sekarang`) | Hapus footer action bar + tombol blok; satu sumber aksi di sticky bar shell. Prop `publishLabel` dihapus. |
+| Badge status di sticky bar tidak mengikuti dropdown Status (hanya berubah setelah respons server) | `BeritaForm` meng-emit `update:status`; shell menyimpan `statusLabel` dari event itu. |
+| Indikator "Draft tersimpan otomatis" palsu — `lastSaved` hanya di-set di `submitWith`, tidak ada penyimpanan | `app/composables/useDraftAutosave.ts`: debounce 1.5s ke `localStorage` per id, banner Pulihkan/Buang saat mount, `beforeunload`, baseline `markClean()` agar hidrasi server tidak dianggap ketikan. Label jadi "Belum disimpan"/"Menyimpan…"/"Tersimpan lokal pukul HH:MM". |
+| Preview modal buatan tangan: tanpa focus trap/Escape/scroll lock | Ganti ke `AdminModal` (`size="xl"`). |
+| Kolom kanan `sticky top-[80px]` tertutup topbar 64px + action bar 64px | `top-[136px]`. |
+| Permalink `Edit`/`Salin` tanpa handler (dan `Edit` mustahil: server selalu `slugify(body.title)`) | Keduanya dihapus. |
+| Counter `x/150` tidak di-enforce | `maxlength="150"` pada textarea judul. |
+| Label destruktif "Hapus Draft" muncul untuk berita published | "Hapus Berita", dipindah ke kartu Publikasi. |
+| Header Publikasi bergradien hardcoded menyimpang dari `AdminFormSection` | Header standar + ikon + `AdminStatusBadge` status live. |
+| `DOT_COLORS` memakai `bg-gray-500` | token `bg-[var(--text-muted)]`. |
+| `statusDotClass.neutral` memakai `bg-slate-400` (melanggar aturan token saat dirender di badge form) | `bg-[var(--text-muted)]`. |
+| Toast disalin 3x dengan `setTimeout` tak dibersihkan | `app/components/admin/Toast.vue` (`v-model:open`, tone, auto-hide dengan cleanup). |
+
+Kontrak payload **tidak berubah**: `buildPayload()` utuh, dua tes bentuk payload tetap hijau.
+
+Penjaga regresi baru:
+
+- `test/unit/admin-form-components.spec.ts` — `BeritaForm` tidak boleh punya tombol aksi simpan sendiri dan wajib memancarkan `update:status`.
+- `test/nuxt/components/DraftAutosave.spec.ts` — simpan debounce, pemulihan, tidak menimpa draft yang belum diputuskan, `clear`, `discard`.
+- `test/nuxt/components/AdminContentForms.spec.ts` — emit `update:status`, label "Hapus Berita", hidrasi server tidak menulis draft lokal.
+
+Verifikasi: `npm test` → 16 files, 254 tests passed.
+
+### Rebalance kolom kanan form berita
+
+Masalah: seluruh kolom kanan dibungkus satu container `sticky`, tingginya ~1960px sementara area tersedia ~764px (viewport 900px). Bagian bawah rail tidak pernah bisa dijangkau — bukan sekadar tidak rapi.
+
+| Masalah | Perbaikan |
+|---|---|
+| Rail kanan ~1960px, `sticky` memotong isi | SEO & Preview + Pengaturan Lanjutan keluar dari grid → baris full-width di bawah (`lg:grid-cols-2`). Rail kini hanya Publikasi + Gambar Utama + Tips ≈ 700px. |
+| "Kategori Utama" (radio, `categoryId`) dan "Kategori Detail" (checkbox, `categoryIds`) mengatur hal yang sama | Dilebur ke satu kartu "Kategori Utama"; checkbox pindah ke disclosure ringan "Kategori Tambahan" (`aria-expanded`, default tertutup). Dua field payload tetap terpisah. |
+| `categoryCount()` menghitung dari `useFetch('/api/berita?status=all&limit=500')` | `/api/kategori` sudah mengembalikan `count` (subquery `COUNT(*)`); fetch 500 baris dihapus. Jumlah tampil di `description` option card dan badge checkbox. |
+| Kartu "Tips Menulis" ~190px statis | `AdminFormSection` kini punya prop `collapsible`/`defaultOpen`; Tips jadi disclosure tertutup (~56px). |
+| Publikasi tinggi karena field menumpuk satu kolom | Status + Visibilitas sejajar (`AdminFormGrid columns=2`), checkbox komentar/headline satu baris. |
+| Header "SEO & Preview" ditulis manual hanya untuk badge skor | `title` + `#actions` milik `AdminFormSection`. |
+
+Grid halaman diubah dari `flex` + `xl:w-[70%]`/`xl:w-[360px]` menjadi `grid xl:grid-cols-[minmax(0,1fr)_360px]`, sehingga rail tidak lagi memaksa lebar sendiri.
+
+Penjaga regresi baru:
+
+- `test/nuxt/components/AdminModalLayout.spec.ts` — `AdminFormSection` default non-interaktif; mode `collapsible` tertutup saat `defaultOpen: false` dan `aria-expanded` berubah saat diklik.
+- `test/nuxt/components/AdminContentForms.spec.ts` — teks `SEO & Preview`/`Pengaturan Lanjutan` tidak berada di rail `xl:sticky`.
+- `test/unit/admin-form-components.spec.ts` — `BeritaForm` tidak lagi memanggil fetch 500 baris dan memakai `Number(k?.count ?? 0)`; posisi blok metadata setelah rail.
+
+Verifikasi: `npm test` → 16 files, 259 tests passed.
+
+### Layout ala WordPress (Gutenberg) untuk form berita
+
+Setelah rebalance, halaman masih terasa seperti kumpulan kartu, bukan editor. Tata letak diganti ke pola Gutenberg: kanvas datar + sidebar meta box.
+
+| Sebelum | Sesudah |
+|---|---|
+| Judul & editor di dalam kartu `AdminFormSection` membulat | Kanvas datar: judul `textarea` 32px + baris permalink dengan `border-b`, editor `AdminFormRichText :framed="false"` menyatu dengan kanvas. Kolom tulis dibatasi `max-w-[860px]`. |
+| Rail 360px berisi 3 kartu, harus dijaga < 700px | `aside` 320px: `xl:sticky xl:top-[136px] xl:max-h-[calc(100vh-152px)] xl:overflow-y-auto xl:overscroll-contain` — tinggi terbatas, scroll sendiri, batasan tinggi rail hilang. |
+| SEO & Lanjutan full-width di bawah grid | Semua metadata jadi panel di sidebar. Tidak ada baris di bawah grid. |
+| Panel selalu terbuka | `AdminFormPanel` baru: datar (`border-b`, tanpa radius/bayangan), selalu collapsible, `defaultOpen` default `false`, dan `summary` tampil saat tertutup. Hanya Publikasi terbuka. |
+| Section bernama `Kategori Utama`, `Ringkasan / Excerpt`, `SEO & Preview`, `Pengaturan Lanjutan` | `Publikasi`, `Kategori`, `Tag`, `Gambar Utama`, `Ringkasan`, `Galeri Foto`, `SEO`, `Lanjutan`, `Tips Menulis`. |
+
+`AdminFormPanel` sengaja komponen terpisah dari `AdminFormSection` agar 3 pemakai lain (`LayananForm`, `PengumumanModal`, `SliderModal`) tidak berubah perilaku. `AdminFormRichText` mendapat prop aditif `framed` (default `true`).
+
+Yang **tidak** berubah: `buildPayload()`, autosave, kontrak `defineExpose`, dan aturan satu aksi — panel Publikasi tidak memuat tombol simpan.
+
+Penjaga regresi baru:
+
+- `test/nuxt/components/AdminModalLayout.spec.ts` — 4 tes `AdminFormPanel`: tertutup default + summary tampil, terbuka saat diklik + summary hilang, `defaultOpen`, dan tidak memakai chrome kartu (`rounded-xl`/`shadow-sm`).
+- `test/nuxt/components/AdminContentForms.spec.ts` — 9 panel dengan urutan judul yang dikunci, semua di dalam `aside` ber-scroll, hanya Publikasi terbuka, summary panel tertutup terbaca.
+- `test/unit/admin-form-components.spec.ts` — `BeritaForm` tidak lagi memakai `<AdminFormSection`, memakai `id="berita-judul"` + `:framed="false"`, dan semua panel berada setelah `<aside>`.
+
+Verifikasi: `npm test` → 16 files, 265 tests passed.
+
+Utang yang sengaja dibiarkan: tabel pivot `berita_kategori` (`categoryIds`) ditulis tapi tidak pernah dibaca query mana pun selain form edit — kandidat migrasi data terpisah; slug tidak bisa diedit (perubahan API); `v-html` preview tanpa sanitizer (konsisten dengan `berita/[slug].vue`).
