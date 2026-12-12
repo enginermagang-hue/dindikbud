@@ -28,7 +28,7 @@ export const statusDotClass: Record<StatusTone, string> = {
   info: 'bg-blue-500',
   warning: 'bg-amber-500',
   danger: 'bg-red-500',
-  neutral: 'bg-slate-400',
+  neutral: 'bg-[var(--text-muted)]',
   accent: 'bg-indigo-500',
 }
 

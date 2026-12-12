@@ -7,7 +7,7 @@
     <span
       v-for="(tag, index) in model"
       :key="`${tag}-${index}`"
-      class="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-blue-600"
+      class="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white"
     >
       {{ tag }}
       <button

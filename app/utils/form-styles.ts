@@ -128,17 +128,31 @@ export const actionBarClass = 'flex flex-wrap items-center justify-end gap-2'
 const buttonBase
   = 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors '
   + 'outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 '
+  + 'dark:focus-visible:ring-blue-500/35 '
   + 'disabled:cursor-not-allowed disabled:opacity-50'
 
+/**
+ * Bayangan bertint pada tombol wajib memakai alpha (`/25`) plus varian `dark:`.
+ *
+ * Tailwind v4 meng-compile `shadow-sm` menjadi `box-shadow` yang membaca
+ * `--tw-shadow-color`, dan `shadow-blue-200` menimpa variabel itu dengan warna
+ * **opaque penuh**. Hasilnya bukan bayangan, melainkan halo biru muda solid
+ * setebal 3px — di mode terang masih terbaca lembut, tetapi di atas
+ * `--surface: #0f172a` kontrasnya ekstrem sehingga tampak seperti neon.
+ *
+ * Karena itu: `shadow-<warna>-600/25` + `dark:shadow-<warna>-500/20` untuk
+ * varian berwarna. `secondary`/`ghost`/`link` sengaja tanpa bayangan —
+ * elevasinya datang dari border dan warna teks, bukan dari glow.
+ */
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-200',
+  primary: 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-600/25 dark:shadow-blue-500/20',
   secondary: 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]',
   ghost: 'text-[var(--text-secondary)] hover:bg-[var(--surface-2)]',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm shadow-red-600/25 dark:shadow-red-500/20',
   /** Aksen peringatan (mis. "Ajukan Review" untuk penulis). */
-  warning: 'bg-amber-500 text-white hover:bg-amber-600 shadow-sm shadow-amber-200',
+  warning: 'bg-amber-500 text-white hover:bg-amber-600 shadow-sm shadow-amber-600/25 dark:shadow-amber-500/20',
   /** Tautan bergaya teks, tanpa kotak dan tanpa tinggi tetap. */
-  link: 'text-blue-600 hover:underline underline-offset-2',
+  link: 'text-blue-600 hover:underline underline-offset-2 dark:text-blue-400',
 }
 
 const buttonSizes: Record<ControlSize, string> = {

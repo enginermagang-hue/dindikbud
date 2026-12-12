@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    <div
+      class="overflow-hidden"
+      :class="framed ? 'rounded-xl border border-[var(--border)] bg-[var(--surface)]' : ''"
+    >
       <div
         v-if="showMeta"
         class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5"
@@ -62,6 +65,11 @@ const props = withDefaults(defineProps<{
   minHeight?: number
   /** Menampilkan bilah atas berisi label dan statistik kata. */
   metaLabel?: string
+  /**
+   * `false` melepas kartu pembungkus agar editor menyatu dengan kanvas datar
+   * (dipakai form berita bergaya WordPress). Default `true` untuk form lain.
+   */
+  framed?: boolean
   hint?: string
   disabled?: boolean
 }>(), {
@@ -69,6 +77,7 @@ const props = withDefaults(defineProps<{
   preset: 'full',
   minHeight: 280,
   metaLabel: '',
+  framed: true,
   hint: '',
   disabled: false,
 })
@@ -308,6 +317,138 @@ defineExpose({
 
 .ck-editor-host :deep(.ck.ck-toolbar) {
   background: var(--surface-2);
+  border-color: var(--border);
+}
+</style>
+
+<!--
+  Mode gelap CKEditor.
+
+  Blok ini sengaja TIDAK `scoped`. CKEditor merender panel melayang (dropdown
+  toolbar, balloon tautan/gambar, panel tabel) ke `document.body` di dalam
+  `.ck-body-wrapper`, jadi selektor ber-scope `.dark .ck-editor-host ...` tidak
+  akan pernah mencapainya dan panel itu tetap putih menyala di mode gelap.
+
+  CKEditor mendefinisikan warnanya sebagai custom property di `:root` dengan
+  nilai mode terang; menimpanya di `.dark` membuat seluruh turunan (termasuk
+  panel di body) ikut gelap. Aman secara global karena `AdminFormRichText`
+  adalah satu-satunya pemakai CKEditor di repo ini (dikunci oleh test).
+-->
+<style>
+.dark {
+  --ck-color-base-foreground: var(--surface);
+  --ck-color-base-background: var(--surface);
+  --ck-color-base-border: var(--border);
+  --ck-color-base-border-light: var(--border);
+  --ck-color-base-text: var(--text);
+  --ck-color-base-text-light: var(--text-secondary);
+  --ck-color-base-hover: var(--surface-2);
+  --ck-color-base-hover-strong: var(--border);
+  --ck-color-base-selected: rgb(37 99 235 / 0.18);
+  --ck-color-base-selected-hover: rgb(37 99 235 / 0.26);
+  --ck-color-toolbar-background: var(--surface-2);
+  --ck-color-toolbar-border: var(--border);
+  --ck-color-panel-background: var(--surface);
+  --ck-color-panel-border: var(--border);
+  --ck-color-dropdown-panel-background: var(--surface);
+  --ck-color-dropdown-panel-border: var(--border);
+  --ck-color-list-background: var(--surface);
+  --ck-color-list-button-hover-background: var(--surface-2);
+  --ck-color-list-button-on-background: rgb(37 99 235 / 0.18);
+  --ck-color-list-button-on-background-focus: rgb(37 99 235 / 0.26);
+  --ck-color-list-button-on-text: #93c5fd;
+  --ck-color-button-default-background: transparent;
+  --ck-color-button-default-hover-background: var(--surface-2);
+  --ck-color-button-default-active-background: var(--border);
+  --ck-color-button-on-background: rgb(37 99 235 / 0.18);
+  --ck-color-button-on-hover-background: rgb(37 99 235 / 0.26);
+  --ck-color-button-on-active-background: rgb(37 99 235 / 0.32);
+  --ck-color-button-on-color: #93c5fd;
+  --ck-color-input-background: var(--surface);
+  --ck-color-input-border: var(--border);
+  --ck-color-input-text: var(--text);
+  --ck-color-input-disabled-background: var(--surface-2);
+  --ck-color-input-disabled-border: var(--border);
+  --ck-color-input-disabled-text: var(--text-muted);
+  --ck-color-engine-placeholder-text: var(--text-muted);
+  --ck-color-link-default: #60a5fa;
+  --ck-color-link-selected-background: rgb(96 165 250 / 0.2);
+  --ck-color-switch-button-off-background: var(--border);
+  --ck-color-switch-button-inner-background: var(--text);
+  --ck-color-shadow-drop: rgb(0 0 0 / 0.4);
+  --ck-color-shadow-drop-active: rgb(0 0 0 / 0.5);
+  --ck-color-shadow-inner: rgb(0 0 0 / 0.4);
+}
+
+/* Sebagian elemen CKEditor memakai warna literal, bukan token di atas. */
+.dark .ck.ck-toolbar .ck-toolbar__separator {
+  background: var(--border);
+}
+
+.dark .ck.ck-dropdown__panel,
+.dark .ck.ck-balloon-panel,
+.dark .ck.ck-list {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.dark .ck.ck-button {
+  color: var(--text-secondary);
+}
+
+.dark .ck.ck-button:hover {
+  color: var(--text);
+}
+
+.dark .ck.ck-button.ck-on {
+  color: #93c5fd;
+}
+
+.dark .ck.ck-input {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.dark .ck.ck-label {
+  color: var(--text-secondary);
+  background: var(--surface-2);
+}
+
+.dark .ck.ck-content {
+  color: var(--text);
+}
+
+.dark .ck.ck-content blockquote {
+  border-left-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.dark .ck.ck-content a {
+  color: #60a5fa;
+}
+
+.dark .ck.ck-content code {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.dark .ck.ck-content table th,
+.dark .ck.ck-content table td {
+  border-color: var(--border);
+}
+
+.dark .ck.ck-content table th {
+  background: var(--surface-2);
+}
+
+.dark .ck.ck-placeholder::before {
+  color: var(--text-muted);
+}
+
+.dark .ck-source-editing-area textarea {
+  background: var(--surface);
+  color: var(--text);
   border-color: var(--border);
 }
 </style>

@@ -22,7 +22,7 @@
         @change="onChange"
       />
       <span
-        class="block h-6 w-10 rounded-full bg-[var(--border)] transition-colors after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
+        class="block h-6 w-10 rounded-full bg-[var(--border)] transition-colors after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"
         :class="trackClass"
         aria-hidden="true"
       />
