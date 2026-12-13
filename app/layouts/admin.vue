@@ -43,14 +43,25 @@ const counts = computed<Partial<SidebarCounts>>(() => countsData.value || {})
 const { collapsed } = useAdminSidebar()
 const route = useRoute()
 
-// Segarkan badge setiap 60 detik saat tab terlihat, dan setiap kali pindah halaman.
-if (import.meta.client) {
-  useIntervalFn(() => {
-    if (document.visibilityState === 'visible') refreshCounts()
-  }, 60_000)
+/**
+ * Badge sidebar bersifat dekoratif. Jangan biarkan kegagalan jaringan
+ * (mis. Turso timeout sesaat) melempar rejection yang memicu overlay error
+ * di seluruh layout admin.
+ */
+function safeRefreshCounts() {
+  if (document.visibilityState !== 'visible') return
+  Promise.resolve(refreshCounts()).catch(() => {})
 }
 
-watch(() => route.path, () => refreshCounts())
+// Segarkan badge tiap 5 menit: badge tidak perlu real-time dan tiap refresh
+// berarti 5 query COUNT ke Turso. Pindah halaman tetap menyegarkan.
+if (import.meta.client) {
+  useIntervalFn(safeRefreshCounts, 5 * 60_000)
+}
+
+watch(() => route.path, () => {
+  if (import.meta.client) safeRefreshCounts()
+})
 
 async function logout() {
   await $fetch('/api/auth/logout', { method: 'POST' })

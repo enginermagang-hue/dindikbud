@@ -3,8 +3,8 @@
     <AdminToast v-model:open="showToast" :message="toastMessage" />
 
     <!-- Sticky action bar -->
-    <div class="sticky top-[64px] z-20 bg-[var(--surface)]/80 border-b border-[var(--border)] backdrop-blur-xl -mx-4 lg:-mx-8 -mt-6 lg:-mt-8 mb-6">
-      <div class="px-4 lg:px-8 h-[64px] flex items-center justify-between gap-4">
+    <div class="sticky top-[var(--admin-topbar-h)] z-20 bg-[var(--surface)]/80 border-b border-[var(--border)] backdrop-blur-xl -mx-4 lg:-mx-8 -mt-6 lg:-mt-8 mb-6">
+      <div class="px-4 lg:px-8 h-[var(--admin-actionbar-h)] flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-2 text-[13px]">
           <span class="truncate font-semibold text-[var(--text)]">{{ pageTitle }}</span>
           <AdminStatusBadge :status="statusLabel" dot class="ml-1 shrink-0" />

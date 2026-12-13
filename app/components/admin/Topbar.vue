@@ -2,7 +2,7 @@
   <header
     class="sticky z-30 top-0 backdrop-blur-xl bg-[var(--surface)]/80 border-b border-[var(--border)]"
   >
-    <div class="h-[64px] px-4 lg:px-8 flex items-center gap-3">
+    <div class="h-[var(--admin-topbar-h)] px-4 lg:px-8 flex items-center gap-3">
       <button
         type="button"
         class="lg:hidden w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex items-center justify-center hover:bg-[var(--surface-2)] shrink-0"

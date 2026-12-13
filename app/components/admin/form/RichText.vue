@@ -12,7 +12,10 @@
         <span class="text-[12px] text-[var(--text-muted)]">{{ wordCount }} kata · {{ readTime }} menit baca</span>
       </div>
 
-      <div class="p-4 ck-editor-host" :style="{ minHeight: `${minHeight}px` }">
+      <div
+        class="p-4 ck-editor-host"
+        :style="{ minHeight: cssMinHeight, '--ck-editor-min-h': cssMinHeight }"
+      >
         <ClientOnly>
           <Ckeditor
             v-if="ClassicEditor && editorConfig"
@@ -61,8 +64,12 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   /** `full` = toolbar lengkap (berita), `basic` = toolbar ringkas (layanan). */
   preset?: 'full' | 'basic'
-  /** Tinggi minimum area tulis dalam piksel. */
-  minHeight?: number
+  /**
+   * Tinggi minimum area tulis. Angka = piksel; string dipakai apa adanya
+   * sebagai nilai CSS (mis. `var(--editor-body-min-h)`) agar pemanggil bisa
+   * membuatnya dinamis mengikuti viewport.
+   */
+  minHeight?: number | string
   /** Menampilkan bilah atas berisi label dan statistik kata. */
   metaLabel?: string
   /**
@@ -97,6 +104,11 @@ const error = ref('')
 const uploadCounter = ref(0)
 
 const showMeta = computed(() => Boolean(props.metaLabel))
+
+/** Angka → piksel; string dianggap nilai CSS siap pakai. */
+const cssMinHeight = computed(() =>
+  typeof props.minHeight === 'number' ? `${props.minHeight}px` : props.minHeight,
+)
 
 const wordCount = computed(() => {
   const text = (model.value || '').replace(/<[^>]*>/g, ' ').trim()
@@ -306,7 +318,8 @@ defineExpose({
 
 <style scoped>
 .ck-editor-host :deep(.ck-editor__editable) {
-  min-height: inherit;
+  /* Tinggi dari pemanggil (angka px atau token CSS), bukan angka mati. */
+  min-height: var(--ck-editor-min-h, inherit);
 }
 
 .ck-editor-host :deep(.ck.ck-editor__main > .ck-editor__editable) {

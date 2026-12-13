@@ -1,10 +1,10 @@
 <template>
   <div>
-    <AdminToast v-model:open="showToast" :message="toastMessage" />
+    <AdminToast v-model:open="showToast" :message="toastMessage" :tone="toastTone" />
 
     <!-- Sticky action bar -->
-    <div class="sticky top-[64px] z-20 bg-[var(--surface)]/80 border-b border-[var(--border)] backdrop-blur-xl -mx-4 lg:-mx-8 -mt-6 lg:-mt-8 mb-6">
-      <div class="px-4 lg:px-8 h-[64px] flex items-center justify-between gap-4">
+    <div class="sticky top-[var(--admin-topbar-h)] z-20 bg-[var(--surface)]/80 border-b border-[var(--border)] backdrop-blur-xl -mx-4 lg:-mx-8 -mt-6 lg:-mt-8 mb-6">
+      <div class="px-4 lg:px-8 h-[var(--admin-actionbar-h)] flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-2 text-[13px]">
           <span class="truncate font-semibold text-[var(--text)]">{{ pageTitle }}</span>
           <AdminStatusBadge :status="statusLabel" dot class="ml-1 shrink-0" />
@@ -12,6 +12,29 @@
             <span class="h-1.5 w-1.5 rounded-full" :class="saveDotClass" aria-hidden="true" />
             {{ saveLabel }}
           </span>
+
+          <!--
+            Aksi destruktif milik header, bukan panel form. Ditaruh di kluster
+            kiri (bukan sebelah "Terbitkan") supaya tidak berdekatan dengan CTA
+            yang sering diklik cepat.
+          -->
+          <span class="mx-1 hidden h-4 w-px shrink-0 bg-[var(--border)] sm:block" aria-hidden="true" />
+          <AdminFormButton
+            v-if="canDelete"
+            variant="ghost"
+            size="sm"
+            class="shrink-0 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+            :disabled="loading"
+            aria-label="Hapus berita"
+            @click="confirmOpen = true"
+          >
+            <template #icon>
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+            </template>
+            <span class="hidden sm:inline">Hapus</span>
+          </AdminFormButton>
         </div>
 
         <div class="flex items-center gap-2">
@@ -55,10 +78,18 @@
       ref="formRef"
       :initial="initial"
       :error="error"
-      can-delete
       @submit="save"
-      @delete="remove"
       @update:status="statusLabel = $event"
+    />
+
+    <ConfirmDeleteModal
+      :open="confirmOpen"
+      title="Hapus berita?"
+      :message="confirmMessage"
+      confirm-text="Hapus"
+      :loading="confirmLoading"
+      @update:open="confirmOpen = $event"
+      @confirm="remove"
     />
   </div>
 </template>
@@ -78,6 +109,7 @@ const error = ref('')
 const formRef = ref<any>(null)
 const showToast = ref(false)
 const toastMessage = ref('')
+const toastTone = ref<'success' | 'error'>('success')
 const savedData = ref<any>(null)
 
 const statusLabel = ref(
@@ -102,6 +134,21 @@ const saveDotClass = computed(() => {
 
 const saveLabel = computed(() => formRef.value?.saveState?.label ?? 'Belum disimpan')
 
+// Konfirmasi hapus memakai `ConfirmDeleteModal` bersama (dialog native
+// `confirm()` tidak bisa ditata dan tidak konsisten dengan halaman admin lain).
+const confirmOpen = ref(false)
+const confirmLoading = ref(false)
+const confirmMessage = computed(
+  () => `Hapus berita "${String((savedData.value || data.value)?.title || 'ini')}"? Tindakan ini tidak dapat dibatalkan.`,
+)
+
+/**
+ * Penulis tidak boleh menghapus berita yang sudah terbit (ditegakkan server di
+ * `server/api/berita/[id].delete.ts`). Tombol disembunyikan agar tidak
+ * menawarkan aksi yang pasti gagal; server tetap menjadi penjaga terakhir.
+ */
+const canDelete = computed(() => !(isPenulis.value && statusLabel.value === 'published'))
+
 async function save(payload: any) {
   if (!payload?.content || payload.contentId === '<p></p>') {
     error.value = 'Konten tidak boleh kosong'
@@ -114,6 +161,7 @@ async function save(payload: any) {
     savedData.value = res
     statusLabel.value = String((res as any)?.status || payload.status)
     formRef.value?.clearDraft?.()
+    toastTone.value = 'success'
     toastMessage.value = 'Berita berhasil diperbarui'
     showToast.value = true
   } catch (e: any) {
@@ -124,8 +172,26 @@ async function save(payload: any) {
 }
 
 async function remove() {
-  if (!confirm('Hapus berita ini?')) return
-  await $fetch(`/api/berita/${id}`, { method: 'DELETE' }).catch(() => {})
-  await navigateTo('/admin/berita')
+  confirmLoading.value = true
+  error.value = ''
+  try {
+    await $fetch(`/api/berita/${id}`, { method: 'DELETE' })
+    confirmOpen.value = false
+    // Snapshot autosave lokal untuk id ini tidak boleh tertinggal setelah berita
+    // benar-benar hilang (kalau tidak, pemulihan draft menawarkan data hantu).
+    formRef.value?.clearDraft?.()
+    await navigateTo('/admin/berita')
+  } catch (e: any) {
+    // Sebelumnya error ditelan dan pengguna tetap diarahkan ke daftar, padahal
+    // server bisa menolak (mis. 403 penulis menghapus berita terbit).
+    confirmOpen.value = false
+    const message = e?.data?.statusMessage || e?.statusMessage || 'Gagal menghapus berita'
+    error.value = message
+    toastTone.value = 'error'
+    toastMessage.value = message
+    showToast.value = true
+  } finally {
+    confirmLoading.value = false
+  }
 }
 </script>

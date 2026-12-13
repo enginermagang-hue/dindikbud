@@ -101,6 +101,31 @@ describe('admin form components', () => {
     expect(source).not.toContain('publishLabel')
   })
 
+  it('aksi hapus berita hanya ada di header halaman edit, dengan modal konfirmasi', () => {
+    const form = read('app/components/admin/BeritaForm.vue')
+    // Form hanya berisi field: tidak ada prop/emit/teks hapus lagi.
+    expect(form).not.toContain('canDelete')
+    expect(form).not.toContain('Hapus Berita')
+    expect(form).not.toContain("emit('delete')")
+
+    const edit = read('app/pages/admin/berita/[id]/edit.vue')
+    const barStart = edit.indexOf('<!-- Sticky action bar -->')
+    const barEnd = edit.indexOf('<AdminBeritaForm')
+    const bar = edit.slice(barStart, barEnd)
+    expect(barStart).toBeGreaterThan(-1)
+    expect(barEnd).toBeGreaterThan(barStart)
+    // Tombol hapus berada di dalam sticky bar, bukan di dalam form.
+    expect(bar).toContain('Hapus')
+    expect(bar).toContain('@click="confirmOpen = true"')
+    // Dialog native tidak boleh dipakai lagi (komentar dokumentasi boleh menyebutnya).
+    expect(edit).not.toContain("confirm('")
+    expect(edit).not.toContain('confirm("')
+    expect(edit).toContain('<ConfirmDeleteModal')
+    // Server bisa menolak; jangan telan error dan jangan navigasi saat gagal.
+    expect(edit).not.toContain('.catch(() => {})')
+    expect(edit).toContain('Gagal menghapus berita')
+  })
+
   it('BeritaForm memancarkan status terkini ke shell', () => {
     const source = read('app/components/admin/BeritaForm.vue')
     expect(source).toContain("emit('update:status'")
@@ -130,6 +155,25 @@ describe('admin form components', () => {
     // Sidebar bisa digulir sendiri: tidak ada lagi batasan tinggi rail.
     expect(source).toContain('xl:overflow-y-auto')
     expect(source).toContain('xl:max-h-')
+
+    // Lebar & tinggi dinamis: semua dari token viewport, bukan angka mati.
+    expect(source).not.toContain('max-w-[860px]')
+    expect(source).not.toContain(':min-height="420"')
+    expect(source).not.toContain('editor-canvas-max')
+    expect(source).toContain('min-height="var(--editor-body-min-h)"')
+    expect(source).toContain('var(--editor-rail-w)')
+
+    // Rail memakai scrollbar kustom bertoken tema.
+    expect(source).toContain('admin-rail-scroll')
+
+    // Judul memakai textarea autoheight Preline (sintaks versi 4.2.0).
+    expect(source).toContain('data-hs-textarea-auto-height')
+    expect(source).toContain('rows="1"')
+    expect(source).not.toContain('rows="2"')
+    expect(source).toContain('useTextareaAutoHeight')
+    expect(source).toContain('var(--editor-title-min-h)')
+    // `data-hs-default-height` hanya ada di docs v5.1; tidak berlaku di sini.
+    expect(source).not.toContain('data-hs-default-height')
   })
 })
 

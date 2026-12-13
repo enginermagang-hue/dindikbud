@@ -117,16 +117,14 @@ describe('AdminBeritaForm', () => {
     expect(wrapper.emitted('update:status')?.at(-1)?.[0]).toBe('published')
   })
 
-  it('renders the delete button only when canDelete is set', async () => {
-    const withoutDelete = await mountSuspended(AdminBeritaForm)
-    expect(withoutDelete.text()).not.toContain('Hapus Berita')
+  it('never renders a delete action inside the form (it belongs to the page header)', async () => {
+    // Aksi destruktif pindah ke sticky bar halaman edit; form hanya berisi field.
+    const wrapper = await mountSuspended(AdminBeritaForm)
+    expect(wrapper.text()).not.toContain('Hapus Berita')
 
-    const withDelete = await mountSuspended(AdminBeritaForm, { props: { canDelete: true } })
-    expect(withDelete.text()).toContain('Hapus Berita')
-
-    const deleteButton = withDelete.findAll('button').find(b => b.text() === 'Hapus Berita')!
-    await deleteButton.trigger('click')
-    expect(withDelete.emitted('delete')).toHaveLength(1)
+    // Prop & emit lama sudah tidak ada: form tidak bisa lagi menghapus apa pun.
+    expect((wrapper.vm as any).$props.canDelete).toBeUndefined()
+    expect(wrapper.emitted('delete')).toBeUndefined()
   })
 
   it('hydrates the form from the initial record in edit mode', async () => {
@@ -223,6 +221,51 @@ describe('AdminBeritaForm', () => {
     const titles = aside.findAll('h3').map(h => h.text())
     for (const title of ['Publikasi', 'Kategori', 'Tag', 'Gambar Utama', 'Ringkasan', 'Galeri Foto', 'SEO', 'Lanjutan', 'Tips Menulis'])
       expect(titles).toContain(title)
+  })
+
+  it('sizes the canvas, editor, and rail from viewport tokens instead of fixed pixels', async () => {
+    const wrapper = await mountSuspended(AdminBeritaForm)
+    const html = wrapper.html()
+
+    // Tidak ada lagi angka mati untuk lebar kanvas, tinggi editor, atau rail.
+    expect(html).not.toContain('max-w-[860px]')
+    expect(html).not.toContain('320px')
+    expect(html).not.toContain('136px')
+    expect(html).not.toContain('152px')
+
+    expect(html).toContain('var(--editor-rail-w)')
+    expect(html).toContain('var(--editor-body-min-h)')
+    expect(html).toContain('var(--admin-sticky-offset)')
+
+    // Kanvas mengisi sisa kolom: tidak ada max-width/cap pada kanvas.
+    const canvas = wrapper.get('div.min-w-0.space-y-6')
+    expect(canvas.classes()).not.toContain('max-w-[var(--editor-canvas-max)]')
+    expect(canvas.classes().some(c => c.startsWith('max-w-'))).toBe(false)
+
+    // Rail memakai scrollbar kustom, bukan scrollbar bawaan.
+    const aside = wrapper.get('aside')
+    expect(aside.classes()).toContain('admin-rail-scroll')
+  })
+
+  it('makes the title textarea grow with its content (Preline autoheight)', async () => {
+    const wrapper = await mountSuspended(AdminBeritaForm)
+    const title = wrapper.get('#berita-judul')
+
+    // Kontrak markup Preline 4.2.0: `rows="1"` + atribut bare.
+    expect(title.attributes('data-hs-textarea-auto-height')).toBeDefined()
+    expect(title.attributes('rows')).toBe('1')
+    // Docs v5.1 memakai atribut ini; versi terpasang tidak mengenalnya.
+    expect(title.attributes('data-hs-default-height')).toBeUndefined()
+
+    // Tinggi default bertoken; `overflow-y-auto` adalah fallback tanpa JS
+    // (judul panjang tetap bisa digulir, bukan terpotong).
+    expect(title.classes()).toContain('resize-none')
+    expect(title.classes()).toContain('overflow-y-auto')
+    expect(title.classes().join(' ')).toContain('var(--editor-title-min-h)')
+
+    // Perubahan programatik (restore draft / hidrasi) tidak boleh melempar error.
+    await title.setValue('Disdikbud NTT Gelar Festival Flobamorata 2026 di Kupang')
+    expect((wrapper.vm as any).form.title).toContain('Flobamorata')
   })
 
   it('opens only the Publikasi panel by default and shows summaries for the rest', async () => {

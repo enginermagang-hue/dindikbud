@@ -152,8 +152,8 @@ Setelah rebalance, halaman masih terasa seperti kumpulan kartu, bukan editor. Ta
 
 | Sebelum | Sesudah |
 |---|---|
-| Judul & editor di dalam kartu `AdminFormSection` membulat | Kanvas datar: judul `textarea` 32px + baris permalink dengan `border-b`, editor `AdminFormRichText :framed="false"` menyatu dengan kanvas. Kolom tulis dibatasi `max-w-[860px]`. |
-| Rail 360px berisi 3 kartu, harus dijaga < 700px | `aside` 320px: `xl:sticky xl:top-[136px] xl:max-h-[calc(100vh-152px)] xl:overflow-y-auto xl:overscroll-contain` — tinggi terbatas, scroll sendiri, batasan tinggi rail hilang. |
+| Judul & editor di dalam kartu `AdminFormSection` membulat | Kanvas datar: judul `textarea` 32px + baris permalink dengan `border-b`, editor `AdminFormRichText :framed="false"` menyatu dengan kanvas. Kolom tulis tanpa `max-width`: mengisi sisa kolom grid. |
+| Rail 360px berisi 3 kartu, harus dijaga < 700px | `aside` selebar `var(--editor-rail-w)`: `xl:sticky xl:top-[var(--admin-sticky-offset)] xl:max-h-[calc(100vh-var(--admin-sticky-offset)-16px)] xl:overflow-y-auto xl:overscroll-contain` + kelas `admin-rail-scroll` - tinggi terbatas, scroll sendiri, batasan tinggi rail hilang. |
 | SEO & Lanjutan full-width di bawah grid | Semua metadata jadi panel di sidebar. Tidak ada baris di bawah grid. |
 | Panel selalu terbuka | `AdminFormPanel` baru: datar (`border-b`, tanpa radius/bayangan), selalu collapsible, `defaultOpen` default `false`, dan `summary` tampil saat tertutup. Hanya Publikasi terbuka. |
 | Section bernama `Kategori Utama`, `Ringkasan / Excerpt`, `SEO & Preview`, `Pengaturan Lanjutan` | `Publikasi`, `Kategori`, `Tag`, `Gambar Utama`, `Ringkasan`, `Galeri Foto`, `SEO`, `Lanjutan`, `Tips Menulis`. |
@@ -169,5 +169,57 @@ Penjaga regresi baru:
 - `test/unit/admin-form-components.spec.ts` — `BeritaForm` tidak lagi memakai `<AdminFormSection`, memakai `id="berita-judul"` + `:framed="false"`, dan semua panel berada setelah `<aside>`.
 
 Verifikasi: `npm test` → 16 files, 265 tests passed.
+
+### Lebar & tinggi dinamis + scrollbar rail
+
+Layout Gutenberg masih memakai empat angka mati: kanvas `860px`, editor `min-height: 420`, rail `320px`, dan offset sticky `136px`/`152px`. Semuanya tidak ikut menyesuaikan saat topbar, action bar, atau viewport berubah.
+
+| Sebelum | Sesudah |
+|---|---|
+| Kanvas `max-w-[860px]` | Tanpa batas: kanvas mengisi sisa kolom grid (`minmax(0,1fr)`). Token `--editor-canvas-max` dihapus - awalnya sempat `min(100%, 980px)`, lalu dilepas karena produk meminta lebar dinamis penuh. |
+| Editor `min-height: 420` (prop angka) | `min-height="var(--editor-body-min-h)"` = `clamp(320px, calc(100dvh - var(--admin-sticky-offset) - 220px), 760px)` dengan fallback `100vh`. `AdminFormRichText` kini menerima `number` atau `string` dan meneruskan nilainya ke area editable CKEditor lewat `--ck-editor-min-h`. |
+| Rail `320px` | `var(--editor-rail-w)` = `clamp(272px, 24vw, 384px)`. |
+| Offset sticky `136px`, tinggi `calc(100vh-152px)` | Token `--admin-topbar-h`, `--admin-actionbar-h`, `--admin-sticky-gap` -> `--admin-sticky-offset`. Topbar, kedua action bar shell, dan rail memakai token yang sama. |
+| Scrollbar bawaan di rail | Kelas `admin-rail-scroll`: tipis 8px, `color-mix` bertoken tema (ikut mode gelap), thumb menguat saat hover/focus-within, `scrollbar-gutter: stable` agar panel tidak melompat. |
+
+Penjaga regresi: tes baru "sizes the canvas, editor, and rail from viewport tokens instead of fixed pixels" (tidak ada `860px`/`320px`/`136px`/`152px`, wajib token + kelas `admin-rail-scroll`), dan penjaga unit `admin-form-components.spec.ts` diperluas dengan asersi yang sama pada sumber.
+
+Verifikasi: `npm test` → 16 files, 266 tests passed.
+
+### Autoheight judul berita (Preline)
+
+Textarea judul sebelumnya tinggi tetap `rows="2"`: judul 150 karakter terpotong dan harus digulir di dalam kotak kecil. Diganti textarea autoheight Preline.
+
+Temuan penting: docs yang dirujuk (v5.1) BEDA dengan versi terpasang (`preline@4.2.0`).
+
+| | Docs v5.1 | Terpasang 4.2.0 |
+|---|---|---|
+| Atribut pemicu | `data-hs-textarea-auto-height` | `data-hs-textarea-auto-height` (sama) |
+| Tinggi default | atribut `data-hs-default-height="*"` | JSON di nilai atribut: `{"defaultHeight":N}` |
+
+Bukti: `grep hs-default-height` di `node_modules/preline/{dist,src}` = 0 hasil; `core.ts` membaca `getAttribute('data-hs-textarea-auto-height')` lalu `JSON.parse`. Init tidak perlu manual - `HSStaticMethods` mendaftarkan key `textarea-auto-height` dan `app/plugins/preline.client.ts` sudah memanggil `autoInit()` di `onNuxtReady` + tiap `router.afterEach`.
+
+Dua celah plugin ditutup `useTextareaAutoHeight` (composable baru): plugin hanya mendengar event `input`, sehingga tinggi tidak menyesuaikan saat nilai diisi programatik (restore draft, hidrasi halaman edit) dan saat viewport berubah (font judul 28px -> 32px di `lg`). Composable mengirim ulang event `input` (debounce 120ms, jalur publik plugin), bukan memanggil method privat `textareaSetHeight`.
+
+Keputusan lain: tinggi default lewat CSS `min-height: var(--editor-title-min-h)` (`2.5em`) alih-alih opsi `defaultHeight` - opsi itu px tetap dan hanya berlaku saat satu baris, jadi tidak ikut perubahan font; `min-height` juga menghilangkan CLS saat SSR. `overflow-y-auto` dipilih (bukan `overflow-hidden`) sebagai jaring aman bila JS gagal dimuat. Autoheight sengaja TIDAK dipasang di textarea dalam `AdminFormPanel`: panel memakai `v-show`, dan `isParentHidden()` Preline tidak mengenali `display:none` biasa sehingga `scrollHeight` = 0.
+
+Penjaga regresi: 4 tes `test/nuxt/components/TextareaAutoHeight.spec.ts` (ukur ulang saat nilai berubah programatik, saat resize, debounce, cleanup listener) + tes `"makes the title textarea grow with its content" + asersi unit pada markup.
+
+Verifikasi: `npm test` → 17 files, 271 tests passed.
+
+### Aksi hapus pindah ke header edit
+
+Tombol `Hapus Berita` sebelumnya hidup di panel Publikasi (di dalam `BeritaForm`), satu kolom dengan tombol simpan — aksi destruktif berdekatan dengan CTA yang sering diklik cepat, dan satu-satunya tempat admin yang masih memakai `confirm()` native.
+
+| Sebelum | Sesudah |
+|---|---|
+| `BeritaForm` punya prop `canDelete` + emit `delete` + tombol blok "Hapus Berita" di panel Publikasi | Prop, emit, dan tombolnya dihapus; form hanya berisi field |
+| `confirm('Hapus berita ini?')` native | `ConfirmDeleteModal` bersama (`confirmOpen`/`confirmLoading`/`confirmMessage`), konsisten dengan halaman admin lain |
+| `remove()` memakai `.catch(() => {})` lalu tetap `navigateTo('/admin/berita')` | Error ditampilkan (`error` + toast nada `error`), modal ditutup, TIDAK navigasi saat server menolak |
+| Tombol selalu tampil | Disembunyikan bagi penulis saat status `published` (server tetap 403 di `server/api/berita/[id].delete.ts`) |
+
+Posisi: kluster kiri sticky bar, setelah indikator simpan, dengan pemisah vertikal; label `Hapus` disembunyikan di bawah `sm` (ikon tetap). `AdminToast` kini menerima nada `success`/`error` sehingga kegagalan hapus tidak tampil sebagai centang hijau.
+
+Penjaga regresi: tes `AdminContentForms.spec.ts` diganti menjadi negatif ("never renders a delete action inside the form") — `BeritaForm` tidak memuat teks "Hapus Berita", `$props.canDelete` `undefined`, dan tidak pernah memancarkan `delete`.
 
 Utang yang sengaja dibiarkan: tabel pivot `berita_kategori` (`categoryIds`) ditulis tapi tidak pernah dibaca query mana pun selain form edit — kandidat migrasi data terpisah; slug tidak bisa diedit (perubahan API); `v-html` preview tanpa sanitizer (konsisten dengan `berita/[slug].vue`).

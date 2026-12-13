@@ -22,22 +22,32 @@
       sendiri (`max-h` + `overflow-y-auto`) — jadi tidak ada lagi batasan
       "rail harus lebih pendek dari viewport".
     -->
-    <div class="mx-auto grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="mx-auto grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_var(--editor-rail-w)]">
       <!-- ============ CANVAS ============ -->
       <div class="min-w-0 space-y-6">
-        <!-- Kolom tulis dibatasi agar baris tidak melebar penuh di layar ultrawide. -->
-        <div class="max-w-[860px] space-y-6">
         <!-- Judul + permalink, tanpa kartu -->
         <div class="border-b border-[var(--border)] pb-4">
           <label for="berita-judul" class="sr-only">Judul berita</label>
+          <!--
+            Autoheight Preline: `rows="1"` wajib, plugin mengukur ulang tiap
+            event `input`. Tinggi default (~2 baris) diatur CSS `min-height`
+            lewat token `--editor-title-min-h`, bukan opsi defaultHeight milik
+            plugin: docs v5.1 memakai atribut terpisah, sedangkan versi
+            terpasang 4.2.0 memakai JSON `{"defaultHeight":N}` - keduanya px
+            tetap, tidak ikut font 28px -> 32px. `overflow-y-auto` dipakai
+            sebagai jaring aman: bila JS gagal dimuat, judul panjang tetap bisa
+            digulir (dengan `overflow-hidden` isinya terpotong tanpa akses).
+          -->
           <textarea
             id="berita-judul"
+            ref="titleRef"
             v-model="form.title"
             required
-            rows="2"
+            rows="1"
             maxlength="150"
+            data-hs-textarea-auto-height
             placeholder="Masukkan judul berita... Contoh: Disdikbud NTT Gelar Festival Flobamorata 2026"
-            class="w-full resize-none bg-transparent text-[28px] font-bold leading-tight tracking-tight text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-blue-500 lg:text-[32px]"
+            class="w-full min-h-[var(--editor-title-min-h)] resize-none overflow-y-auto bg-transparent text-[28px] font-bold leading-tight tracking-tight text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-muted)] lg:text-[32px]"
           ></textarea>
 
           <div class="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[var(--text-muted)]">
@@ -55,7 +65,7 @@
           v-model="form.content"
           meta-label="Konten Berita"
           placeholder="Tulis isi berita di sini..."
-          :min-height="420"
+          min-height="var(--editor-body-min-h)"
           :framed="false"
           @uploading="onEditorUploading"
         >
@@ -70,11 +80,10 @@
         </AdminFormRichText>
 
         <p v-if="error" class="text-sm text-red-600 dark:text-red-400" role="alert">{{ error }}</p>
-        </div>
       </div>
 
       <!-- ============ SIDEBAR (meta box) ============ -->
-      <aside class="min-w-0 xl:sticky xl:top-[136px] xl:max-h-[calc(100vh-152px)] xl:overflow-y-auto xl:overscroll-contain">
+      <aside class="admin-rail-scroll min-w-0 xl:sticky xl:top-[var(--admin-sticky-offset)] xl:max-h-[calc(100vh_-_var(--admin-sticky-offset)_-_16px)] xl:overflow-y-auto xl:overscroll-contain">
         <!-- Publikasi -->
         <AdminFormPanel title="Publikasi" :summary="publishSummary" default-open>
           <template #icon>
@@ -139,21 +148,6 @@
             <AdminFormCheckbox v-if="!isPenulis" v-model="form.isHeadline" label="Tampilkan di headline / berita utama" />
           </div>
 
-          <div v-if="canDelete" class="border-t border-[var(--border)] pt-3">
-            <AdminFormButton
-              variant="ghost"
-              block
-              class="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
-              @click="emit('delete')"
-            >
-              <template #icon>
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                </svg>
-              </template>
-              Hapus Berita
-            </AdminFormButton>
-          </div>
         </AdminFormPanel>
 
         <!-- Kategori -->
@@ -499,19 +493,18 @@ import { excerptFromHtml, seoTitleFromTitle, seoDescriptionFromExcerpt } from '#
 import { errorClass, hintClass } from '~/utils/form-styles'
 import type { OptionCard, UploadedFile } from '~/utils/form-styles'
 
+// Aksi destruktif (hapus) milik header halaman shell, bukan form: lihat
+// `pages/admin/berita/[id]/edit.vue`. Form hanya berisi field.
 const props = withDefaults(defineProps<{
   initial?: any
   error?: string
-  canDelete?: boolean
 }>(), {
   initial: () => ({}),
   error: '',
-  canDelete: false,
 })
 
 const emit = defineEmits<{
   (e: 'submit', payload: any): void
-  (e: 'delete'): void
   /** Status publikasi terkini, dipancarkan setiap dropdown Status berubah. */
   (e: 'update:status', status: string): void
 }>()
@@ -606,6 +599,11 @@ const readTime = computed(() => Math.max(1, Math.ceil(wordCount.value / 200)))
  * disertai penyimpanan apa pun; composable ini menyimpan snapshot ke
  * `localStorage` dan menawarkan pemulihan saat form dibuka kembali.
  */
+// Judul memakai textarea autoheight Preline; composable menutup dua celah
+// plugin (perubahan programatik & resize viewport).
+const titleRef = ref<HTMLTextAreaElement | null>(null)
+useTextareaAutoHeight(titleRef, () => form.title)
+
 const draft = useDraftAutosave({
   key: () => (props.initial?.id ? String(props.initial.id) : 'new'),
   snapshot: () => ({
