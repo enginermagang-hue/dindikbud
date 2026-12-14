@@ -12,19 +12,19 @@
 
     <!-- Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-sm">
+      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-xs">
         <p class="text-[11.5px] text-[var(--text-muted)] font-medium">Total Pengumuman</p>
         <p class="text-[26px] font-bold mt-1">{{ items.length }}</p>
       </div>
-      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-sm">
+      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-xs">
         <p class="text-[11.5px] text-[var(--text-muted)] font-medium">Aktif &amp; Tayang</p>
         <p class="text-[26px] font-bold mt-1 text-emerald-600">{{ countByStatus('Aktif') }}</p>
       </div>
-      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-sm">
+      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-xs">
         <p class="text-[11.5px] text-[var(--text-muted)] font-medium">Akan Kadaluarsa (7 hari)</p>
         <p class="text-[26px] font-bold mt-1 text-amber-600">{{ expiringSoon.length }}</p>
       </div>
-      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-sm">
+      <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 shadow-xs">
         <p class="text-[11.5px] text-[var(--text-muted)] font-medium">Total Lampiran</p>
         <p class="text-[26px] font-bold mt-1 text-indigo-600">{{ totalAttachments }}</p>
       </div>
@@ -33,7 +33,7 @@
     <div class="space-y-6 min-w-0">
         <div class="flex flex-wrap gap-6">
           <!-- Pinned -->
-          <div v-if="pinnedItems.length" class="flex-1 min-w-[320px] rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+          <div v-if="pinnedItems.length" class="flex-1 min-w-[320px] rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
             <div class="p-4 border-b border-[var(--border)] flex items-center gap-2">
               <svg class="w-4 h-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
               <h3 class="text-[14px] font-semibold">Disematkan di Homepage</h3>
@@ -47,7 +47,7 @@
             </div>
           </div>
           <!-- Akan Kadaluarsa -->
-          <div class="flex-1 min-w-[320px] rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+          <div class="flex-1 min-w-[320px] rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
             <div class="p-4 border-b border-[var(--border)] flex items-center gap-2">
               <svg class="w-4 h-4 text-amber-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <h3 class="text-[14px] font-semibold">Akan Kadaluarsa</h3>
@@ -65,7 +65,7 @@
         </div>
 
           <!-- List card -->
-          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
+          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs overflow-hidden">
             <div class="p-4 border-b border-[var(--border)] flex flex-col gap-4">
               <!-- Row 1: Searchbar + View Toggle -->
               <div class="flex items-center gap-3">
@@ -125,7 +125,7 @@
 
 
           <!-- Table view -->
-          <div v-if="viewMode === 'table'" class="bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div v-if="viewMode === 'table'" class="bg-[var(--surface)] overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left">
                 <thead class="bg-[#F8FAFC] border-b border-[var(--border)]">
@@ -252,7 +252,7 @@
             </div>
             <div class="flex items-center gap-1">
               <button type="button" @click="prevPage" :disabled="page <= 1" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium hover:bg-[var(--border)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Prev</button>
-              <button v-for="p in pageNumbers" :key="p" type="button" @click="page = p" class="w-8 h-8 rounded-lg text-[12.5px] font-medium transition-colors" :class="p === page ? 'bg-blue-600 text-white shadow-sm' : 'bg-[var(--surface-2)] border border-[var(--border)] hover:bg-[var(--border)] text-[var(--text)]'">{{ p }}</button>
+              <button v-for="p in pageNumbers" :key="p" type="button" @click="page = p" class="w-8 h-8 rounded-lg text-[12.5px] font-medium transition-colors" :class="p === page ? 'bg-blue-600 text-white shadow-xs' : 'bg-[var(--surface-2)] border border-[var(--border)] hover:bg-[var(--border)] text-[var(--text)]'">{{ p }}</button>
               <button type="button" @click="nextPage" :disabled="page >= totalPages" class="h-8 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12.5px] font-medium hover:bg-[var(--border)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Next</button>
             </div>
           </div>

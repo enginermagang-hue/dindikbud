@@ -77,12 +77,12 @@
               <img v-if="info.logo_url" :src="info.logo_url" alt="Logo" class="w-full h-full object-contain bg-white p-1" />
               <svg v-else class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
             </div>
-            <div class="min-w-0 xs:hidden hidden sm:block">
+            <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="font-extrabold tracking-tight text-[15px] text-brand-700 leading-none">{{ info.singkatan || 'DISDIKBUD NTT' }}</span>
                 <span class="text-[8px] px-1 py-0.5 rounded bg-accent text-white font-bold tracking-widest leading-none">{{ $t('header.official') }}</span>
               </div>
-              <div class="text-[9.5px] font-semibold tracking-[0.16em] text-[var(--text-secondary)] mt-1 truncate">{{ info.provinsi || $t('site.province') }}</div>
+              <div class="text-[9.5px] font-semibold tracking-[0.16em] hidden sm:block text-[var(--text-secondary)] mt-1 truncate">{{ info.provinsi || $t('site.province') }}</div>
               <div class="text-[10px] italic text-brand-700/70 -mt-0.5 hidden sm:block truncate">{{ info.tagline || $t('header.taglineFallback') }}</div>
             </div>
           </NuxtLink>

@@ -93,6 +93,67 @@ export function textareaClass(
 }
 
 /**
+ * Token Preline advanced select (`AdminFormSelect`).
+ *
+ * Preline menyembunyikan `<select>` native lalu membangun sendiri wrapper,
+ * toggle, dropdown, dan input pencarian. Karena itu class kontrol tidak lagi
+ * menempel di `<select>` melainkan di elemen-elemen buatan Preline tersebut.
+ *
+ * Default Preline memakai `bg-white`/`gray-*` (mode terang saja), jadi seluruh
+ * token di bawah wajib memakai variabel tema. State memakai custom variant
+ * Preline (`hs-selected:`, `hs-select-disabled:`) yang sudah diimpor lewat
+ * `preline/variants.css` di `main.css` — tidak ada CSS baru yang ditambahkan.
+ */
+
+/** Penanda stabil untuk menemukan toggle hasil build Preline. */
+export const selectToggleSelector = 'button.admin-select-toggle'
+
+/**
+ * Class toggle (tombol yang terlihat). `pe-9` menyisakan ruang untuk chevron.
+ */
+export function selectToggleClass(
+  size: ControlSize = 'md',
+  tone: ControlTone = 'neutral',
+): string {
+  return [
+    controlClass(size, tone),
+    'admin-select-toggle flex items-center justify-between gap-2 pe-9 text-left',
+    'hs-select-disabled:cursor-not-allowed hs-select-disabled:opacity-60',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
+/** Markup chevron; Preline menempelkannya ke wrapper (position: absolute). */
+export const selectChevronMarkup
+  = '<div class="pointer-events-none absolute top-1/2 end-3 -translate-y-1/2 text-[var(--text-muted)]">'
+    + '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+    + 'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></div>'
+
+/** Panel daftar opsi. `absolute`/`top-full` ditambahkan Preline sendiri. */
+export const selectDropdownClass
+  = 'absolute z-[80] mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[var(--border)] '
+  + 'bg-[var(--surface)] p-1 shadow-lg'
+
+/** Satu baris opsi di dalam dropdown. */
+export const selectOptionClass
+  = 'flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-[var(--text)] '
+  + 'hover:bg-[var(--surface-2)] hs-selected:bg-blue-50 hs-selected:text-blue-700 '
+  + 'dark:hs-selected:bg-blue-500/10 dark:hs-selected:text-blue-300'
+
+/** Pembungkus input pencarian; menempel di atas daftar opsi. */
+export const selectSearchWrapperClass = 'sticky top-0 z-10 bg-[var(--surface)] p-2'
+
+/** Input pencarian di dalam dropdown. */
+export const selectSearchClass
+  = 'w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[13px] '
+  + 'text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] focus:border-blue-500'
+
+/** Teks "tidak ada hasil" saat pencarian tidak menemukan opsi. */
+export const selectEmptyClass = 'px-3 py-2 text-[12.5px] text-[var(--text-muted)]'
+
+/**
  * Class checkbox native.
  *
  * Dipakai `AdminFormCheckbox`, dan juga checkbox tanpa label di dalam tabel

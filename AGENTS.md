@@ -49,7 +49,7 @@ Bayangan bertint pada tombol wajib memakai alpha + varian gelap (`shadow-sm shad
 | `AdminFormField` | `label`, `hint`, `error`, `required`, `for`, `maxlength`, `length` | Membungkus satu kontrol: label + hint/error + `id`/`aria-describedby` otomatis |
 | `AdminFormInput` | `type`, `size` (`sm`/`md`/`lg`), `v-model`, `#prefix`, `#suffix` | Semua input teks/angka/tanggal/waktu/cari. `class` mendarat di wrapper |
 | `AdminFormTextarea` | `rows`, `size`, `v-model` | Teks multi-baris (bukan artikel: pakai `AdminFormRichText`) |
-| `AdminFormSelect` | `options`, `placeholder`, `size`, `v-model` | Dropdown; root adalah `<select>` sehingga `class` untuk lebar |
+| `AdminFormSelect` | `options`, `placeholder`, `size`, `searchThreshold` (default 10), `searchPlaceholder`, `searchNoResultText`, `v-model` (termasuk `.number`) | Dropdown Preline advanced select. `class` untuk lebar mendarat di wrapper `.hs-select`; search muncul otomatis bila opsi > `searchThreshold` (`0` = mati) |
 | `AdminFormToggle` | `v-model`, label | Saklar on/off |
 | `AdminFormCheckbox` | `v-model`, `value` (untuk model array) | Centang berlabel; tanpa label di tabel pakai `checkboxClass` |
 | `AdminFormTags` | `v-model` (array string) | Input tag/chip |
@@ -99,7 +99,7 @@ Shell admin dipecah supaya tidak ada markup navigasi yang disalin: `app/layouts/
 | `AdminStatCard` | `label`, `value`, `hint`, `tone`, slot `icon`/`hint` | Kartu angka ringkas |
 | `AdminStatusBadge` | `status`, `tone`, `label`, `labels`, `dot` (`true`/`pulse`) | Badge status; warna dari peta terpusat |
 | `AdminEmptyState` | `hasItems`, `noun`, `block`, `resettable`, `title`, `hint` | Keadaan kosong tabel maupun grid |
-| `AdminDataTable` | `columns`, `rows`, `rowKey`, `loading`, `card`, `minWidth`, `selectable`, `selected`, `clickable`, `hasItems`, `noun`, `resettable`, `rowClass`, `skeletonRows`, slot `cell-{key}`/`header-{key}`/`empty`/`footer` | Tabel data; struktur & skeleton diurus di sini, isi sel lewat slot |
+| `AdminDataTable` | `columns`, `rows`, `rowKey`, `loading`, `card`, `minWidth`, `selectable`, `selected`, `clickable`, `hasItems`, `noun`, `resettable`, `rowClass`, `skeletonRows`, `header`, `headerPadding`, `headerDivided`, `headerClass`, slot `cell-{key}`/`header-{key}`/`empty`/`footer` | Tabel data; struktur & skeleton diurus di sini, isi sel lewat slot. Area `header` otomatis muncul bila slot diisi, dan kartu sengaja tanpa `overflow-hidden` agar popover filter di header tidak terpotong |
 | `AdminTablePagination` | `page`, `pageSize`, `total`, `pageSizeOptions` (`v-model` eksplisit) | Kontrol halaman; konversi angka dilakukan manual |
 
 Sumber tunggal struktur menu: `app/composables/useAdminNav.ts` (`adminNavGroups`, `visibleNavGroups`, `isNavActive`, `isNavChildActive`, `isNavItemActive`, `searchNavGroups`, `resolveBreadcrumb`). **Menambah menu cukup di sini** — sidebar, pencarian menu, dan breadcrumb ikut menyesuaikan.

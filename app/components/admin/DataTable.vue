@@ -1,14 +1,21 @@
 <template>
-  <div :class="card ? 'overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm' : ''">
-    <div v-if="$slots.header" class="border-b border-[var(--border)] p-4 lg:p-5">
-      <slot name="header" />
+  <div :class="card ? 'rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm' : ''">
+    <!--
+      Tanpa `overflow-hidden`: kartu tidak boleh memotong popover filter di slot
+      `header` (dropdown `absolute` bisa keluar tepi kartu). Pemotongan sudut
+      dipindah ke tepi header/tabel/footer masing-masing.
+    -->
+    <div v-if="hasHeader" :class="headerAreaClass">
+      <div class="min-w-0 space-y-3 [&>*]:min-w-0">
+        <slot name="header" />
+      </div>
     </div>
 
-    <div class="max-w-full overflow-x-auto">
+    <div :class="bodyClass">
       <table :class="['w-full', minWidth]">
         <thead>
           <tr class="bg-[var(--surface-2)]/60">
-            <th v-if="selectable" class="w-10 px-4 py-3">
+            <th v-if="selectable" scope="col" class="w-12 px-4 py-3">
               <input
                 type="checkbox"
                 :class="checkboxClass"
@@ -21,7 +28,8 @@
             <th
               v-for="col in columns"
               :key="col.key"
-              :class="['px-4 py-3 text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]',
+              scope="col"
+              :class="['whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-widest text-[var(--text-muted)]',
                        alignClass(col.align), col.width]"
             >
               <slot :name="`header-${col.key}`" :column="col">
@@ -88,13 +96,14 @@
       </table>
     </div>
 
-    <div v-if="$slots.footer" class="border-t border-[var(--border)]">
+    <div v-if="hasFooter" :class="footerClass">
       <slot name="footer" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed, useSlots } from 'vue'
 import { checkboxClass } from '~/utils/form-styles'
 
 export interface DataTableColumn {
@@ -142,6 +151,17 @@ const props = withDefaults(defineProps<{
   rowClass?: (row: any) => string
   /** Jumlah baris skeleton saat memuat. */
   skeletonRows?: number
+  /**
+   * Paksa tampil/sembunyi area `header`. Default mengikuti ada/tidaknya slot,
+   * jadi slot kosong bersyarat tidak menyisakan strip padding + garis.
+   */
+  header?: boolean
+  /** Padding area `header`. `none` untuk halaman yang mengatur padding sendiri. */
+  headerPadding?: 'sm' | 'md' | 'none'
+  /** Garis pemisah di bawah `header`. */
+  headerDivided?: boolean
+  /** Class tambahan untuk area `header` (mis. latar atau radius khusus). */
+  headerClass?: string
 }>(), {
   rowKey: 'id',
   loading: false,
@@ -155,6 +175,10 @@ const props = withDefaults(defineProps<{
   resettable: false,
   rowClass: undefined,
   skeletonRows: 5,
+  header: undefined,
+  headerPadding: 'md',
+  headerDivided: true,
+  headerClass: undefined,
 })
 
 const emit = defineEmits<{
@@ -162,6 +186,40 @@ const emit = defineEmits<{
   (e: 'update:selected', value: Set<string | number>): void
   (e: 'reset'): void
 }>()
+
+const slots = useSlots()
+
+const hasHeader = computed(() => props.header ?? Boolean(slots.header))
+const hasFooter = computed(() => Boolean(slots.footer))
+
+/** Padding header ditulis literal agar terbaca pemindai `@source` Tailwind v4. */
+const headerPaddingClass = computed(() => {
+  if (props.headerPadding === 'none') return ''
+  if (props.headerPadding === 'sm') return 'p-3'
+  return 'p-4 lg:p-5'
+})
+
+const headerAreaClass = computed(() => [
+  headerPaddingClass.value,
+  props.headerDivided ? 'border-b border-[var(--border)]' : '',
+  props.card && hasHeader.value ? 'rounded-t-2xl' : '',
+  props.headerClass ?? '',
+].filter(Boolean).join(' '))
+
+/**
+ * Sudut tabel mengikuti elemen tetangga: hanya sisi yang benar-benar menjadi
+ * tepi kartu yang dipotong, supaya `overflow-x-auto` tetap bekerja.
+ */
+const bodyClass = computed(() => [
+  'max-w-full overflow-x-auto',
+  props.card && !hasHeader.value ? 'rounded-t-2xl' : '',
+  props.card && !hasFooter.value ? 'rounded-b-2xl' : '',
+].filter(Boolean).join(' '))
+
+const footerClass = computed(() => [
+  'border-t border-[var(--border)]',
+  props.card ? 'rounded-b-2xl' : '',
+].filter(Boolean).join(' '))
 
 const colspan = computed(() => props.columns.length + (props.selectable ? 1 : 0))
 
