@@ -13,7 +13,7 @@
       </div>
 
       <div
-        class="p-4 ck-editor-host"
+        class="ck-editor-host"
         :style="{ minHeight: cssMinHeight, '--ck-editor-min-h': cssMinHeight }"
       >
         <ClientOnly>

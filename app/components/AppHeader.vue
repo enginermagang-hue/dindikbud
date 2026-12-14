@@ -126,13 +126,6 @@
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
             <a
-              :href="hrefFor(info.lapor_url || '/kontak')"
-              class="hidden sm:flex h-9 px-3.5 rounded-full border border-[var(--border)] text-[13px] font-semibold items-center gap-1.5 hover:bg-[var(--surface-2)] transition"
-            >
-              <svg class="w-4 h-4 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              {{ $t('nav.complaint') }}
-            </a>
-            <a
               :href="hrefFor(info.ppid_url || '/ppid')"
               class="h-9 px-4 rounded-full bg-brand-700 text-white text-[13px] font-semibold hover:bg-brand-800 transition shadow-sm flex items-center"
             >

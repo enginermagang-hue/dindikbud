@@ -23,12 +23,13 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 mb-4">
-      <AdminFormSelect v-model="kategoriFilter" size="sm" class="w-auto" aria-label="Filter kategori">
+    <div class="flex sm:flex-row flex-col items-center gap-2 mb-4">
+
+      <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari dokumen..." aria-label="Cari dokumen" class="sm:w-full w-64" />
+      <AdminFormSelect v-model="kategoriFilter" size="sm" class="w-full sm:w-64" aria-label="Filter kategori">
         <option value="">Semua Kategori</option>
         <option v-for="k in kategoriOptions" :key="k.slug" :value="k.slug">{{ k.label }}</option>
       </AdminFormSelect>
-      <AdminFormInput v-model="search" type="search" size="sm" placeholder="Cari dokumen..." aria-label="Cari dokumen" class="w-full sm:w-64" />
     </div>
 
     <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden">
