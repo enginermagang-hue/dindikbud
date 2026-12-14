@@ -1,5 +1,5 @@
 <template>
-  <section v-if="services.length" class="mt-12 md:mt-16 bg-brand-700 relative overflow-hidden">
+  <section v-if="isEnabled('layanan') && services.length" class="mt-12 md:mt-16 bg-brand-700 relative overflow-hidden">
     <div class="absolute inset-0 tenun-pattern opacity-30"></div>
     <div class="relative container-page py-12 md:py-14">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7">
@@ -45,6 +45,7 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const { isEnabled } = useModules()
 const { data } = await useFetch<any[]>('/api/layanan?limit=8')
 const services = computed(() => data.value || [])
 </script>

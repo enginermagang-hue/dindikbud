@@ -238,7 +238,7 @@
       <section class="col-span-12 lg:col-span-7 space-y-8">
         <!-- Right form -->
         <div class="space-y-6">
-          <div class="bg-blue-50 border border-blue-200 rounded-[20px] p-5 flex items-start gap-3">
+          <div v-if="isEnabled('layanan')" class="bg-blue-50 border border-blue-200 rounded-[20px] p-5 flex items-start gap-3">
             <span class="w-9 h-9 rounded-full bg-blue-600 text-white grid place-items-center shrink-0">!</span>
             <div>
               <div class="text-[13px] font-semibold text-blue-900">{{ $t('kontak.serviceCtaTitle') }}</div>
@@ -420,6 +420,7 @@
 import { parseJsonArray } from '~/utils/profil-data'
 
 const localePath = useLocalePath()
+const { isEnabled } = useModules()
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const info = computed(() => settingsData.value || {})
 const mapsEmbed = computed(() => safeMapsEmbed(info.value.maps_embed_url))

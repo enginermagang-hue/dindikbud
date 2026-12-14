@@ -4,7 +4,7 @@
     <PublikStatStrip variant="overlap" />
     <HomeNews />
     <HomeAnnouncementAgenda />
-    <HomeServices />
+    <HomeServices v-if="isEnabled('layanan')" />
     <HomeWelcome />
     <HomeGallery />
 
@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+const { isEnabled } = useModules()
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const showSocial = computed(() => {
   const s = settingsData.value || {}

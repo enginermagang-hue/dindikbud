@@ -66,11 +66,11 @@
           <div class="font-bold text-white text-[12px] tracking-widest mb-4">{{ $t('footer.services') }}</div>
           <div class="flex flex-col gap-2 text-[12.5px]">
             <NuxtLink :to="localePath('/berita')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('footer.news') }}</NuxtLink>
-            <NuxtLink :to="localePath('/pengumuman')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.announcements') }}</NuxtLink>
-            <NuxtLink :to="localePath('/agenda')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.agenda') }}</NuxtLink>
+            <NuxtLink v-if="isEnabled('pengumuman')" :to="localePath('/pengumuman')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.announcements') }}</NuxtLink>
+            <NuxtLink v-if="isEnabled('agenda')" :to="localePath('/agenda')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.agenda') }}</NuxtLink>
             <NuxtLink :to="localePath('/galeri')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.gallery') }}</NuxtLink>
-            <NuxtLink :to="localePath('/unduhan')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('footer.downloads') }}</NuxtLink>
-            <NuxtLink :to="localePath('/layanan')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.services') }}</NuxtLink>
+            <NuxtLink v-if="isEnabled('unduhan')" :to="localePath('/unduhan')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('footer.downloads') }}</NuxtLink>
+            <NuxtLink v-if="isEnabled('layanan')" :to="localePath('/layanan')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.services') }}</NuxtLink>
             <a :href="hrefFor(info.ppid_url || '/ppid')" class="hover:text-white hover:translate-x-1 transition inline-block">PPID</a>
             <NuxtLink :to="localePath('/kontak')" class="hover:text-white hover:translate-x-1 transition inline-block">{{ $t('nav.contact') }}</NuxtLink>
           </div>
@@ -138,6 +138,7 @@
 <script setup lang="ts">
 const localePath = useLocalePath()
 const { t } = useI18n()
+const { isEnabled } = useModules()
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const { data: stats } = await useFetch<any>('/api/stats/public')
 const info = computed(() => settingsData.value || {})

@@ -51,7 +51,7 @@
     </div>
 
     <!-- Agenda -->
-    <div v-if="agenda.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+    <div v-if="showAgenda && agenda.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
       <h3 class="font-bold text-[13.5px] text-[var(--text)] mb-3">Agenda Terdekat</h3>
       <div class="space-y-2.5">
         <NuxtLink
@@ -73,7 +73,7 @@
     </div>
 
     <!-- Pengumuman -->
-    <div v-if="announcements.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+    <div v-if="showPengumuman && announcements.length" class="rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-bold text-[13.5px] text-[var(--text)] flex items-center gap-1.5">
           <span class="w-1 h-4 rounded-full bg-amber-500"></span>
@@ -205,6 +205,10 @@ const { data: kategoriData } = await useFetch<any[]>('/api/kategori', { lazy: tr
 const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&showInPublic=true&limit=3', { lazy: true })
 const { data: galleryData } = await useFetch<any[]>('/api/galeri?status=aktif&limit=4', { lazy: true })
 const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=Aktif&limit=12', { lazy: true })
+
+const { isEnabled } = useModules()
+const showAgenda = computed(() => isEnabled('agenda'))
+const showPengumuman = computed(() => isEnabled('pengumuman'))
 
 const categories = computed(() =>
   (kategoriData.value || [])

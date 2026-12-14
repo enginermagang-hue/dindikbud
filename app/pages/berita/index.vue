@@ -387,7 +387,7 @@
           </div>
 
           <!-- Agenda terdekat -->
-          <div v-if="upcomingAgenda.length" class="bg-[var(--surface)] rounded-[18px] border border-[var(--border)] p-4">
+          <div v-if="showAgenda && upcomingAgenda.length" class="bg-[var(--surface)] rounded-[18px] border border-[var(--border)] p-4">
             <h3 class="font-bold text-[13.5px] text-[var(--text)] mb-3">Agenda Terdekat</h3>
             <div class="space-y-2.5">
               <NuxtLink
@@ -506,6 +506,9 @@ const { data: countData } = await useFetch<{ total: number }>('/api/berita/count
 const { data: settingsData } = await useFetch<any>('/api/settings')
 const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&showInPublic=true&limit=5')
 const { data: galleryData } = await useFetch<any[]>('/api/galeri?status=aktif&limit=4')
+
+const { isEnabled } = useModules()
+const showAgenda = computed(() => isEnabled('agenda'))
 
 const allItems = computed<any[]>(() => newsData.value || [])
 const totalCount = computed(() => countData.value?.total ?? allItems.value.length)

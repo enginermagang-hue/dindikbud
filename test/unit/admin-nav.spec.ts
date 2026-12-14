@@ -52,6 +52,14 @@ describe('visibleNavGroups', () => {
     expect(items).toContain('/admin/galeri')
     expect(items).not.toContain('/admin/kategori')
   })
+
+  it('membatasi halaman Modul Publik ke superadmin dan admin', () => {
+    const pathsFor = (role: string) => visibleNavGroups(role).flatMap((g) => g.items.map((i) => i.to))
+    expect(pathsFor('superadmin')).toContain('/admin/modul')
+    expect(pathsFor('admin')).toContain('/admin/modul')
+    expect(pathsFor('editor')).not.toContain('/admin/modul')
+    expect(pathsFor('penulis')).not.toContain('/admin/modul')
+  })
 })
 
 describe('isNavActive', () => {

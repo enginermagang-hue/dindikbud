@@ -1,7 +1,11 @@
 <template>
-  <section class="container-page mt-10 grid lg:grid-cols-2 gap-6 min-w-0">
+  <section
+    v-if="showPengumuman || showAgenda"
+    class="container-page mt-10 grid gap-6 min-w-0"
+    :class="showPengumuman && showAgenda ? 'lg:grid-cols-2' : 'grid-cols-1'"
+  >
     <!-- Pengumuman -->
-    <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden flex flex-col min-w-0">
+    <div v-if="showPengumuman" class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden flex flex-col min-w-0">
       <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
         <h3 class="text-[18px] font-black flex items-center gap-2 text-[var(--text)]">
           <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 grid place-items-center">
@@ -40,7 +44,7 @@
     </div>
 
     <!-- Agenda -->
-    <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden flex flex-col min-w-0">
+    <div v-if="showAgenda" class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-sm overflow-hidden flex flex-col min-w-0">
       <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
         <h3 class="text-[18px] font-black flex items-center gap-2 text-[var(--text)]">
           <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-700 grid place-items-center">
@@ -88,6 +92,9 @@
 <script setup lang="ts">
 const localePath = useLocalePath()
 const { t } = useI18n()
+const { isEnabled } = useModules()
+const showPengumuman = computed(() => isEnabled('pengumuman'))
+const showAgenda = computed(() => isEnabled('agenda'))
 const { data: pengumumanData } = await useFetch<any[]>('/api/pengumuman?status=Aktif&limit=12')
 const { data: agendaData } = await useFetch<any[]>('/api/agenda?upcoming=true&limit=4')
 

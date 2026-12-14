@@ -77,7 +77,7 @@
               <img v-if="info.logo_url" :src="info.logo_url" alt="Logo" class="w-full h-full object-contain bg-white p-1" />
               <svg v-else class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 xs:hidden hidden sm:block">
               <div class="flex items-center gap-1.5">
                 <span class="font-extrabold tracking-tight text-[15px] text-brand-700 leading-none">{{ info.singkatan || 'DISDIKBUD NTT' }}</span>
                 <span class="text-[8px] px-1 py-0.5 rounded bg-accent text-white font-bold tracking-widest leading-none">{{ $t('header.official') }}</span>
@@ -224,6 +224,8 @@
 </template>
 
 <script setup lang="ts">
+import { moduleForPath } from '#shared/utils/public-modules'
+
 const { locale, locales, t } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
@@ -280,7 +282,9 @@ const hoursLabel = computed(() => {
 interface NavChild { to: string; labelKey: string; query?: Record<string, string> }
 interface NavItem { to: string; labelKey: string; children?: NavChild[] }
 
-const navItems: NavItem[] = [
+const { isEnabled } = useModules()
+
+const baseNavItems: NavItem[] = [
   { to: '/', labelKey: 'nav.home' },
   {
     to: '/visi-misi',
@@ -314,6 +318,26 @@ const navItems: NavItem[] = [
   { to: '/unduhan', labelKey: 'nav.downloads' },
   { to: '/kontak', labelKey: 'nav.contact' },
 ]
+
+/**
+ * Menu publik yang sudah difilter modul nonaktif.
+ *
+ * Anak menu ikut dibuang (mis. "Pengumuman" di dropdown Berita), dan dropdown
+ * yang tersisa tanpa anak tidak lagi menampilkan panah submenu.
+ */
+const navItems = computed<NavItem[]>(() => {
+  const allowed = (path: string) => {
+    const key = moduleForPath(path)
+    return key === null || isEnabled(key)
+  }
+  return baseNavItems
+    .filter((item) => allowed(item.to))
+    .map((item) => {
+      if (!item.children?.length) return item
+      const children = item.children.filter((child) => allowed(child.to))
+      return { ...item, children: children.length ? children : undefined }
+    })
+})
 
 function itemHref(item: NavItem | NavChild) {
   const query = (item as NavChild).query

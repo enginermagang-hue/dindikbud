@@ -268,7 +268,7 @@
                 <div class="text-[13px] font-semibold">Museum NTT Virtual</div>
                 <div class="text-[11px] text-white/70 mt-1">Koleksi digital museum</div>
               </NuxtLink>
-              <NuxtLink :to="localePath('/agenda')" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-4 transition">
+              <NuxtLink v-if="isEnabled('agenda')" :to="localePath('/agenda')" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-4 transition">
                 <div class="text-[13px] font-semibold">Festival Flobamorata</div>
                 <div class="text-[11px] text-white/70 mt-1">Agenda kegiatan budaya</div>
               </NuxtLink>
@@ -289,6 +289,7 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const { isEnabled } = useModules()
 
 useSeoMeta({ title: 'Sejarah' })
 
